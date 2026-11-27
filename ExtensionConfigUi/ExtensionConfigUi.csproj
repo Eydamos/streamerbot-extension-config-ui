@@ -1,0 +1,112 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <PropertyGroup>
+        <AssemblyName>ExtensionConfigUi</AssemblyName>
+        <RootNamespace>ExtensionConfigUi</RootNamespace>
+        <OutputType>Library</OutputType>
+        <TargetFramework>net481</TargetFramework>
+        <LangVersion>latest</LangVersion>
+        <UseWPF>True</UseWPF>
+        <UseWindowsForms>True</UseWindowsForms>
+        <Nullable>enable</Nullable>
+        <AllowUnsafeBlocks>True</AllowUnsafeBlocks>
+        <GenerateAssemblyInfo>True</GenerateAssemblyInfo>
+        <Copyright>Copyright 2026 Eydamos</Copyright>
+        <PackageLicenseFile>LICENSE</PackageLicenseFile>
+        <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    </PropertyGroup>
+
+    <!-- Versioning: the version is derived from Git tags of the form vMAJOR.MINOR.PATCH (SemVer) by MinVer. -->
+    <PropertyGroup>
+        <MinVerTagPrefix>v</MinVerTagPrefix>
+    </PropertyGroup>
+
+    <!-- Machine-specific settings (not committed). See Local.example.props -->
+    <Import
+        Project="$(MSBuildThisFileDirectory)..\Local.props"
+        Condition="Exists('$(MSBuildThisFileDirectory)..\Local.props')"
+    />
+
+    <!--
+    Streamer.bot to build against. Resolution order:
+      1. StreamerBotDir (own installation, via Local.props or -p:StreamerBotDir=...)
+      2. StreamerBotVersion: downloaded once from streamer.bot into .streamerbot/<version>
+    StreamerBotVersion can be overridden in Local.props or with -p:StreamerBotVersion=...
+  -->
+    <PropertyGroup>
+        <StreamerBotVersion Condition="'$(StreamerBotVersion)' == ''">1.0.7</StreamerBotVersion>
+        <StreamerBotDownload>false</StreamerBotDownload>
+        <StreamerBotDownload Condition="'$(StreamerBotDir)' == ''">true</StreamerBotDownload>
+        <StreamerBotDir Condition="'$(StreamerBotDir)' == ''"
+            >$(MSBuildThisFileDirectory)..\.streamerbot\$(StreamerBotVersion)</StreamerBotDir>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <PackageReference Include="MinVer" Version="6.0.0" PrivateAssets="all" />
+    </ItemGroup>
+
+    <ItemGroup>
+        <Reference Include="Newtonsoft.Json">
+            <HintPath>$(StreamerBotDir)\Newtonsoft.Json.dll</HintPath><Private>False</Private>
+        </Reference>
+        <Reference Include="LiteDB">
+            <HintPath>$(StreamerBotDir)\LiteDB.dll</HintPath><Private>False</Private>
+        </Reference>
+        <Reference Include="Wpf.Ui">
+            <HintPath>$(StreamerBotDir)\Wpf.Ui.dll</HintPath><Private>False</Private>
+        </Reference>
+        <Reference Include="Streamer.bot.Plugin.Interface">
+            <HintPath>$(StreamerBotDir)\Streamer.bot.Plugin.Interface.dll</HintPath><Private>False</Private>
+        </Reference>
+        <Reference Include="Streamer.bot.Common">
+            <HintPath>$(StreamerBotDir)\Streamer.bot.Common.dll</HintPath><Private>False</Private>
+        </Reference>
+        <Reference Include="Microsoft.Web.WebView2.Wpf">
+            <HintPath>$(StreamerBotDir)\Microsoft.Web.WebView2.Wpf.dll</HintPath><Private>False</Private>
+        </Reference>
+        <Reference Include="System.Net.Http" />
+        <Reference Include="System.Security" />
+    </ItemGroup>
+
+    <!-- Activates the repository's Git hooks (.githooks/pre-commit checks formatting) on local builds. -->
+    <Target
+        Name="InstallGitHooks"
+        BeforeTargets="CoreCompile"
+        Condition="'$(CI)' != 'true' And Exists('$(MSBuildThisFileDirectory)..\.git')"
+    >
+        <Exec
+            Command="git config core.hooksPath .githooks"
+            WorkingDirectory="$(MSBuildThisFileDirectory).."
+            ContinueOnError="true"
+            StandardOutputImportance="low"
+        />
+    </Target>
+
+    <Target
+        Name="DownloadStreamerBot"
+        BeforeTargets="ResolveAssemblyReferences;GenerateBuildDependencyFile"
+        Condition="'$(StreamerBotDownload)' == 'true' And !Exists('$(StreamerBotDir)\Streamer.bot.Plugin.Interface.dll')"
+    >
+        <PropertyGroup>
+            <StreamerBotZip>$(MSBuildThisFileDirectory)..\.streamerbot\Streamer.bot-$(StreamerBotVersion).zip</StreamerBotZip>
+        </PropertyGroup>
+        <Message Importance="high" Text="Downloading Streamer.bot $(StreamerBotVersion) ..." />
+        <DownloadFile
+            SourceUrl="https://streamer.bot/api/releases/streamer.bot/$(StreamerBotVersion)/download"
+            DestinationFolder="$(MSBuildThisFileDirectory)..\.streamerbot"
+            DestinationFileName="Streamer.bot-$(StreamerBotVersion).zip"
+        />
+        <Unzip
+            SourceFiles="$(StreamerBotZip)"
+            DestinationFolder="$(StreamerBotDir)"
+            OverwriteReadOnlyFiles="true"
+        />
+        <Delete Files="$(StreamerBotZip)" />
+    </Target>
+
+    <Target Name="CheckStreamerBotDir" BeforeTargets="ResolveAssemblyReferences">
+        <Error
+            Condition="!Exists('$(StreamerBotDir)\Streamer.bot.Plugin.Interface.dll')"
+            Text="Streamer.bot was not found in '$(StreamerBotDir)'. Check StreamerBotDir / StreamerBotVersion in Local.props (see README)."
+        />
+    </Target>
+</Project>

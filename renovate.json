@@ -1,0 +1,20 @@
+{
+    "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+    "extends": ["config:recommended"],
+    "timezone": "Europe/Berlin",
+    "schedule": ["before 6am on monday"],
+    "dependencyDashboard": true,
+    "labels": ["dependencies"],
+    "packageRules": [
+        {
+            "description": "Group minor and patch updates per ecosystem",
+            "matchUpdateTypes": ["minor", "patch", "digest"],
+            "groupName": "{{manager}} non-major dependencies"
+        },
+        {
+            "description": "Pin GitHub Actions to digests",
+            "matchManagers": ["github-actions"],
+            "pinDigests": true
+        }
+    ]
+}

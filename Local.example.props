@@ -1,0 +1,13 @@
+<Project>
+    <!--
+    Optional: copy this file to "Local.props" (same folder, not committed) to customize your local build.
+    By default, the build downloads Streamer.bot automatically; set only what you need.
+  -->
+    <PropertyGroup>
+        <!-- Build against your own Streamer.bot installation instead of downloading one. -->
+        <!-- <StreamerBotDir>C:\Path\To\Streamer.bot</StreamerBotDir> -->
+
+        <!-- Build against a specific Streamer.bot version (downloaded automatically). -->
+        <!-- <StreamerBotVersion>1.0.7</StreamerBotVersion> -->
+    </PropertyGroup>
+</Project>

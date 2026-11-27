@@ -1,0 +1,41 @@
+name: Bug report
+description: Something does not work as expected
+labels: [bug]
+body:
+    - type: textarea
+      id: description
+      attributes:
+          label: What happened?
+          description: Describe the problem and what you expected instead.
+      validations:
+          required: true
+    - type: textarea
+      id: reproduction
+      attributes:
+          label: Steps to reproduce
+          description: A minimal extension or code snippet that shows the problem helps a lot.
+          placeholder: |
+              1. ...
+              2. ...
+      validations:
+          required: true
+    - type: input
+      id: library-version
+      attributes:
+          label: ExtensionConfigUi version
+          placeholder: e.g. 0.1.0
+      validations:
+          required: true
+    - type: input
+      id: streamerbot-version
+      attributes:
+          label: Streamer.bot version
+          placeholder: e.g. 1.0.7
+      validations:
+          required: true
+    - type: textarea
+      id: logs
+      attributes:
+          label: Logs and screenshots
+          description: Relevant Streamer.bot log output, error messages or screenshots.
+          render: text

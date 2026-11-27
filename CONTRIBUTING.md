@@ -1,0 +1,79 @@
+# Contributing
+
+Thanks for your interest in contributing! Contributions are welcome. The code can be edited on any platform, but
+building and running requires Windows because the project uses WPF and Streamer.bot itself is Windows-only. Line endings
+are normalized via `.gitattributes`.
+
+## Getting started
+
+1. Fork and clone the repository.
+2. Build it as described in the [README](README.md#building-from-source) (the .NET SDK version is pinned in
+   `global.json`).
+3. Create a branch, make your change and run `dotnet build` and `dotnet test`. The build treats code analysis warnings
+   as errors.
+4. Format your changes with `scripts/format.sh`.
+5. Open a pull request. Its title has to follow [Conventional Commits](#commit-messages). The pull request template
+   lists what to check. For bugs and feature ideas, please open an issue first using the issue templates.
+
+## Code coverage
+
+CI collects code coverage with [coverlet](https://github.com/coverlet-coverage/coverlet) and **fails the build if the
+total line or branch coverage is below 90%**. The threshold is configured in `ExtensionConfigUi.Tests.csproj`. A summary
+is shown on the workflow run page, and the full HTML report is attached to the run as the `coverage-report` artifact. To
+check coverage and create the report locally:
+
+```
+dotnet test -p:CollectCoverage=true -p:CoverletOutput=../TestResults/
+dotnet tool run reportgenerator -reports:"TestResults/coverage.cobertura.xml" -targetdir:coveragereport
+```
+
+The report is written to `coveragereport/index.html`.
+
+## Code style
+
+Formatting rules live in `.editorconfig` and are independent of any IDE:
+
+- C# and XML-based files (`.csproj`, `.props`, `.slnx`, `.xaml`) are formatted by [CSharpier](https://csharpier.com).
+- C# code style rules (naming, `var`, file-scoped namespaces, ...) are checked with `dotnet format`.
+- Markdown, JSON and YAML are formatted by [Prettier](https://prettier.io). Markdown prose is wrapped at 120 columns.
+- All text files are checked for line endings (LF), BOM, trailing whitespace and a final newline.
+
+Requirements: the .NET 10 SDK, as pinned in `global.json` (CSharpier and the other .NET tools are installed from
+`.config/dotnet-tools.json`) and Node.js (Prettier is installed from `package.json` on the first run).
+
+To format everything, run this from a Bash shell (Git Bash on Windows):
+
+```
+scripts/format.sh
+```
+
+A Git pre-commit hook runs `scripts/format.sh --check` and blocks commits with unformatted files. The hook is activated
+automatically by the first `dotnet build` (it sets `core.hooksPath` to `.githooks`). The same check runs in CI on every
+pull request.
+
+### Installing Node.js
+
+Install the current LTS version:
+
+- **Windows** (with [winget](https://learn.microsoft.com/windows/package-manager/winget/), included in Windows 11):
+
+    ```
+    winget install OpenJS.NodeJS.LTS
+    ```
+
+- **macOS and Linux** (with [Homebrew](https://brew.sh)):
+
+    ```
+    brew install node
+    ```
+
+Open a new terminal afterwards and verify the installation with `node --version`.
+
+## Commit messages
+
+Commits follow [Conventional Commits](https://www.conventionalcommits.org): `<type>[(scope)][!]: <description>`, for
+example `feat(ui): add profile selector` or `fix: handle empty config`. The types are `feat`, `fix`, `perf`, `refactor`,
+`docs`, `style`, `test`, `build`, `ci`, `chore` and `revert`. `feat` bumps the minor version, `fix` and `perf` the patch
+version, and a `!` after the type (or a `BREAKING CHANGE:` footer) the major version. A Git `commit-msg` hook, activated
+together with the pre-commit hook, rejects other messages. In pull requests, CI checks the title the same way, because
+it becomes the commit message on squash merges.

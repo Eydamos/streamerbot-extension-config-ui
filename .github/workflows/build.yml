@@ -1,0 +1,40 @@
+name: Build
+
+on:
+    push:
+        branches: [master]
+    pull_request:
+
+jobs:
+    build:
+        runs-on: windows-latest
+        steps:
+            - uses: actions/checkout@v4
+              with:
+                  fetch-depth: 0 # MinVer needs the full history and tags to compute the version
+
+            - uses: actions/setup-dotnet@v4
+              with:
+                  global-json-file: global.json
+
+            # Streamer.bot is downloaded automatically by the build (see StreamerBotVersion in the .csproj).
+            - name: Build
+              run: dotnet build ExtensionConfigUi.slnx -c Release
+
+            - name: Test
+              run: dotnet test ExtensionConfigUi.slnx -c Release --no-build -p:CollectCoverage=true -p:CoverletOutput=../TestResults/
+
+            - name: Coverage report
+              if: always()
+              shell: bash
+              run: |
+                  dotnet tool restore
+                  dotnet tool run reportgenerator -reports:"TestResults/coverage.cobertura.xml" -targetdir:coveragereport -reporttypes:"Html;MarkdownSummaryGithub"
+                  cat coveragereport/SummaryGithub.md >> "$GITHUB_STEP_SUMMARY"
+
+            - name: Upload coverage report
+              if: always()
+              uses: actions/upload-artifact@v4
+              with:
+                  name: coverage-report
+                  path: coveragereport

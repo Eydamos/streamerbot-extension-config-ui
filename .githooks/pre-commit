@@ -1,0 +1,3 @@
+#!/usr/bin/env bash
+# Blocks the commit if any file is not formatted. Fix with: scripts/format.sh
+exec "$(git rev-parse --show-toplevel)/scripts/format.sh" --check

@@ -1,0 +1,17 @@
+bin/
+obj/
+.idea/
+*.user
+
+Local.props
+.streamerbot/
+node_modules/
+TestResults/
+coveragereport/
+
+# agent artifacts
+.claude/plan/
+.claude/settings.local.json
+
+# Personal notes
+TODO.md

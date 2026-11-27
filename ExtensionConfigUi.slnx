@@ -1,0 +1,4 @@
+<Solution>
+    <Project Path="ExtensionConfigUi/ExtensionConfigUi.csproj" />
+    <Project Path="ExtensionConfigUi.Tests/ExtensionConfigUi.Tests.csproj" />
+</Solution>

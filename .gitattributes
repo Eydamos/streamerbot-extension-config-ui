@@ -1,0 +1,25 @@
+# Normalize line endings: LF in the repository and in the working tree on every platform,
+# so formatters and diffs behave the same on Windows, Linux and macOS
+* text=auto eol=lf
+
+# Windows scripts need CRLF
+*.bat text eol=crlf
+*.cmd text eol=crlf
+*.ps1 text eol=crlf
+
+# Verbatim third-party text
+LICENSE -text
+
+# Binary files
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.ttf binary
+*.otf binary
+*.woff binary
+*.woff2 binary
+*.dll binary
+*.exe binary
+*.pdb binary

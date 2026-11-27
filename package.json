@@ -1,0 +1,9 @@
+{
+    "name": "streamerbot-extension-config-ui",
+    "private": true,
+    "description": "Development tooling only (Prettier for Markdown, JSON and YAML). The library itself is a .NET project.",
+    "license": "SEE LICENSE IN LICENSE",
+    "devDependencies": {
+        "prettier": "3.10.1"
+    }
+}
