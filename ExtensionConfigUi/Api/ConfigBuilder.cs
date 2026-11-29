@@ -107,12 +107,15 @@ public sealed class ConfigBuilder : FieldContainerBuilder<ConfigBuilder>
             : null;
         RepeatedSetters.Report(new SetOnceBase[] { _version, _requireLibrary }, null, context);
 
+        // The description is built even when the builders found problems, so the validator can report its problems too.
+        var description = new ConfigDescription(_author, _name, _title.ToTextOrNull(), version, required, root);
+        DescriptionValidator.Validate(description, context);
+
         if (context.Problems.Count > 0)
         {
             throw new ConfigDefinitionException(context.Problems);
         }
 
-        var description = new ConfigDescription(_author, _name, _title.ToTextOrNull(), version, required, root);
         return new ConfigDefinition(description);
     }
 

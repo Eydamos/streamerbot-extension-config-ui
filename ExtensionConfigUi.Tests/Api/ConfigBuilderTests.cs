@@ -113,7 +113,7 @@ public class ConfigBuilderTests
             .Create("anna", "demo")
             .Version("nope")
             .RequireLibrary("also nope")
-            .Text("greeting", field => field.Default("a").Default("b"));
+            .Text("greeting", field => field.Label("Greeting").Default("a").Default("b"));
 
         ConfigDefinitionException? exception = Assert.Throws<ConfigDefinitionException>(() => builder.Build());
 
@@ -129,9 +129,12 @@ public class ConfigBuilderTests
         ConfigBuilder builder = ConfigBuilder
             .Create("anna", "demo")
             .Page("first", page =>
-                page.Icon("A")
+                page.Title("First")
+                    .Icon("A")
                     .Icon("B")
-                    .Group("grp", group => group.Expanded().Expanded().Text("t", f => f.Optional().Optional()))
+                    .Group("grp", group =>
+                        group.Title("G").Expanded().Expanded().Text("t", f => f.Label("T").Optional().Optional())
+                    )
             );
 
         ConfigDefinitionException? exception = Assert.Throws<ConfigDefinitionException>(() => builder.Build());
@@ -142,13 +145,76 @@ public class ConfigBuilderTests
     }
 
     [Test]
+    public void Build_WithoutAnyContent_ThrowsConfigEmpty()
+    {
+        ConfigDefinitionException? exception = Assert.Throws<ConfigDefinitionException>(() =>
+            ConfigBuilder.Create("anna", "demo").Build()
+        );
+
+        AssertSingleProblem(exception!, ProblemCode.ConfigEmpty, null);
+    }
+
+    [Test]
+    public void Build_RunsTheValidator_SoAFieldWithoutALabelIsRejected()
+    {
+        ConfigBuilder builder = ConfigBuilder.Create("anna", "demo").Text("greeting", field => { });
+
+        ConfigDefinitionException? exception = Assert.Throws<ConfigDefinitionException>(() => builder.Build());
+
+        AssertSingleProblem(exception!, ProblemCode.TextEnglishMissing, "greeting");
+    }
+
+    [Test]
+    public void Build_PagesNextToFields_ThrowsRootMixedContent()
+    {
+        ConfigBuilder builder = ConfigBuilder
+            .Create("anna", "demo")
+            .Page("p", page => page.Title("P").Bool("a", field => field.Label("A")))
+            .Bool("b", field => field.Label("B"));
+
+        ConfigDefinitionException? exception = Assert.Throws<ConfigDefinitionException>(() => builder.Build());
+
+        AssertSingleProblem(exception!, ProblemCode.RootMixedContent, null);
+    }
+
+    [Test]
+    public void Build_DuplicateKeys_ThrowsKeyDuplicate()
+    {
+        ConfigBuilder builder = ConfigBuilder
+            .Create("anna", "demo")
+            .Bool("same", field => field.Label("A"))
+            .Integer("same", field => field.Label("B"));
+
+        ConfigDefinitionException? exception = Assert.Throws<ConfigDefinitionException>(() => builder.Build());
+
+        AssertSingleProblem(exception!, ProblemCode.KeyDuplicate, "same");
+    }
+
+    [Test]
+    public void Build_ProblemsOfTheBuilderAndOfTheValidator_ComeTogether_BuilderProblemsFirst()
+    {
+        ConfigBuilder builder = ConfigBuilder
+            .Create("anna", "demo")
+            .Version("nope")
+            .Text("greeting", field => field.Default("a").Default("b"));
+
+        ConfigDefinitionException? exception = Assert.Throws<ConfigDefinitionException>(() => builder.Build());
+
+        ProblemCode[] codes = exception!.Problems.Select(problem => problem.Code).ToArray();
+        Assert.That(codes, Has.Length.EqualTo(3));
+        Assert.That(codes[0], Is.EqualTo(ProblemCode.SetTwice));
+        Assert.That(codes[1], Is.EqualTo(ProblemCode.VersionInvalid));
+        Assert.That(codes[2], Is.EqualTo(ProblemCode.TextEnglishMissing));
+    }
+
+    [Test]
     public void Build_PreservesTheDefinitionOrder()
     {
         ConfigDescription description = ConfigBuilder
             .Create("anna", "demo")
-            .Text("c", field => { })
-            .Bool("a", field => { })
-            .Integer("b", field => { })
+            .Text("c", field => field.Label("C"))
+            .Bool("a", field => field.Label("A"))
+            .Integer("b", field => field.Label("B"))
             .Build()
             .Description;
 
@@ -161,7 +227,7 @@ public class ConfigBuilderTests
         ConfigBuilder builder = Minimal();
 
         ConfigDefinition first = builder.Build();
-        builder.Bool("extra", field => { });
+        builder.Bool("extra", field => field.Label("Extra"));
         ConfigDefinition second = builder.Build();
 
         Assert.That(first, Is.Not.SameAs(second));
