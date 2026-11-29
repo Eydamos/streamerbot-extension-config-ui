@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.1](https://github.com/Eydamos/streamerbot-extension-config-ui/compare/v0.1.0...v0.1.1) (2026-11-29)
+
+
+### Bug Fixes
+
+* attach release assets to a draft before publishing ([#12](https://github.com/Eydamos/streamerbot-extension-config-ui/issues/12)) ([7d14c30](https://github.com/Eydamos/streamerbot-extension-config-ui/commit/7d14c302687be160a49aa8337ca1d5150f49258e))
+
 ## 0.1.0 (2026-11-29)
 
 
