@@ -62,6 +62,94 @@ public static class Probe
         Assert.That(errors, Is.Empty, string.Join(Environment.NewLine, errors));
     }
 
+    // The two examples of the plan, as an author writes them in an inline action.
+    [Test]
+    public void Example_SimpleConfig_Compiles()
+    {
+        const string source =
+            @"
+using System;
+using ExtensionConfigUi.Api;
+
+public static class Example
+{
+    public static ConfigDefinition Build()
+    {
+        return ConfigBuilder.Create(""anna"", ""subathon"")
+            .Version(""1.2.0"")
+            .Text(""greeting"", f => f
+                .Label(""Greeting"")
+                .Label(""de"", ""Begrüßung"")
+                .Default(""Hello""))
+            .Decimal(""volume"", f => f
+                .Label(""Volume"")
+                .Min(0).Max(1).Step(0.1m)
+                .Default(0.5m))
+            .Choice(""mode"", f => f
+                .Label(""Mode"")
+                .Optional()
+                .Option(""fast"", ""Fast"")
+                .Option(""slow"", o => o.Label(""Slow"").Label(""de"", ""Langsam"")))
+            .Build();
+    }
+}";
+
+        List<string> errors = Compile(source);
+
+        Assert.That(errors, Is.Empty, string.Join(Environment.NewLine, errors));
+    }
+
+    [Test]
+    public void Example_ConfigWithPagesGroupsAndAllFieldTypes_Compiles()
+    {
+        const string source =
+            @"
+using System;
+using ExtensionConfigUi.Api;
+
+public static class Example
+{
+    public static ConfigDefinition Build()
+    {
+        return ConfigBuilder.Create(""anna"", ""streaming"")
+            .Title(""Streaming"")
+            .RequireLibrary(""1.0.0"")
+            .Page(""platforms"", p => p.Title(""Platforms"").Icon(""Globe"")
+                .Page(""twitch"", t => t.Title(""Twitch"").Subtitle(""Chat and rewards"")
+                    .Group(""emotes"", g => g.Title(""Emote Handlers"").Help(""Which emotes to show."").Expanded()
+                        .Switch(""emotes_enabled"", defaultOn: true)
+                        .Bool(""bttv"", f => f.Label(""BetterTTV"").AsCheckbox())
+                        .Integer(""limit"", f => f.Label(""Limit"").Min(1).Max(50).NoSlider().Optional())
+                        .MultiChoice(""tags"", f => f.Label(""Tags"").Option(""a"", ""A"").Option(""b"", ""B"").Default(""a"").MinSelected(1).MaxSelected(2).AsList())
+                        .Duration(""cooldown"", f => f.Label(""Cooldown"").AllowDays().Optional())
+                        .Time(""start"", f => f.Label(""Start"").Default(TimeSpan.FromHours(18)))
+                        .Date(""day"", f => f.Label(""Day"").Default(new DateTime(2026, 12, 24)))
+                        .DateTime(""at"", f => f.Label(""At"").Optional())
+                        .Text(""note"", f => f.Label(""Note"").Multiline(4).Optional()))))
+            .Build();
+    }
+
+    public static void Report()
+    {
+        try
+        {
+            Build();
+        }
+        catch (ConfigDefinitionException exception)
+        {
+            foreach (ConfigProblem problem in exception.Problems)
+            {
+                Console.WriteLine(problem.Key + "": "" + problem.Message);
+            }
+        }
+    }
+}";
+
+        List<string> errors = Compile(source);
+
+        Assert.That(errors, Is.Empty, string.Join(Environment.NewLine, errors));
+    }
+
     // Controls for the harness: it has to reject assemblies the inline compiler does not know, otherwise a passing
     // test would prove nothing.
 

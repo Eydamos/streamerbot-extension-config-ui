@@ -99,24 +99,38 @@ internal static class ReferenceFreeApi
     private static bool IsVisible(MethodBase? method) =>
         method is not null && (method.IsPublic || method.IsFamily || method.IsFamilyOrAssembly);
 
-    private static void Check(Type? type, string where, Assembly library, List<string> violations)
+    private static void Check(
+        Type? type,
+        string where,
+        Assembly library,
+        List<string> violations,
+        HashSet<Type>? visitedParameters = null
+    )
     {
         if (type is null)
         {
             return;
         }
 
+        visitedParameters ??= new HashSet<Type>();
+
         if (type.HasElementType)
         {
-            Check(type.GetElementType(), where, library, violations);
+            Check(type.GetElementType(), where, library, violations, visitedParameters);
             return;
         }
 
         if (type.IsGenericParameter)
         {
+            // A constraint such as where TSelf : Builder<TSelf> leads back to the parameter, so each one is checked once.
+            if (!visitedParameters.Add(type))
+            {
+                return;
+            }
+
             foreach (Type constraint in type.GetGenericParameterConstraints())
             {
-                Check(constraint, where + " (constraint)", library, violations);
+                Check(constraint, where + " (constraint)", library, violations, visitedParameters);
             }
 
             return;
@@ -126,7 +140,7 @@ internal static class ReferenceFreeApi
         {
             foreach (Type argument in type.GetGenericArguments())
             {
-                Check(argument, where, library, violations);
+                Check(argument, where, library, violations, visitedParameters);
             }
 
             type = type.GetGenericTypeDefinition();
