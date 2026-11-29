@@ -404,6 +404,72 @@ describe("checks", () => {
         assert.ok(result.errors.some((error) => error.file === "notes.txt"));
     });
 
+    test("accepts pages in a folder, links them by folder and name and writes them to the folder", () => {
+        const result = build({
+            ...basePages,
+            "_Sidebar.md": "- [Home](Home)\n- [Text](Types/Text)\n",
+            "Types/Text.md": "# Text\n\n[Home](Home)\n",
+        });
+
+        assert.deepEqual(result.errors, []);
+        assert.ok("Types/Text.md" in result.output);
+    });
+
+    test("resolves includes in a page inside a folder", () => {
+        const result = build(
+            {
+                ...basePages,
+                "_Sidebar.md": "- [Home](Home)\n- [Text](Types/Text)\n",
+                "Types/Text.md": "```csharp\n<!-- include: A.cs#x -->\n```\n",
+            },
+            { "A.cs": "// region wiki:x\nvar a = 1;\n// endregion\n" },
+        );
+
+        assert.deepEqual(result.errors, []);
+        assert.match(result.output["Types/Text.md"], /var a = 1;/);
+    });
+
+    test("reports a page in a folder that is not in the sidebar", () => {
+        const result = build({ ...basePages, "Types/Text.md": "text\n" });
+
+        assert.ok(
+            messages(result).some((m) => /Types\/Text.*_Sidebar/.test(m)),
+        );
+    });
+
+    test("reports a link to a missing page in a folder", () => {
+        const result = build({
+            ...basePages,
+            "Home.md": "[x](Types/Missing)\n",
+        });
+
+        assert.ok(messages(result).some((m) => /Types\/Missing/.test(m)));
+    });
+
+    test("reports a folder nested deeper than one level", () => {
+        const result = build({ ...basePages, "A/B/Page.md": "text\n" });
+
+        assert.ok(result.errors.some((error) => error.file === "A/B"));
+    });
+
+    test("reports a special page inside a folder", () => {
+        const result = build({ ...basePages, "A/Home.md": "text\n" });
+
+        assert.ok(result.errors.some((error) => error.file === "A/Home.md"));
+    });
+
+    test("reports a folder name with a space", () => {
+        const result = build({ ...basePages, "My Folder/Page.md": "text\n" });
+
+        assert.ok(result.errors.some((error) => error.file === "My Folder"));
+    });
+
+    test("reports an unexpected file in a folder", () => {
+        const result = build({ ...basePages, "A/notes.txt": "text\n" });
+
+        assert.ok(result.errors.some((error) => error.file === "A/notes.txt"));
+    });
+
     test("ignores top-level dotfiles", () => {
         const result = build({ ...basePages, ".gitkeep": "" });
 
