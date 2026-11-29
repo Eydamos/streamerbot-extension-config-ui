@@ -79,9 +79,9 @@ get a pre-release version such as `1.2.1-alpha.0.5`.
 
 Releases are automated with [release-please](https://github.com/googleapis/release-please). It derives the next version
 and `CHANGELOG.md` from the [Conventional Commits](#commit-messages) on `master` and keeps a release pull request up to
-date. Merging that pull request creates the `vMAJOR.MINOR.PATCH` tag and the GitHub release, and a GitHub Actions
-workflow builds the library and attaches `ExtensionConfigUi.dll`, its SHA-256 checksum and a build provenance
-attestation to it.
+date. Merging that pull request creates the `vMAJOR.MINOR.PATCH` tag and a draft GitHub release. A GitHub Actions
+workflow builds the library, attaches `ExtensionConfigUi.dll`, its SHA-256 checksum and a build provenance attestation
+to the draft and then publishes it (published releases are immutable and accept no new assets).
 
 ## Contributing
 

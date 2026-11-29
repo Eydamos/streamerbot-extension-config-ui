@@ -10,7 +10,7 @@ permissions:
 
 jobs:
     # Keeps a release pull request up to date (version bump + CHANGELOG.md, derived from the Conventional Commits).
-    # Merging that pull request creates the vMAJOR.MINOR.PATCH tag and the GitHub release.
+    # Merging that pull request creates the vMAJOR.MINOR.PATCH tag and a draft GitHub release (see release-please-config.json).
     release-please:
         runs-on: ubuntu-latest
         outputs:
@@ -24,7 +24,8 @@ jobs:
                   manifest-file: .release-please-manifest.json
 
     # Tags created with the default GITHUB_TOKEN do not trigger other workflows,
-    # so the library is built and attached to the release in the same workflow.
+    # so the library is built and attached to the release in the same workflow. The release is a draft until the assets
+    # are attached, because published (immutable) releases do not accept new assets.
     build:
         needs: release-please
         if: needs.release-please.outputs.release_created == 'true'
@@ -61,10 +62,13 @@ jobs:
               with:
                   subject-path: ExtensionConfigUi/bin/Release/ExtensionConfigUi.dll
 
-            - name: Attach library to release
+            - name: Attach library to release and publish it
               shell: bash
               env:
                   GH_TOKEN: ${{ github.token }}
                   TAG_NAME: ${{ needs.release-please.outputs.tag_name }}
               run: |
-                  gh release upload "$TAG_NAME"                     ExtensionConfigUi/bin/Release/ExtensionConfigUi.dll                     ExtensionConfigUi/bin/Release/ExtensionConfigUi.dll.sha256
+                  gh release upload "$TAG_NAME" \
+                      ExtensionConfigUi/bin/Release/ExtensionConfigUi.dll \
+                      ExtensionConfigUi/bin/Release/ExtensionConfigUi.dll.sha256
+                  gh release edit "$TAG_NAME" --draft=false
