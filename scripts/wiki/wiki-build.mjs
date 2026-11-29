@@ -171,7 +171,7 @@ export function buildWiki({ sourceDir, examplesDir, outDir }) {
     const exampleCache = new Map();
 
     // Reads the pages of a folder. The top level and the folders directly below it may hold pages, a page in a folder
-    // is named "Folder/Page". Only the top level may hold the special pages and the README.md of the writers.
+    // is named "Folder/Page" here, but linked as "Page". Only the top level may hold the special pages and the README.md of the writers.
     const readPages = (relativeDir, depth) => {
         const dir = path.join(
             sourceDir,
@@ -243,6 +243,22 @@ export function buildWiki({ sourceDir, examplesDir, outDir }) {
         }
     };
     readPages("", 0);
+
+    // GitHub serves a page in a folder under its bare file name ("Field-Types/Text.md" is "/wiki/Text"), a link with the
+    // folder ("Field-Types/Text") is read as the page "Field-Types" in the version "Text". So pages are linked by their
+    // bare name, which has to be unique over all folders.
+    const pagesByLinkName = new Map(); // bare page name -> page name
+    for (const name of pages.keys()) {
+        const linkName = name.split("/").pop();
+        if (pagesByLinkName.has(linkName)) {
+            errors.push({
+                file: `${name}.md`,
+                message: `The page name '${linkName}' is already used by '${pagesByLinkName.get(linkName)}.md'. GitHub links pages by their bare name, so page names have to be unique over all folders.`,
+            });
+            continue;
+        }
+        pagesByLinkName.set(linkName, name);
+    }
 
     for (const required of ["Home", "_Sidebar"]) {
         if (!pages.has(required)) {
@@ -331,7 +347,17 @@ export function buildWiki({ sourceDir, examplesDir, outDir }) {
                 });
                 continue;
             }
-            if (!pages.has(pageName)) {
+            if (pageName.includes("/")) {
+                const bareName = pageName.split("/").pop();
+                errors.push({
+                    file,
+                    line: link.line,
+                    message: `Link to '${pageName}' must not contain a folder. GitHub links pages by their bare name. Use '${bareName}'.`,
+                });
+                continue;
+            }
+            const target = pagesByLinkName.get(pageName);
+            if (target === undefined) {
                 errors.push({
                     file,
                     line: link.line,
@@ -340,7 +366,7 @@ export function buildWiki({ sourceDir, examplesDir, outDir }) {
                 continue;
             }
             if (name === "_Sidebar") {
-                sidebarTargets.add(pageName);
+                sidebarTargets.add(target);
             }
         }
     }

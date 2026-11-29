@@ -25,9 +25,11 @@ merge to `master`. This `README.md` is **not** copied, it is only for people who
   (`Getting-Started#installation`).
 - **Folders:** A topic with many pages gets a folder next to its overview page: `Field-Types.md` is the overview and
   `Field-Types/Text.md` is a page below it. Folders may be nested one level deep only and hold only pages (and no
-  `Home`, `_Sidebar` or `_Footer`). Name the folder like the overview page. Link a page in a folder with its folder and
-  name, always from the root of the wiki: `[Text](Field-Types/Text)`, also from pages that are in a folder themselves.
-  Pages in folders have to be linked in `_Sidebar.md` too.
+  `Home`, `_Sidebar` or `_Footer`). Name the folder like the overview page. The folder only orders the sources: GitHub
+  serves `Field-Types/Text.md` as the page "Text" (`/wiki/Text`) and reads a link with the folder (`Field-Types/Text`)
+  as the page "Field-Types" in the version "Text". So link a page in a folder by its bare name, also from other pages:
+  `[Text](Text)`. Because of that, page names have to be unique over all folders and the top level. Pages in folders
+  have to be linked in `_Sidebar.md` too.
 
 ## Images
 
