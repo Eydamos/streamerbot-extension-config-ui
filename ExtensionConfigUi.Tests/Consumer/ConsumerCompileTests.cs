@@ -28,6 +28,40 @@ public class ConsumerCompileTests
         Assert.That(errors, Is.Empty, string.Join(Environment.NewLine, errors));
     }
 
+    [Test]
+    public void Snippet_CatchingTheConfigExceptionsAndReadingProblems_Compiles()
+    {
+        const string source =
+            @"
+using System;
+using ExtensionConfigUi.Api;
+
+public static class Probe
+{
+    public static void Run()
+    {
+        try
+        {
+        }
+        catch (ConfigDefinitionException exception)
+        {
+            foreach (ConfigProblem problem in exception.Problems)
+            {
+                Console.WriteLine(problem.Key + "": "" + problem.Message);
+            }
+        }
+        catch (ConfigException exception)
+        {
+            Console.WriteLine(exception.Message);
+        }
+    }
+}";
+
+        List<string> errors = Compile(source);
+
+        Assert.That(errors, Is.Empty, string.Join(Environment.NewLine, errors));
+    }
+
     // Controls for the harness: it has to reject assemblies the inline compiler does not know, otherwise a passing
     // test would prove nothing.
 
