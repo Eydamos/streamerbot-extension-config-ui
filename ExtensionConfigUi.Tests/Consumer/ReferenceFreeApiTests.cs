@@ -57,6 +57,13 @@ public class ReferenceFreeApiTests
         Assert.That(ReferenceFreeApi.Find(typeof(CleanApi)), Is.Empty);
     }
 
+    [Test]
+    public void Checker_HandlesGenericConstraintsThatPointBackToTheParameter()
+    {
+        // where T : Recursive<T> leads from the parameter to itself, the checker must not loop forever.
+        Assert.That(ReferenceFreeApi.Find(typeof(Recursive<>)), Is.Empty);
+    }
+
     // The test classes live in the test assembly, so only their System.* members count as leaks. Their members are
     // instance members on purpose: the checker has to find them there, and the analyzer rules for them do not matter.
 #pragma warning disable CA1822, CA1051
@@ -88,4 +95,7 @@ public class ReferenceFreeApiTests
         public int? Count(ref int value) => value;
     }
 #pragma warning restore CA1822, CA1051
+
+    public abstract class Recursive<T>
+        where T : Recursive<T> { }
 }
