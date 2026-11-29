@@ -20,28 +20,12 @@
         <MinVerTagPrefix>v</MinVerTagPrefix>
     </PropertyGroup>
 
-    <!-- Machine-specific settings (not committed). See Local.example.props -->
-    <Import
-        Project="$(MSBuildThisFileDirectory)..\Local.props"
-        Condition="Exists('$(MSBuildThisFileDirectory)..\Local.props')"
-    />
-
-    <!--
-    Streamer.bot to build against. Resolution order:
-      1. StreamerBotDir (own installation, via Local.props or -p:StreamerBotDir=...)
-      2. StreamerBotVersion: downloaded once from streamer.bot into .streamerbot/<version>
-    StreamerBotVersion can be overridden in Local.props or with -p:StreamerBotVersion=...
-  -->
-    <PropertyGroup>
-        <StreamerBotVersion Condition="'$(StreamerBotVersion)' == ''">1.0.7</StreamerBotVersion>
-        <StreamerBotDownload>false</StreamerBotDownload>
-        <StreamerBotDownload Condition="'$(StreamerBotDir)' == ''">true</StreamerBotDownload>
-        <StreamerBotDir Condition="'$(StreamerBotDir)' == ''"
-            >$(MSBuildThisFileDirectory)..\.streamerbot\$(StreamerBotVersion)</StreamerBotDir>
-    </PropertyGroup>
-
     <ItemGroup>
         <PackageReference Include="MinVer" Version="6.0.0" PrivateAssets="all" />
+    </ItemGroup>
+
+    <ItemGroup>
+        <InternalsVisibleTo Include="ExtensionConfigUi.Tests" />
     </ItemGroup>
 
     <ItemGroup>
@@ -56,6 +40,9 @@
         </Reference>
         <Reference Include="Streamer.bot.Plugin.Interface">
             <HintPath>$(StreamerBotDir)\Streamer.bot.Plugin.Interface.dll</HintPath><Private>False</Private>
+        </Reference>
+        <Reference Include="Semver">
+            <HintPath>$(StreamerBotDir)\Semver.dll</HintPath><Private>False</Private>
         </Reference>
         <Reference Include="Streamer.bot.Common">
             <HintPath>$(StreamerBotDir)\Streamer.bot.Common.dll</HintPath><Private>False</Private>
@@ -87,12 +74,12 @@
         Condition="'$(StreamerBotDownload)' == 'true' And !Exists('$(StreamerBotDir)\Streamer.bot.Plugin.Interface.dll')"
     >
         <PropertyGroup>
-            <StreamerBotZip>$(MSBuildThisFileDirectory)..\.streamerbot\Streamer.bot-$(StreamerBotVersion).zip</StreamerBotZip>
+            <StreamerBotZip>$(StreamerBotRoot)\Streamer.bot-$(StreamerBotVersion).zip</StreamerBotZip>
         </PropertyGroup>
         <Message Importance="high" Text="Downloading Streamer.bot $(StreamerBotVersion) ..." />
         <DownloadFile
             SourceUrl="https://streamer.bot/api/releases/streamer.bot/$(StreamerBotVersion)/download"
-            DestinationFolder="$(MSBuildThisFileDirectory)..\.streamerbot"
+            DestinationFolder="$(StreamerBotRoot)"
             DestinationFileName="Streamer.bot-$(StreamerBotVersion).zip"
         />
         <Unzip

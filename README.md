@@ -65,7 +65,7 @@ The output is written to `ExtensionConfigUi\bin\Release\ExtensionConfigUi.dll`.
 To change the defaults, copy `Local.example.props` to `Local.props` (in the repository root, next to the `.slnx` file)
 and edit it. `Local.props` is ignored by Git, so your local settings are never committed.
 
-- `StreamerBotVersion`: build against a specific Streamer.bot version. The default is set in `ExtensionConfigUi.csproj`.
+- `StreamerBotVersion`: build against a specific Streamer.bot version. The default is set in `Directory.Build.props`.
 - `StreamerBotDir`: build against your own Streamer.bot installation instead of downloading one.
 
 Both can also be passed on the command line, for example

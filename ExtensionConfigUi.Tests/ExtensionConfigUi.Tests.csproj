@@ -29,4 +29,15 @@
     <ItemGroup>
         <ProjectReference Include="..\ExtensionConfigUi\ExtensionConfigUi.csproj" />
     </ItemGroup>
+
+    <!--
+    Streamer.bot DLLs that the library uses at run time. The library does not copy them (Private=False, Streamer.bot has
+    them), so the tests copy them into their own output folder. The download happens in the library project, which is
+    built first because of the project reference above.
+  -->
+    <ItemGroup>
+        <Reference Include="Semver">
+            <HintPath>$(StreamerBotDir)\Semver.dll</HintPath><Private>True</Private>
+        </Reference>
+    </ItemGroup>
 </Project>
