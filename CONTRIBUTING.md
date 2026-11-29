@@ -48,8 +48,10 @@ scripts/format.sh
 ```
 
 A Git pre-commit hook runs `scripts/format.sh --check` and blocks commits with unformatted files. The hook is activated
-automatically by the first `dotnet build` (it sets `core.hooksPath` to `.githooks`). The same check runs in CI on every
-pull request.
+automatically by the first `dotnet build` (it sets `core.hooksPath` to `.githooks`). In CI, a pull request only checks
+the files it changes (`scripts/format.sh --check --since <ref>`), the pushes to `master` check all files. A change to
+the formatter settings (`.editorconfig`, `.prettierrc.json`, `global.json`, `package.json`, the tool list, ...) or to
+`scripts/format.sh` checks all files in the pull request too.
 
 ### Installing Node.js
 

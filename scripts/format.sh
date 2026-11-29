@@ -1,8 +1,11 @@
 #!/usr/bin/env bash
 # Formats the repository, or only checks formatting with --check (used by the Git hook and CI).
 #
-#   scripts/format.sh           fix formatting in place
-#   scripts/format.sh --check   report problems and exit with a non-zero code, change nothing
+#   scripts/format.sh                        fix formatting in place
+#   scripts/format.sh --check                report problems and exit with a non-zero code, change nothing
+#   scripts/format.sh --check --since <ref>  the same, but only for the files changed since <ref> (used by the pull
+#                                            request check in CI). A change to the formatter settings, the tools or
+#                                            this script checks all files.
 #
 # Covers: C#, XML-based files (csproj, props, slnx, xaml, ...), JSON, YAML, Markdown and other text files.
 # Requires the .NET SDK (10 or newer) and Node.js, see the README.
@@ -11,16 +14,88 @@ set -euo pipefail
 cd "$(git rev-parse --show-toplevel)"
 
 check=false
-if [[ "${1:-}" == "--check" ]]; then
-    check=true
+since=""
+while [[ $# -gt 0 ]]; do
+    case "$1" in
+        --check) check=true ;;
+        --since)
+            since="${2:?--since needs a git ref}"
+            shift
+            ;;
+        *)
+            echo "Unknown argument: $1" >&2
+            exit 1
+            ;;
+    esac
+    shift
+done
+
+# The files to look at. Empty means all files.
+changed=()
+if [[ -n "$since" ]]; then
+    while IFS= read -r -d '' file; do
+        changed+=("$file")
+    done < <(git diff --name-only -z --diff-filter=ACMR "$since"...HEAD)
+
+    # Settings of the formatters decide how every file is formatted, so a change to them checks everything.
+    for file in "${changed[@]}"; do
+        case "$file" in
+            .editorconfig | .prettierrc.json | .prettierignore | .csharpierignore | global.json | package.json |                 package-lock.json | Directory.Build.props | .config/dotnet-tools.json | scripts/format.sh)
+                echo "$file changed, checking all files."
+                changed=()
+                since=""
+                break
+                ;;
+        esac
+    done
+
+    if [[ -n "$since" && ${#changed[@]} -eq 0 ]]; then
+        echo "No changed files, nothing to check."
+        exit 0
+    fi
+    if [[ -n "$since" ]]; then
+        echo "Checking ${#changed[@]} files changed since $since."
+    fi
 fi
+
+# Reads lines from stdin into the array with the given name (mapfile needs bash 4, macOS ships bash 3).
+read_lines() {
+    local name="$1" line
+    eval "$name=()"
+    while IFS= read -r line; do
+        eval "$name+=(\"\$line\")"
+    done
+}
+
+# Prints the changed files with one of the given extensions, one per line.
+changed_with_extension() {
+    local file extension wanted
+    for file in "${changed[@]}"; do
+        extension="${file##*.}"
+        for wanted in "$@"; do
+            if [[ "$extension" == "$wanted" ]]; then
+                echo "$file"
+                break
+            fi
+        done
+    done
+}
 
 failed=false
 dotnet tool restore >/dev/null
 
 # 1. C# and XML-based files: CSharpier
 echo "==> CSharpier"
-if $check; then
+if [[ -n "$since" ]]; then
+    read_lines files < <(changed_with_extension cs csproj props targets slnx xaml xml)
+    if [[ ${#files[@]} -gt 0 ]]; then
+        if $check; then
+            dotnet csharpier check "${files[@]}" || failed=true
+        else
+            dotnet csharpier format "${files[@]}"
+        fi
+    fi
+elif $check; then
     dotnet csharpier check . || failed=true
 else
     dotnet csharpier format .
@@ -28,10 +103,17 @@ fi
 
 # 2. C# code style rules from .editorconfig (naming, var, namespaces, usings, ...)
 echo "==> dotnet format (code style)"
-if $check; then
-    dotnet format style ExtensionConfigUi.slnx --verify-no-changes --severity error || failed=true
+include=()
+if [[ -n "$since" ]]; then
+    read_lines files < <(changed_with_extension cs)
+    include=(--include "${files[@]}")
+fi
+if [[ -n "$since" && ${#include[@]} -eq 1 ]]; then
+    echo "No changed C# files."
+elif $check; then
+    dotnet format style ExtensionConfigUi.slnx --verify-no-changes --severity error "${include[@]}" || failed=true
 else
-    dotnet format style ExtensionConfigUi.slnx --severity error
+    dotnet format style ExtensionConfigUi.slnx --severity error "${include[@]}"
 fi
 
 # 3. Markdown (wrapped at 120 columns), JSON and YAML: Prettier
@@ -43,10 +125,14 @@ fi
 if [[ ! -d node_modules/prettier ]]; then
     npm ci --no-audit --no-fund >/dev/null
 fi
+targets=(.)
+if [[ -n "$since" ]]; then
+    targets=("${changed[@]}")
+fi
 if $check; then
-    npx --no-install prettier --check . || failed=true
+    npx --no-install prettier --check --ignore-unknown "${targets[@]}" || failed=true
 else
-    npx --no-install prettier --write . >/dev/null
+    npx --no-install prettier --write --ignore-unknown "${targets[@]}" >/dev/null
 fi
 
 # 4. Whitespace rules from .editorconfig for all text files:
@@ -67,7 +153,13 @@ while IFS= read -r -d '' file; do
     else
         dotnet tool run editorconfig-fix "$file" --any --all >/dev/null
     fi
-done < <(git ls-files -z --cached --others --exclude-standard)
+done < <(
+    if [[ -n "$since" ]]; then
+        printf '%s\0' "${changed[@]}"
+    else
+        git ls-files -z --cached --others --exclude-standard
+    fi
+)
 
 if $failed; then
     echo

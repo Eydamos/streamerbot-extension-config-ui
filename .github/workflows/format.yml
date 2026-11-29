@@ -10,6 +10,9 @@ jobs:
         runs-on: windows-latest
         steps:
             - uses: actions/checkout@v4
+              with:
+                  # The pull request check needs the history to find the changed files.
+                  fetch-depth: 0
 
             - uses: actions/setup-dotnet@v4
               with:
@@ -19,6 +22,13 @@ jobs:
               with:
                   node-version: lts/*
 
+            # A pull request only checks the files it changes, a change to the formatter settings checks all files.
+            - name: Check formatting of the changed files
+              if: github.event_name == 'pull_request'
+              shell: bash
+              run: scripts/format.sh --check --since "origin/${{ github.base_ref }}"
+
             - name: Check formatting
+              if: github.event_name != 'pull_request'
               shell: bash
               run: scripts/format.sh --check
