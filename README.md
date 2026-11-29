@@ -83,6 +83,9 @@ date. Merging that pull request creates the `vMAJOR.MINOR.PATCH` tag and the Git
 workflow builds the library and attaches `ExtensionConfigUi.dll`, its SHA-256 checksum and a build provenance
 attestation to it.
 
+The first release is `0.1.0`. While the API is not stable, the version stays below `1.0.0`: a `feat` raises the minor
+version, a `fix` the patch version. `1.0.0` is released on purpose with a `Release-As: 1.0.0` footer in a commit.
+
 ## Contributing
 
 Contributions are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md) for how to build, format and submit changes, and for
