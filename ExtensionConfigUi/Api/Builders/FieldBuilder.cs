@@ -1,7 +1,6 @@
 using System.Collections.Generic;
 using ExtensionConfigUi.Internal;
 using ExtensionConfigUi.Text;
-using ExtensionConfigUi.Validation;
 
 namespace ExtensionConfigUi.Api.Builders;
 
@@ -57,20 +56,8 @@ public abstract class FieldBuilder<TSelf>
     }
 
     /// <summary>Reports every setter that was called more than once.</summary>
-    internal void ReportRepeatedSetters(string key, BuildContext context)
-    {
-        foreach (SetOnceBase setOnce in _setOnce)
-        {
-            if (setOnce.Count > 1)
-            {
-                context.Add(
-                    ProblemCode.SetTwice,
-                    key,
-                    "'" + setOnce.Name + "' was set " + setOnce.Count + " times, it can only be set once."
-                );
-            }
-        }
-    }
+    internal void ReportRepeatedSetters(string key, BuildContext context) =>
+        RepeatedSetters.Report(_setOnce, key, context);
 
     private TSelf This() => (TSelf)this;
 }
