@@ -150,6 +150,62 @@ public static class Example
         Assert.That(errors, Is.Empty, string.Join(Environment.NewLine, errors));
     }
 
+    // The two examples exactly as the sub plan 01-a writes them.
+    [Test]
+    public void Example_OfTheSubPlan_Compile()
+    {
+        const string first =
+            @"
+using ExtensionConfigUi.Api;
+public static class First
+{
+    public static ConfigDefinition Run()
+    {
+        var definition = ConfigBuilder.Create(""anna"", ""subathon"")
+            .Version(""1.2.0"")
+            .Text(""greeting"", f => f
+                .Label(""Greeting"")
+                .Label(""de"", ""Begrüßung"")
+                .Default(""Hello""))
+            .Decimal(""volume"", f => f
+                .Label(""Volume"")
+                .Min(0).Max(1).Step(0.1m)
+                .Default(0.5m))
+            .Choice(""mode"", f => f
+                .Label(""Mode"")
+                .Optional()
+                .Option(""fast"", ""Fast"")
+                .Option(""slow"", ""Slow""))
+            .Build();
+        return definition;
+    }
+}";
+        const string second =
+            @"
+using ExtensionConfigUi.Api;
+public static class Second
+{
+    public static ConfigDefinition Run()
+    {
+        var definition = ConfigBuilder.Create(""anna"", ""streaming"")
+            .Title(""Streaming"")
+            .Page(""platforms"", p => p.Title(""Platforms"").Icon(""Globe"")
+                .Page(""twitch"", t => t.Title(""Twitch"")
+                    .Group(""emotes"", g => g.Title(""Emote Handlers"").Expanded()
+                        .Switch(""emotes_enabled"")
+                        .Bool(""bttv"", f => f.Label(""BetterTTV""))
+                        .Bool(""seventv"", f => f.Label(""SevenTV""))
+                        .Duration(""cooldown"", f => f.Label(""Cooldown"").AllowDays().Optional()))))
+            .Build();
+        return definition;
+    }
+}";
+
+        List<string> errors = Compile(first, second);
+
+        Assert.That(errors, Is.Empty, string.Join(Environment.NewLine, errors));
+    }
+
     // Controls for the harness: it has to reject assemblies the inline compiler does not know, otherwise a passing
     // test would prove nothing.
 
