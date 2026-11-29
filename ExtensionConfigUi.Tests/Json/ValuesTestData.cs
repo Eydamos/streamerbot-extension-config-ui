@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Reflection;
 using ExtensionConfigUi.Api;
 using ExtensionConfigUi.Json.Values;
 using ExtensionConfigUi.Model.Containers;
@@ -59,6 +60,17 @@ internal static class ValuesTestData
             )
             .Build()
             .Description;
+
+    /// <summary>One test case for every example of the wiki (every public static method in the examples project that returns a definition).</summary>
+    public static IEnumerable<TestCaseData> Examples() =>
+        typeof(DescribingAConfig)
+            .Assembly.GetTypes()
+            .Where(type => type.IsPublic && type.IsAbstract && type.IsSealed)
+            .SelectMany(type => type.GetMethods(BindingFlags.Public | BindingFlags.Static | BindingFlags.DeclaredOnly))
+            .Where(method => method.GetParameters().Length == 0 && method.ReturnType == typeof(ConfigDefinition))
+            .Select(method =>
+                new TestCaseData(method).SetName("Example_" + method.DeclaringType!.Name + "_" + method.Name)
+            );
 
     /// <summary>A values JSON with the metadata and the given fields, for example <c>"count":4,"mode":"fast"</c>.</summary>
     public static string Stored(string fields = "") => "{" + Header + (fields.Length == 0 ? "" : "," + fields) + "}";

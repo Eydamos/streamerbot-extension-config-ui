@@ -29,17 +29,7 @@ public class SchemaReaderTests
     private static JObject NodeOf(JObject schema, string key) =>
         (JObject)schema.SelectToken("$..[?(@.key=='" + key + "')]")!;
 
-    private static IEnumerable<TestCaseData> Examples() =>
-        typeof(DescribingAConfig)
-            .Assembly.GetTypes()
-            .Where(type => type.IsPublic && type.IsAbstract && type.IsSealed)
-            .SelectMany(type => type.GetMethods(BindingFlags.Public | BindingFlags.Static | BindingFlags.DeclaredOnly))
-            .Where(method => method.GetParameters().Length == 0 && method.ReturnType == typeof(ConfigDefinition))
-            .Select(method =>
-                new TestCaseData(method).SetName("RoundTrip_" + method.DeclaringType!.Name + "_" + method.Name)
-            );
-
-    [TestCaseSource(nameof(Examples))]
+    [TestCaseSource(typeof(ValuesTestData), nameof(Examples))]
     public void Read_WhatTheWriterWrote_GivesTheSameDescriptionBack(MethodInfo example)
     {
         ConfigDescription original = ((ConfigDefinition)example.Invoke(null, null)!).Description;
