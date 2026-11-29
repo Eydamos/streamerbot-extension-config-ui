@@ -15,3 +15,6 @@ coveragereport/
 
 # Personal notes
 TODO.md
+
+# graphify output (rebuilt by the post-commit hook)
+graphify-out/
