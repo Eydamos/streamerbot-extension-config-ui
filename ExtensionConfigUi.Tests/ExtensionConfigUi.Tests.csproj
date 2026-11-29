@@ -30,6 +30,7 @@
 
     <ItemGroup>
         <ProjectReference Include="..\ExtensionConfigUi\ExtensionConfigUi.csproj" />
+        <ProjectReference Include="..\ExtensionConfigUi.Examples\ExtensionConfigUi.Examples.csproj" />
     </ItemGroup>
 
     <!--
