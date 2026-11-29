@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <PropertyGroup>
+        <AssemblyName>ExtensionConfigUi.Examples</AssemblyName>
+        <RootNamespace>ExtensionConfigUi.Examples</RootNamespace>
+        <OutputType>Library</OutputType>
+        <TargetFramework>net481</TargetFramework>
+        <LangVersion>latest</LangVersion>
+        <IsPackable>false</IsPackable>
+        <!--
+        The examples are shown in the wiki and look like the code of an inline action in Streamer.bot: no namespace, only
+        the public API of the library.
+      -->
+        <NoWarn>$(NoWarn);CA1050</NoWarn>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <ProjectReference Include="..\ExtensionConfigUi\ExtensionConfigUi.csproj" />
+    </ItemGroup>
+</Project>

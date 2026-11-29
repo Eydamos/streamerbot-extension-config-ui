@@ -170,48 +170,79 @@ export function buildWiki({ sourceDir, examplesDir, outDir }) {
     const assets = [];
     const exampleCache = new Map();
 
-    for (const entry of fs.readdirSync(sourceDir, { withFileTypes: true })) {
-        if (entry.name.startsWith(".") || entry.name === "README.md") {
-            continue;
-        }
-        if (entry.isDirectory()) {
-            if (entry.name === "images") {
-                for (const file of listFiles(
-                    path.join(sourceDir, entry.name),
-                    "images/",
-                )) {
-                    if (!path.posix.basename(file).startsWith(".")) {
-                        assets.push(file);
-                    }
-                }
-            } else {
-                errors.push({
-                    file: entry.name,
-                    message: "Unexpected folder. Only 'images' is allowed.",
-                });
-            }
-            continue;
-        }
-        if (!entry.name.endsWith(".md")) {
-            errors.push({
-                file: entry.name,
-                message: "Unexpected file. Only Markdown pages are allowed.",
-            });
-            continue;
-        }
-        if (!pageFilePattern.test(entry.name)) {
-            errors.push({
-                file: entry.name,
-                message:
-                    "Page file names may only contain letters, digits, '-' and '_' (use hyphens instead of spaces).",
-            });
-            continue;
-        }
-        pages.set(
-            entry.name.slice(0, -3),
-            toLines(fs.readFileSync(path.join(sourceDir, entry.name), "utf8")),
+    // Reads the pages of a folder. The top level and the folders directly below it may hold pages, a page in a folder
+    // is named "Folder/Page". Only the top level may hold the special pages and the README.md of the writers.
+    const readPages = (relativeDir, depth) => {
+        const dir = path.join(
+            sourceDir,
+            ...relativeDir.split("/").filter(Boolean),
         );
-    }
+        const prefix = relativeDir === "" ? "" : relativeDir + "/";
+        for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+            const relative = prefix + entry.name;
+            if (
+                entry.name.startsWith(".") ||
+                (depth === 0 && entry.name === "README.md")
+            ) {
+                continue;
+            }
+            if (entry.isDirectory()) {
+                if (depth === 0 && entry.name === "images") {
+                    for (const file of listFiles(
+                        path.join(dir, entry.name),
+                        "images/",
+                    )) {
+                        if (!path.posix.basename(file).startsWith(".")) {
+                            assets.push(file);
+                        }
+                    }
+                } else if (
+                    depth === 0 &&
+                    pageFilePattern.test(entry.name + ".md")
+                ) {
+                    readPages(relative, depth + 1);
+                } else {
+                    errors.push({
+                        file: relative,
+                        message:
+                            depth === 0
+                                ? "Unexpected folder name. Use letters, digits, '-' and '_' only."
+                                : "Unexpected folder. Pages may be nested one folder deep only.",
+                    });
+                }
+                continue;
+            }
+            if (!entry.name.endsWith(".md")) {
+                errors.push({
+                    file: relative,
+                    message:
+                        "Unexpected file. Only Markdown pages are allowed.",
+                });
+                continue;
+            }
+            if (!pageFilePattern.test(entry.name)) {
+                errors.push({
+                    file: relative,
+                    message:
+                        "Page file names may only contain letters, digits, '-' and '_' (use hyphens instead of spaces).",
+                });
+                continue;
+            }
+            if (depth > 0 && specialPages.has(entry.name.slice(0, -3))) {
+                errors.push({
+                    file: relative,
+                    message:
+                        "Special pages (Home, _Sidebar, _Footer) belong in the top-level folder.",
+                });
+                continue;
+            }
+            pages.set(
+                relative.slice(0, -3),
+                toLines(fs.readFileSync(path.join(dir, entry.name), "utf8")),
+            );
+        }
+    };
+    readPages("", 0);
 
     for (const required of ["Home", "_Sidebar"]) {
         if (!pages.has(required)) {
@@ -333,10 +364,9 @@ export function buildWiki({ sourceDir, examplesDir, outDir }) {
     fs.mkdirSync(outDir, { recursive: true });
     const files = [];
     for (const [name, lines] of resolved) {
-        fs.writeFileSync(
-            path.join(outDir, `${name}.md`),
-            lines.join("\n") + "\n",
-        );
+        const target = path.join(outDir, ...`${name}.md`.split("/"));
+        fs.mkdirSync(path.dirname(target), { recursive: true });
+        fs.writeFileSync(target, lines.join("\n") + "\n");
         files.push(`${name}.md`);
     }
     for (const asset of assets) {

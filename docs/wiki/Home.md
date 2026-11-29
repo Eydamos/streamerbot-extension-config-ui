@@ -15,6 +15,14 @@ global variable.
 
 The library needs **Streamer.bot 1.0.7 or newer**.
 
+## Describing a config
+
+1. [Describing a Config](Describing-a-Config): the builder, required and optional fields, versions.
+2. [Field Types](Field-Types): every type of field with an example.
+3. [Pages and Groups](Pages-and-Groups): organize a bigger config.
+4. [Localization](Localization): texts in several languages.
+5. [Config Errors](Config-Errors): the errors `Build()` reports and all rules it checks.
+
 ## Contributing to this wiki
 
 The pages are written in `docs/wiki` in the

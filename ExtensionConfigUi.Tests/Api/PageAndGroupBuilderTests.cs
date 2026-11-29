@@ -23,17 +23,21 @@ public class PageAndGroupBuilderTests
     public void Page_StoresTitleSubtitleIconAndChildren()
     {
         ConfigDescription description = Describe(config =>
-            config.Page("platforms", page =>
-                page.Title("Platforms")
-                    .Title("de", "Plattformen")
-                    .Subtitle("Where you stream")
-                    .Subtitle("de", "Wo du streamst")
-                    .Icon("Globe")
-                    .Text("note", field => { })
+            config.Page("outer", outer =>
+                outer
+                    .Title("Outer")
+                    .Page("platforms", page =>
+                        page.Title("Platforms")
+                            .Title("de", "Plattformen")
+                            .Subtitle("Where you stream")
+                            .Subtitle("de", "Wo du streamst")
+                            .Icon("Globe")
+                            .Text("note", field => field.Label("Note"))
+                    )
             )
         );
 
-        var page = (PageNode)description.Root[0];
+        var page = (PageNode)((PageNode)description.Root[0]).Children[0];
         Assert.That(page.Key, Is.EqualTo("platforms"));
         Assert.That(page.Title.Entries, Has.Count.EqualTo(2));
         Assert.That(page.Subtitle!.Entries, Has.Count.EqualTo(2));
@@ -44,7 +48,9 @@ public class PageAndGroupBuilderTests
     [Test]
     public void Page_WithoutSubtitleOrIcon_HasNone()
     {
-        ConfigDescription description = Describe(config => config.Page("p", page => page.Title("P")));
+        ConfigDescription description = Describe(config =>
+            config.Page("p", page => page.Title("P").Bool("b", field => field.Label("B")))
+        );
 
         var page = (PageNode)description.Root[0];
         Assert.That(page.Subtitle, Is.Null);
@@ -55,21 +61,34 @@ public class PageAndGroupBuilderTests
     public void Page_CanHoldPagesGroupsAndFieldsInOrder()
     {
         ConfigDescription description = Describe(config =>
-            config.Page("p", page =>
-                page.Text("a", f => { }).Group("g", group => group.Title("G")).Page("q", inner => inner.Title("Q"))
-            )
+            config
+                .Page("leaf", page =>
+                    page.Title("Leaf")
+                        .Text("a", f => f.Label("A"))
+                        .Group("g", group => group.Title("G").Bool("b", f => f.Label("B")))
+                )
+                .Page("folder", folder =>
+                    folder
+                        .Title("Folder")
+                        .Page("q", inner => inner.Title("Q").Bool("c", f => f.Label("C")))
+                        .Page("r", inner => inner.Title("R").Bool("d", f => f.Label("D")))
+                )
         );
 
-        var page = (PageNode)description.Root[0];
-        AssertKeys(page.Children.Select(child => child.Key), "a", "g", "q");
-        Assert.That(page.Children[1], Is.InstanceOf<GroupNode>());
-        Assert.That(page.Children[2], Is.InstanceOf<PageNode>());
+        var leaf = (PageNode)description.Root[0];
+        var folder = (PageNode)description.Root[1];
+        AssertKeys(leaf.Children.Select(child => child.Key), "a", "g");
+        Assert.That(leaf.Children[1], Is.InstanceOf<GroupNode>());
+        AssertKeys(folder.Children.Select(child => child.Key), "q", "r");
+        Assert.That(folder.Children[0], Is.InstanceOf<PageNode>());
     }
 
     [Test]
     public void Page_IconSetTwice_ReportsSetTwiceForThePage()
     {
-        ConfigBuilder builder = ConfigBuilder.Create("anna", "demo").Page("p", page => page.Icon("A").Icon("B"));
+        ConfigBuilder builder = ConfigBuilder
+            .Create("anna", "demo")
+            .Page("p", page => page.Title("P").Icon("A").Icon("B").Bool("b", field => field.Label("B")));
 
         ConfigDefinitionException? exception = Assert.Throws<ConfigDefinitionException>(() => builder.Build());
 
@@ -105,8 +124,8 @@ public class PageAndGroupBuilderTests
                     .Help("Which emotes to show.")
                     .Help("de", "Welche Emotes.")
                     .Expanded()
-                    .Bool("bttv", f => { })
-                    .Text("note", f => { })
+                    .Bool("bttv", f => f.Label("BetterTTV"))
+                    .Text("note", f => f.Label("Note"))
             )
         );
 
@@ -121,7 +140,9 @@ public class PageAndGroupBuilderTests
     [Test]
     public void Group_Default_IsCollapsedWithoutHelpOrSwitch()
     {
-        ConfigDescription description = Describe(config => config.Group("g", group => group.Title("G")));
+        ConfigDescription description = Describe(config =>
+            config.Group("g", group => group.Title("G").Bool("b", field => field.Label("B")))
+        );
 
         var group = (GroupNode)description.Root[0];
         Assert.That(group.Expanded, Is.False);
@@ -133,7 +154,9 @@ public class PageAndGroupBuilderTests
     public void Group_Switch_IsARequiredBoolFieldThatIsOffByDefault()
     {
         ConfigDescription description = Describe(config =>
-            config.Group("g", group => group.Title("Emotes").Switch("emotes_enabled"))
+            config.Group("g", group =>
+                group.Title("Emotes").Switch("emotes_enabled").Bool("b", field => field.Label("B"))
+            )
         );
 
         var group = (GroupNode)description.Root[0];
@@ -148,7 +171,9 @@ public class PageAndGroupBuilderTests
     public void Group_Switch_CanBeOnByDefault()
     {
         ConfigDescription description = Describe(config =>
-            config.Group("g", group => group.Title("G").Switch("on", defaultOn: true))
+            config.Group("g", group =>
+                group.Title("G").Switch("on", defaultOn: true).Bool("b", field => field.Label("B"))
+            )
         );
 
         Assert.That(((GroupNode)description.Root[0]).Switch!.Default, Is.True);
@@ -158,7 +183,9 @@ public class PageAndGroupBuilderTests
     public void Group_Switch_UsesACopyOfTheGroupTitleAsItsLabel()
     {
         ConfigDescription description = Describe(config =>
-            config.Group("g", group => group.Title("Emotes").Title("de", "Emotes DE").Switch("on"))
+            config.Group("g", group =>
+                group.Title("Emotes").Title("de", "Emotes DE").Switch("on").Bool("b", field => field.Label("B"))
+            )
         );
 
         LocalizedText label = ((GroupNode)description.Root[0]).Switch!.Label;
@@ -171,7 +198,7 @@ public class PageAndGroupBuilderTests
     public void Group_Switch_IsFoundByKey_AndListedAsAField()
     {
         ConfigDescription description = Describe(config =>
-            config.Group("g", group => group.Title("G").Switch("on").Text("a", f => { }))
+            config.Group("g", group => group.Title("G").Switch("on").Text("a", f => f.Label("A")))
         );
 
         Assert.That(description.FindByKey("on"), Is.InstanceOf<BoolFieldNode>());
@@ -181,10 +208,12 @@ public class PageAndGroupBuilderTests
     [Test]
     public void Group_ExpandedOrSwitchSetTwice_ReportsSetTwiceForTheGroup()
     {
-        ConfigBuilder expanded = ConfigBuilder.Create("anna", "demo").Group("g", group => group.Expanded().Expanded());
+        ConfigBuilder expanded = ConfigBuilder
+            .Create("anna", "demo")
+            .Group("g", group => group.Title("G").Expanded().Expanded().Bool("b", field => field.Label("B")));
         ConfigBuilder switched = ConfigBuilder
             .Create("anna", "demo")
-            .Group("g", group => group.Switch("a").Switch("b"));
+            .Group("g", group => group.Title("G").Switch("a").Switch("b").Bool("c", field => field.Label("C")));
 
         ConfigDefinitionException? first = Assert.Throws<ConfigDefinitionException>(() => expanded.Build());
         ConfigDefinitionException? second = Assert.Throws<ConfigDefinitionException>(() => switched.Build());
@@ -227,7 +256,7 @@ public class PageAndGroupBuilderTests
     {
         ConfigBuilder builder = ConfigBuilder
             .Create("anna", "demo")
-            .Group("g", group => group.Text("t", field => field.Default("a").Default("b")));
+            .Group("g", group => group.Title("G").Text("t", field => field.Label("T").Default("a").Default("b")));
 
         ConfigDefinitionException? exception = Assert.Throws<ConfigDefinitionException>(() => builder.Build());
 
