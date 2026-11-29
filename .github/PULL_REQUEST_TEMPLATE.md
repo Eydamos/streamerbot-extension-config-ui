@@ -13,3 +13,4 @@ for example `feat(ui): add profile selector` or `fix: handle empty config`. See 
 - [ ] `dotnet build` and `dotnet test` pass
 - [ ] `scripts/format.sh` was run
 - [ ] Markdown files (README, CONTRIBUTING, ...) are updated if the change affects them
+- [ ] Wiki pages in `docs/wiki` are updated if the change affects them (`node scripts/wiki/check.mjs` passes)

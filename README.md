@@ -37,6 +37,11 @@ Verify it with the [GitHub CLI](https://cli.github.com):
 gh attestation verify ExtensionConfigUi.dll --repo Eydamos/streamerbot-extension-config-ui
 ```
 
+## Documentation
+
+The documentation lives in the [wiki](https://github.com/Eydamos/streamerbot-extension-config-ui/wiki). Its source is
+`docs/wiki` in this repository and is copied to the wiki automatically on every merge to `master`.
+
 ## Building from source
 
 Requirements:
