@@ -39,3 +39,10 @@ the pages with `node scripts/wiki/check.mjs`.
 - Screenshots go to `docs/wiki/images` and are updated in the same change when the UI changes.
 - Mark features that were added after the first release with a "Since X.Y.Z" note. The wiki is synced on every merge to
   `master`, so add "(unreleased)" until the release with that version is published.
+
+## Keep the graphify graph up to date
+
+The knowledge graph in `graphify-out/` (ignored by Git) is rebuilt by the graphify git hooks in `.githooks` after every
+commit. The hooks only pick up code changes, so Markdown changes are missing from the graph.
+
+- After committing a change to Markdown files, run `/graphify --update` so the new Markdown is added to the graph.
