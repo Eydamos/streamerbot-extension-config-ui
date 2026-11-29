@@ -6,6 +6,7 @@
 #   scripts/format.sh --check --since <ref>  the same, but only for the files changed since <ref> (used by the pull
 #                                            request check in CI). A change to the formatter settings, the tools or
 #                                            this script checks all files.
+#   scripts/format.sh --check --staged       the same, but only for the staged files (used by the pre-commit hook)
 #
 # Covers: C#, XML-based files (csproj, props, slnx, xaml, ...), JSON, YAML, Markdown and other text files.
 # Requires the .NET SDK (10 or newer) and Node.js, see the README.
@@ -15,9 +16,14 @@ cd "$(git rev-parse --show-toplevel)"
 
 check=false
 since=""
+staged=false
 while [[ $# -gt 0 ]]; do
     case "$1" in
         --check) check=true ;;
+        --staged)
+            staged=true
+            since="the staged files"
+            ;;
         --since)
             since="${2:?--since needs a git ref}"
             shift
@@ -35,7 +41,13 @@ changed=()
 if [[ -n "$since" ]]; then
     while IFS= read -r -d '' file; do
         changed+=("$file")
-    done < <(git diff --name-only -z --diff-filter=ACMR "$since"...HEAD)
+    done < <(
+        if $staged; then
+            git diff --cached --name-only -z --diff-filter=ACMR
+        else
+            git diff --name-only -z --diff-filter=ACMR "$since"...HEAD
+        fi
+    )
 
     # Settings of the formatters decide how every file is formatted, so a change to them checks everything.
     for file in "${changed[@]}"; do
@@ -54,7 +66,11 @@ if [[ -n "$since" ]]; then
         exit 0
     fi
     if [[ -n "$since" ]]; then
-        echo "Checking ${#changed[@]} files changed since $since."
+        if $staged; then
+            echo "Checking ${#changed[@]} staged files."
+        else
+            echo "Checking ${#changed[@]} files changed since $since."
+        fi
     fi
 fi
 
