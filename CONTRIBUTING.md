@@ -69,6 +69,25 @@ Install the current LTS version:
 
 Open a new terminal afterwards and verify the installation with `node --version`.
 
+## Documentation (wiki)
+
+The documentation is the project's GitHub wiki. Its source is `docs/wiki`, and a GitHub Actions workflow copies it to
+the wiki on every merge to `master`. Never edit the wiki directly on GitHub, the next sync overwrites it. A pull request
+that changes the public API or documented behavior updates the pages in the same pull request. The rules for writing
+pages (English, file names, links, images and code examples taken from `ExtensionConfigUi.Examples`) are in
+[`docs/wiki/README.md`](docs/wiki/README.md).
+
+Check your changes locally (requires Node.js, see below) before you push:
+
+```
+node scripts/wiki/check.mjs
+node --test scripts/wiki
+```
+
+The first command checks the pages (missing example files or regions, broken links and images, pages missing in the
+sidebar), the second runs the tests of the checker. The same checks run in CI for every pull request that touches
+`docs/wiki`, `ExtensionConfigUi.Examples` or `scripts/wiki`.
+
 ## Commit messages
 
 Commits follow [Conventional Commits](https://www.conventionalcommits.org): `<type>[(scope)][!]: <description>`, for

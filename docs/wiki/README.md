@@ -1,0 +1,65 @@
+# Writing the wiki
+
+This folder is the source of the project's
+[GitHub wiki](https://github.com/Eydamos/streamerbot-extension-config-ui/wiki). A CI job copies it to the wiki on every
+merge to `master`. This `README.md` is **not** copied, it is only for people who write pages.
+
+## Rules
+
+- **Language:** English.
+- **Only change the pages here.** Never edit the wiki on GitHub. The sync mirrors this folder completely, so pages that
+  exist only in the wiki are deleted by the next sync.
+- **Keep the wiki in step with the code.** A pull request that changes the public API or the behavior described here
+  updates the affected pages in the same pull request (see `AGENTS.md`).
+- **Only describe what exists.** Do not add pages for planned features.
+- **"Since X.Y.Z":** Features added after the first release carry a note such as "Since 1.2.0". Until that release is
+  published, write "Since 1.2.0 (unreleased)". Features of the first release need no note.
+
+## Pages and names
+
+- Page names are the file names: `Getting-Started.md` becomes the page "Getting Started". Use letters, digits, `-` and
+  `_` only, and hyphens instead of spaces.
+- `Home.md` is the start page. `_Sidebar.md` is the sidebar. Every other page has to be linked in `_Sidebar.md`, so
+  readers can find it. `_Footer.md` is optional.
+- Link to another page without the `.md` extension: `[Getting Started](Getting-Started)`, with an optional anchor
+  (`Getting-Started#installation`).
+
+## Images
+
+Screenshots go to `images/` with fixed, descriptive names (`page-topic.png`) and are linked as
+`![Alt text](images/page-topic.png)`. Update them in the same pull request when the UI changes.
+
+## Code examples
+
+Examples that show library code come from compiled, tested code in the `ExtensionConfigUi.Examples` project, so they
+cannot silently go out of date. In the example code, mark the part to show:
+
+```csharp
+// region wiki:quickstart
+var definition = ConfigBuilder.Create("anna", "demo").Build();
+// endregion
+```
+
+In the page, put the marker on its own line inside a code block:
+
+````markdown
+```csharp
+<!-- include: Quickstart.cs#quickstart -->
+```
+````
+
+The path is relative to the `ExtensionConfigUi.Examples` folder, the region name may contain lowercase letters, digits
+and `-`. The sync replaces the marker with the code between the markers, without the marker lines and without the common
+indentation. Regions must not be nested, a name may be used once per file, and every region needs `// endregion`.
+
+## Checking your changes
+
+Run the checker before you push. It builds the wiki into a temporary folder and reports problems (missing example file
+or region, broken links and images, pages missing in the sidebar, bad file names):
+
+```
+node scripts/wiki/check.mjs
+```
+
+The tests of the checker run with `node --test scripts/wiki`. The same checks run for every pull request that touches
+the wiki, the examples or the scripts.

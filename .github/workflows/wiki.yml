@@ -1,0 +1,68 @@
+name: Wiki
+
+# Pull requests only check the wiki sources. Every merge to master (and a manual run) copies docs/wiki to the GitHub
+# wiki. See docs/wiki/README.md for the rules.
+on:
+    pull_request:
+        paths:
+            - "docs/wiki/**"
+            - "ExtensionConfigUi.Examples/**"
+            - "scripts/wiki/**"
+            - ".github/workflows/wiki.yml"
+    push:
+        branches: [master]
+        paths:
+            - "docs/wiki/**"
+            - "ExtensionConfigUi.Examples/**"
+            - "scripts/wiki/**"
+            - ".github/workflows/wiki.yml"
+    workflow_dispatch:
+
+permissions:
+    contents: read
+
+jobs:
+    check:
+        if: github.event_name == 'pull_request'
+        runs-on: ubuntu-latest
+        steps:
+            - uses: actions/checkout@v4
+
+            - uses: actions/setup-node@v4
+              with:
+                  node-version: lts/*
+
+            - name: Test the wiki tooling
+              run: node --test scripts/wiki
+
+            - name: Check the wiki sources
+              run: node scripts/wiki/check.mjs
+
+    sync:
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/master'
+        runs-on: ubuntu-latest
+        permissions:
+            contents: write # pushes to <repo>.wiki.git
+        concurrency:
+            group: wiki-sync
+            cancel-in-progress: false
+        steps:
+            - uses: actions/checkout@v4
+
+            # Fails if the wiki is not enabled or has no page yet (GitHub creates the wiki repository with the first page).
+            - name: Check out the wiki repository
+              uses: actions/checkout@v4
+              with:
+                  repository: ${{ github.repository }}.wiki
+                  path: wiki-checkout
+                  token: ${{ secrets.GITHUB_TOKEN }}
+
+            - uses: actions/setup-node@v4
+              with:
+                  node-version: lts/*
+
+            - name: Test the wiki tooling
+              run: node --test scripts/wiki
+
+            - name: Copy docs/wiki to the wiki
+              run: node scripts/wiki/sync.mjs --wiki wiki-checkout
