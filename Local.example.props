@@ -1,6 +1,7 @@
 <Project>
     <!--
     Optional: copy this file to "Local.props" (same folder, not committed) to customize your local build.
+    It is imported by Directory.Build.props, so it applies to all projects.
     By default, the build downloads Streamer.bot automatically; set only what you need.
   -->
     <PropertyGroup>

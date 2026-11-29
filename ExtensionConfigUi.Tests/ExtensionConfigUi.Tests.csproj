@@ -24,9 +24,26 @@
         <PackageReference Include="NUnit" Version="4.3.2" />
         <PackageReference Include="NUnit3TestAdapter" Version="4.6.0" />
         <PackageReference Include="coverlet.msbuild" Version="10.1.1" PrivateAssets="all" />
+        <!-- Compiles consumer code in tests, the way the Streamer.bot inline compiler would (ConsumerCompileTests). -->
+        <PackageReference Include="Microsoft.CodeAnalysis.CSharp" Version="4.12.0" />
     </ItemGroup>
 
     <ItemGroup>
         <ProjectReference Include="..\ExtensionConfigUi\ExtensionConfigUi.csproj" />
+    </ItemGroup>
+
+    <!--
+    Streamer.bot DLLs that the library uses at run time. The library does not copy them (Private=False, Streamer.bot has
+    them), so the tests copy them into their own output folder. The download happens in the library project, which is
+    built first because of the project reference above.
+  -->
+    <ItemGroup>
+        <Reference Include="Semver">
+            <HintPath>$(StreamerBotDir)\Semver.dll</HintPath><Private>True</Private>
+        </Reference>
+        <!-- Semver.dll needs Microsoft.Extensions.Primitives. Referencing it generates the binding redirect in the test config. -->
+        <Reference Include="Microsoft.Extensions.Primitives">
+            <HintPath>$(StreamerBotDir)\Microsoft.Extensions.Primitives.dll</HintPath><Private>True</Private>
+        </Reference>
     </ItemGroup>
 </Project>

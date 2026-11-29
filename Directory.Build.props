@@ -1,4 +1,27 @@
 <Project>
+    <!-- Machine-specific settings (not committed). See Local.example.props -->
+    <Import
+        Project="$(MSBuildThisFileDirectory)Local.props"
+        Condition="Exists('$(MSBuildThisFileDirectory)Local.props')"
+    />
+
+    <!--
+    Streamer.bot to build against (used by the library and by the tests, which need some of its DLLs at run time).
+    Resolution order:
+      1. StreamerBotDir (own installation, via Local.props or -p:StreamerBotDir=...)
+      2. StreamerBotVersion: downloaded once from streamer.bot into .streamerbot/<version>
+    StreamerBotVersion can be overridden in Local.props or with -p:StreamerBotVersion=...
+    The download itself is done by the DownloadStreamerBot target in ExtensionConfigUi.csproj.
+  -->
+    <PropertyGroup>
+        <StreamerBotVersion Condition="'$(StreamerBotVersion)' == ''">1.0.7</StreamerBotVersion>
+        <StreamerBotRoot>$(MSBuildThisFileDirectory).streamerbot</StreamerBotRoot>
+        <StreamerBotDownload>false</StreamerBotDownload>
+        <StreamerBotDownload Condition="'$(StreamerBotDir)' == ''">true</StreamerBotDownload>
+        <StreamerBotDir Condition="'$(StreamerBotDir)' == ''"
+            >$(StreamerBotRoot)\$(StreamerBotVersion)</StreamerBotDir>
+    </PropertyGroup>
+
     <!-- Code analysis: style rules from .editorconfig and .NET analyzers are enforced during the build. -->
     <PropertyGroup>
         <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>

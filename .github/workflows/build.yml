@@ -17,7 +17,7 @@ jobs:
               with:
                   global-json-file: global.json
 
-            # Streamer.bot is downloaded automatically by the build (see StreamerBotVersion in the .csproj).
+            # Streamer.bot is downloaded automatically by the build (see StreamerBotVersion in Directory.Build.props).
             - name: Build
               run: dotnet build ExtensionConfigUi.slnx -c Release
 
