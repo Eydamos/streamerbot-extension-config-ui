@@ -47,11 +47,11 @@ To format everything, run this from a Bash shell (Git Bash on Windows):
 scripts/format.sh
 ```
 
-A Git pre-commit hook runs `scripts/format.sh --check` and blocks commits with unformatted files. The hook is activated
-automatically by the first `dotnet build` (it sets `core.hooksPath` to `.githooks`). In CI, a pull request only checks
-the files it changes (`scripts/format.sh --check --since <ref>`), the pushes to `master` check all files. A change to
-the formatter settings (`.editorconfig`, `.prettierrc.json`, `global.json`, `package.json`, the tool list, ...) or to
-`scripts/format.sh` checks all files in the pull request too.
+A Git pre-commit hook runs `scripts/format.sh --check --staged` and blocks commits with unformatted staged files. The
+hook is activated automatically by the first `dotnet build` (it sets `core.hooksPath` to `.githooks`). In CI, a pull
+request only checks the files it changes (`scripts/format.sh --check --since <ref>`), the pushes to `master` check all
+files. A change to the formatter settings (`.editorconfig`, `.prettierrc.json`, `global.json`, `package.json`, the tool
+list, ...) or to `scripts/format.sh` checks all files in the pull request too.
 
 ### Installing Node.js
 
