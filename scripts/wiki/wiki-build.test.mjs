@@ -404,10 +404,10 @@ describe("checks", () => {
         assert.ok(result.errors.some((error) => error.file === "notes.txt"));
     });
 
-    test("accepts pages in a folder, links them by folder and name and writes them to the folder", () => {
+    test("accepts pages in a folder, links them by name and writes them to the folder", () => {
         const result = build({
             ...basePages,
-            "_Sidebar.md": "- [Home](Home)\n- [Text](Types/Text)\n",
+            "_Sidebar.md": "- [Home](Home)\n- [Text](Text)\n",
             "Types/Text.md": "# Text\n\n[Home](Home)\n",
         });
 
@@ -419,7 +419,7 @@ describe("checks", () => {
         const result = build(
             {
                 ...basePages,
-                "_Sidebar.md": "- [Home](Home)\n- [Text](Types/Text)\n",
+                "_Sidebar.md": "- [Home](Home)\n- [Text](Text)\n",
                 "Types/Text.md": "```csharp\n<!-- include: A.cs#x -->\n```\n",
             },
             { "A.cs": "// region wiki:x\nvar a = 1;\n// endregion\n" },
@@ -440,10 +440,36 @@ describe("checks", () => {
     test("reports a link to a missing page in a folder", () => {
         const result = build({
             ...basePages,
-            "Home.md": "[x](Types/Missing)\n",
+            "Home.md": "[x](Missing)\n",
         });
 
-        assert.ok(messages(result).some((m) => /Types\/Missing/.test(m)));
+        assert.ok(messages(result).some((m) => /Missing/.test(m)));
+    });
+
+    test("reports a link that contains the folder", () => {
+        const result = build({
+            ...basePages,
+            "_Sidebar.md": "- [Home](Home)\n- [Text](Text)\n",
+            "Home.md": "[x](Types/Text)\n",
+            "Types/Text.md": "text\n",
+        });
+
+        assert.ok(
+            messages(result).some((m) =>
+                /Types\/Text.*must not contain a folder.*'Text'/.test(m),
+            ),
+        );
+    });
+
+    test("reports a page name that is used in two folders", () => {
+        const result = build({
+            ...basePages,
+            "_Sidebar.md": "- [Home](Home)\n- [Text](Text)\n",
+            "A/Text.md": "text\n",
+            "B/Text.md": "text\n",
+        });
+
+        assert.ok(messages(result).some((m) => /already used by/.test(m)));
     });
 
     test("reports a folder nested deeper than one level", () => {

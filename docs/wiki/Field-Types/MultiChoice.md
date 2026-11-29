@@ -4,7 +4,7 @@ A multi choice field lets the user pick several options out of a list. Back to [
 
 | Method                    | Meaning                                                                               |
 | ------------------------- | ------------------------------------------------------------------------------------- |
-| `Option(value, label)`    | Adds an option, like in [Choice](Field-Types/Choice).                                 |
+| `Option(value, label)`    | Adds an option, like in [Choice](Choice).                                             |
 | `Option(value, o => ...)` | Adds an option with labels in several languages.                                      |
 | `Default(values)`         | The options that are chosen at the start. `Default()` without values chooses nothing. |
 | `MinSelected(count)`      | The fewest options the user has to choose.                                            |

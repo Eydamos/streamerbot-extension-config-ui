@@ -2,7 +2,7 @@
 
 A decimal field stores a decimal number (`decimal`). Back to [Field Types](Field-Types).
 
-It has the same options as [Integer](Field-Types/Integer), with `decimal` values:
+It has the same options as [Integer](Integer), with `decimal` values:
 
 | Method           | Meaning                                                                      |
 | ---------------- | ---------------------------------------------------------------------------- |

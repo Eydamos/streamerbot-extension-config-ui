@@ -3,18 +3,18 @@
 Every field type has a method on the builder (`Text`, `Integer`, ...). All of them take a key and a lambda that
 describes the field. Each type has its own page with all its options and examples.
 
-| Type                                   | Stores                        | Use it for               |
-| -------------------------------------- | ----------------------------- | ------------------------ |
-| [Text](Field-Types/Text)               | a string                      | names, messages, URLs    |
-| [Integer](Field-Types/Integer)         | a whole number (`long`)       | counts, limits, points   |
-| [Decimal](Field-Types/Decimal)         | a decimal number (`decimal`)  | volumes, factors, prices |
-| [Bool](Field-Types/Bool)               | on or off                     | switches                 |
-| [Choice](Field-Types/Choice)           | one option out of several     | modes, presets           |
-| [MultiChoice](Field-Types/MultiChoice) | several options out of a list | tags, enabled platforms  |
-| [Time](Field-Types/Time)               | a time of day                 | a start time             |
-| [Date](Field-Types/Date)               | a date without a time         | an event day             |
-| [DateTime](Field-Types/DateTime)       | a local date and time         | a launch moment          |
-| [Duration](Field-Types/Duration)       | a length of time              | cooldowns, timers        |
+| Type                       | Stores                        | Use it for               |
+| -------------------------- | ----------------------------- | ------------------------ |
+| [Text](Text)               | a string                      | names, messages, URLs    |
+| [Integer](Integer)         | a whole number (`long`)       | counts, limits, points   |
+| [Decimal](Decimal)         | a decimal number (`decimal`)  | volumes, factors, prices |
+| [Bool](Bool)               | on or off                     | switches                 |
+| [Choice](Choice)           | one option out of several     | modes, presets           |
+| [MultiChoice](MultiChoice) | several options out of a list | tags, enabled platforms  |
+| [Time](Time)               | a time of day                 | a start time             |
+| [Date](Date)               | a date without a time         | an event day             |
+| [DateTime](DateTime)       | a local date and time         | a launch moment          |
+| [Duration](Duration)       | a length of time              | cooldowns, timers        |
 
 ## What all fields share
 
