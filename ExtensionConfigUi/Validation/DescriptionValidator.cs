@@ -3,7 +3,8 @@ using System.Collections.Generic;
 using System.Linq;
 using ExtensionConfigUi.Api;
 using ExtensionConfigUi.Internal;
-using ExtensionConfigUi.Model;
+using ExtensionConfigUi.Model.Containers;
+using ExtensionConfigUi.Model.Fields;
 
 namespace ExtensionConfigUi.Validation;
 

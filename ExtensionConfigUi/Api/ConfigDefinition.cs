@@ -1,5 +1,5 @@
 using ExtensionConfigUi.Internal;
-using ExtensionConfigUi.Model;
+using ExtensionConfigUi.Model.Containers;
 
 namespace ExtensionConfigUi.Api;
 

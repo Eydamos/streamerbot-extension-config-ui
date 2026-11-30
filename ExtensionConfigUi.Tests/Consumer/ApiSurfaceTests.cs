@@ -3,6 +3,8 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
 using ExtensionConfigUi.Api;
+using ExtensionConfigUi.Api.Builders.Containers;
+using ExtensionConfigUi.Api.Builders.Fields;
 using ExtensionConfigUi.Internal;
 using NUnit.Framework;
 
@@ -14,24 +16,24 @@ public class ApiSurfaceTests
 {
     private static readonly string[] _expectedPublicTypes =
     {
-        "ExtensionConfigUi.Api.Builders.BoolFieldBuilder",
-        "ExtensionConfigUi.Api.Builders.ChoiceFieldBuilder",
-        "ExtensionConfigUi.Api.Builders.DateFieldBuilder",
-        "ExtensionConfigUi.Api.Builders.DateTimeFieldBuilder",
-        "ExtensionConfigUi.Api.Builders.DecimalFieldBuilder",
-        "ExtensionConfigUi.Api.Builders.DurationFieldBuilder",
-        "ExtensionConfigUi.Api.Builders.FieldBuilder`1",
-        "ExtensionConfigUi.Api.Builders.FieldContainerBuilder`1",
-        "ExtensionConfigUi.Api.Builders.GroupBuilder",
-        "ExtensionConfigUi.Api.Builders.IntegerFieldBuilder",
-        "ExtensionConfigUi.Api.Builders.MultiChoiceFieldBuilder",
-        "ExtensionConfigUi.Api.Builders.NumberFieldBuilder`2",
-        "ExtensionConfigUi.Api.Builders.OptionBuilder",
-        "ExtensionConfigUi.Api.Builders.PageBuilder",
-        "ExtensionConfigUi.Api.Builders.RangeFieldBuilder`2",
-        "ExtensionConfigUi.Api.Builders.TextFieldBuilder",
-        "ExtensionConfigUi.Api.Builders.TimeFieldBuilder",
-        "ExtensionConfigUi.Api.Builders.ValueFieldBuilder`1",
+        "ExtensionConfigUi.Api.Builders.Containers.FieldContainerBuilder`1",
+        "ExtensionConfigUi.Api.Builders.Containers.GroupBuilder",
+        "ExtensionConfigUi.Api.Builders.Containers.PageBuilder",
+        "ExtensionConfigUi.Api.Builders.Fields.BoolFieldBuilder",
+        "ExtensionConfigUi.Api.Builders.Fields.ChoiceFieldBuilder",
+        "ExtensionConfigUi.Api.Builders.Fields.DateFieldBuilder",
+        "ExtensionConfigUi.Api.Builders.Fields.DateTimeFieldBuilder",
+        "ExtensionConfigUi.Api.Builders.Fields.DecimalFieldBuilder",
+        "ExtensionConfigUi.Api.Builders.Fields.DurationFieldBuilder",
+        "ExtensionConfigUi.Api.Builders.Fields.FieldBuilder`1",
+        "ExtensionConfigUi.Api.Builders.Fields.IntegerFieldBuilder",
+        "ExtensionConfigUi.Api.Builders.Fields.MultiChoiceFieldBuilder",
+        "ExtensionConfigUi.Api.Builders.Fields.NumberFieldBuilder`2",
+        "ExtensionConfigUi.Api.Builders.Fields.OptionBuilder",
+        "ExtensionConfigUi.Api.Builders.Fields.RangeFieldBuilder`2",
+        "ExtensionConfigUi.Api.Builders.Fields.TextFieldBuilder",
+        "ExtensionConfigUi.Api.Builders.Fields.TimeFieldBuilder",
+        "ExtensionConfigUi.Api.Builders.Fields.ValueFieldBuilder`1",
         "ExtensionConfigUi.Api.ConfigBuilder",
         "ExtensionConfigUi.Api.ConfigDefinition",
         "ExtensionConfigUi.Api.ConfigDefinitionException",
@@ -61,6 +63,8 @@ public class ApiSurfaceTests
         string[] internalNamespaces =
         {
             "ExtensionConfigUi.Model",
+            "ExtensionConfigUi.Model.Fields",
+            "ExtensionConfigUi.Model.Containers",
             "ExtensionConfigUi.Text",
             "ExtensionConfigUi.Validation",
             "ExtensionConfigUi.Internal",

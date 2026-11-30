@@ -1,6 +1,6 @@
 using System;
 using System.Collections.Generic;
-using ExtensionConfigUi.Model;
+using ExtensionConfigUi.Model.Fields;
 using ExtensionConfigUi.Validation;
 using NUnit.Framework;
 using static ExtensionConfigUi.Tests.Model.ModelTestData;
