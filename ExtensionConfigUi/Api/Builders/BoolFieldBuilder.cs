@@ -11,8 +11,8 @@ public sealed class BoolFieldBuilder : FieldBuilder<BoolFieldBuilder>
 
     internal BoolFieldBuilder()
     {
-        _default = Once<bool>("Default");
-        _asCheckbox = Once<bool>("AsCheckbox");
+        _default = Once<bool>(nameof(Default));
+        _asCheckbox = Once<bool>(nameof(AsCheckbox));
     }
 
     /// <summary>Sets the default. Without it the field is false.</summary>

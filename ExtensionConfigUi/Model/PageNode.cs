@@ -24,4 +24,6 @@ internal sealed class PageNode : Node
     public string? Icon { get; }
 
     public IReadOnlyList<Node> Children { get; }
+
+    public override IEnumerable<Node> Contents => Children;
 }

@@ -4,7 +4,7 @@ using ExtensionConfigUi.Text;
 namespace ExtensionConfigUi.Model;
 
 /// <summary>A date and a time of day in local time, without a time zone.</summary>
-internal sealed class DateTimeFieldNode : FieldNode
+internal sealed class DateTimeFieldNode : RangeFieldNode<DateTime>
 {
     public DateTimeFieldNode(
         string key,
@@ -15,16 +15,5 @@ internal sealed class DateTimeFieldNode : FieldNode
         DateTime? min,
         DateTime? max
     )
-        : base(key, label, help, required)
-    {
-        Default = defaultValue;
-        Min = min;
-        Max = max;
-    }
-
-    public DateTime? Default { get; }
-
-    public DateTime? Min { get; }
-
-    public DateTime? Max { get; }
+        : base(key, label, help, required, defaultValue, min, max) { }
 }

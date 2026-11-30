@@ -1,3 +1,5 @@
+using System;
+using System.Collections.Generic;
 using ExtensionConfigUi.Internal;
 
 namespace ExtensionConfigUi.Model;
@@ -11,4 +13,7 @@ internal abstract class Node
     }
 
     public string Key { get; }
+
+    /// <summary>The nodes directly inside this node in definition order. A group lists its switch first.</summary>
+    public virtual IEnumerable<Node> Contents => Array.Empty<Node>();
 }

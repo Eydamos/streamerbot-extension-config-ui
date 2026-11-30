@@ -1,6 +1,4 @@
 using System.Collections.Generic;
-using System.Collections.ObjectModel;
-using System.Linq;
 using ExtensionConfigUi.Api;
 using ExtensionConfigUi.Validation;
 
@@ -11,7 +9,7 @@ internal sealed class BuildContext
 {
     private readonly List<ConfigProblem> _problems = new();
 
-    public IReadOnlyList<ConfigProblem> Problems => new ReadOnlyCollection<ConfigProblem>(_problems.ToList());
+    public IReadOnlyList<ConfigProblem> Problems => ReadOnlyLists.Copy(_problems);
 
     public void Add(ProblemCode code, string? key, string message) =>
         _problems.Add(new ConfigProblem(code, key, message));

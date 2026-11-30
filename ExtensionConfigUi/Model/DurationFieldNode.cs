@@ -4,7 +4,7 @@ using ExtensionConfigUi.Text;
 namespace ExtensionConfigUi.Model;
 
 /// <summary>A length of time. With <see cref="AllowDays"/> the author also offers a days field.</summary>
-internal sealed class DurationFieldNode : FieldNode
+internal sealed class DurationFieldNode : RangeFieldNode<TimeSpan>
 {
     public DurationFieldNode(
         string key,
@@ -16,19 +16,10 @@ internal sealed class DurationFieldNode : FieldNode
         TimeSpan? max,
         bool allowDays
     )
-        : base(key, label, help, required)
+        : base(key, label, help, required, defaultValue, min, max)
     {
-        Default = defaultValue;
-        Min = min;
-        Max = max;
         AllowDays = allowDays;
     }
-
-    public TimeSpan? Default { get; }
-
-    public TimeSpan? Min { get; }
-
-    public TimeSpan? Max { get; }
 
     public bool AllowDays { get; }
 }

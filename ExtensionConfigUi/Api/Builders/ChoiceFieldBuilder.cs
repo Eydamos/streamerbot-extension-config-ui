@@ -13,7 +13,7 @@ public sealed class ChoiceFieldBuilder : ValueFieldBuilder<ChoiceFieldBuilder>
 
     internal ChoiceFieldBuilder()
     {
-        _default = Once<string>("Default");
+        _default = Once<string>(nameof(Default));
     }
 
     /// <summary>Adds an option with an English label.</summary>

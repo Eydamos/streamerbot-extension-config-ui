@@ -1,7 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Collections.ObjectModel;
-using System.Linq;
 using System.Text;
 using ExtensionConfigUi.Internal;
 
@@ -14,18 +12,20 @@ namespace ExtensionConfigUi.Api;
 public sealed class ConfigDefinitionException : ConfigException
 {
     internal ConfigDefinitionException(IEnumerable<ConfigProblem> problems)
-        : base(BuildMessage(problems, out ReadOnlyCollection<ConfigProblem> copy))
+        : this(ReadOnlyLists.Copy(problems)) { }
+
+    private ConfigDefinitionException(IReadOnlyList<ConfigProblem> problems)
+        : base(BuildMessage(problems))
     {
-        Problems = copy;
+        Problems = problems;
     }
 
     /// <summary>All problems, in the order they were found. Never empty.</summary>
     public IReadOnlyList<ConfigProblem> Problems { get; }
 
-    private static string BuildMessage(IEnumerable<ConfigProblem> problems, out ReadOnlyCollection<ConfigProblem> copy)
+    private static string BuildMessage(IReadOnlyList<ConfigProblem> problems)
     {
-        copy = new ReadOnlyCollection<ConfigProblem>(Guard.NotNull(problems, nameof(problems)).ToList());
-        if (copy.Count == 0)
+        if (problems.Count == 0)
         {
             throw new ArgumentException("At least one problem is required.", nameof(problems));
         }
@@ -33,9 +33,9 @@ public sealed class ConfigDefinitionException : ConfigException
         var message = new StringBuilder();
         message
             .Append("Config definition is invalid (")
-            .Append(copy.Count)
-            .Append(copy.Count == 1 ? " problem):" : " problems):");
-        foreach (ConfigProblem problem in copy)
+            .Append(problems.Count)
+            .Append(problems.Count == 1 ? " problem):" : " problems):");
+        foreach (ConfigProblem problem in problems)
         {
             message.Append('\n').Append("- ").Append(problem);
         }

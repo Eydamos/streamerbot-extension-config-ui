@@ -19,8 +19,8 @@ public sealed class ConfigBuilder : FieldContainerBuilder<ConfigBuilder>
     private readonly string _author;
     private readonly string _name;
     private readonly TextRecorder _title = new();
-    private readonly SetOnce<string> _version = new("Version");
-    private readonly SetOnce<string> _requireLibrary = new("RequireLibrary");
+    private readonly SetOnce<string> _version = new(nameof(Version));
+    private readonly SetOnce<string> _requireLibrary = new(nameof(RequireLibrary));
 
     private ConfigBuilder(string author, string name)
     {

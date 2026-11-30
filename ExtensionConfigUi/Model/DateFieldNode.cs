@@ -4,7 +4,7 @@ using ExtensionConfigUi.Text;
 namespace ExtensionConfigUi.Model;
 
 /// <summary>A date without a time.</summary>
-internal sealed class DateFieldNode : FieldNode
+internal sealed class DateFieldNode : RangeFieldNode<DateTime>
 {
     public DateFieldNode(
         string key,
@@ -15,16 +15,5 @@ internal sealed class DateFieldNode : FieldNode
         DateTime? min,
         DateTime? max
     )
-        : base(key, label, help, required)
-    {
-        Default = defaultValue;
-        Min = min;
-        Max = max;
-    }
-
-    public DateTime? Default { get; }
-
-    public DateTime? Min { get; }
-
-    public DateTime? Max { get; }
+        : base(key, label, help, required, defaultValue, min, max) { }
 }

@@ -20,10 +20,10 @@ internal static class FieldRules
                 CheckText(text, context);
                 break;
             case IntegerFieldNode integer:
-                CheckIntegerNumber(integer, context);
+                CheckNumber(integer, context, value => value);
                 break;
             case DecimalFieldNode number:
-                CheckDecimalNumber(number, context);
+                CheckNumber(number, context, value => value);
                 break;
             case ChoiceFieldNode choice:
                 CheckChoice(choice, context);
@@ -32,16 +32,16 @@ internal static class FieldRules
                 CheckMultiChoice(multiChoice, context);
                 break;
             case TimeFieldNode time:
-                CheckTimeOfDay(time, context);
+                CheckBounds(time, context, CheckTimeOfDay);
                 break;
             case DateFieldNode date:
                 CheckRange(date.Key, date.Min, date.Max, date.Default, context);
                 break;
             case DateTimeFieldNode dateTime:
-                CheckDateTime(dateTime, context);
+                CheckBounds(dateTime, context, CheckMinutePrecision);
                 break;
             case DurationFieldNode duration:
-                CheckDuration(duration, context);
+                CheckBounds(duration, context, CheckDurationValue);
                 break;
         }
     }
@@ -59,20 +59,22 @@ internal static class FieldRules
         }
     }
 
-    private static void CheckIntegerNumber(IntegerFieldNode field, BuildContext context)
-    {
-        CheckRange(field.Key, field.Min, field.Max, field.Default, context);
-        CheckStep(field.Key, ToDecimal(field.Min), ToDecimal(field.Step), ToDecimal(field.Default), context);
-    }
-
-    private static void CheckDecimalNumber(DecimalFieldNode field, BuildContext context)
-    {
-        CheckRange(field.Key, field.Min, field.Max, field.Default, context);
-        CheckStep(field.Key, field.Min, field.Step, field.Default, context);
-    }
-
     // Every long is exact as a decimal, so the grid check never rounds.
-    private static decimal? ToDecimal(long? value) => value.HasValue ? value.Value : null;
+    private static void CheckNumber<T>(NumberFieldNode<T> field, BuildContext context, Func<T, decimal> toDecimal)
+        where T : struct, IComparable<T>
+    {
+        CheckRange(field.Key, field.Min, field.Max, field.Default, context);
+        CheckStep(
+            field.Key,
+            ToDecimal(field.Min, toDecimal),
+            ToDecimal(field.Step, toDecimal),
+            ToDecimal(field.Default, toDecimal),
+            context
+        );
+    }
+
+    private static decimal? ToDecimal<T>(T? value, Func<T, decimal> toDecimal)
+        where T : struct => value.HasValue ? toDecimal(value.Value) : null;
 
     private static void CheckStep(string key, decimal? min, decimal? step, decimal? defaultValue, BuildContext context)
     {
@@ -119,54 +121,41 @@ internal static class FieldRules
         }
     }
 
-    private static void CheckTimeOfDay(TimeFieldNode field, BuildContext context)
+    // Checks every single value with checkValue, then the range of all three.
+    private static void CheckBounds<T>(
+        RangeFieldNode<T> field,
+        BuildContext context,
+        Action<string, string, T, BuildContext> checkValue
+    )
+        where T : struct, IComparable<T>
     {
-        foreach (
-            (string name, TimeSpan? value) in new[]
-            {
-                ("default", field.Default),
-                ("minimum", field.Min),
-                ("maximum", field.Max),
-            }
-        )
+        foreach ((string name, T? value) in field.Bounds())
         {
-            if (value.HasValue && (value.Value < TimeSpan.Zero || value.Value >= TimeSpan.FromDays(1)))
-            {
-                context.Add(
-                    ProblemCode.TimeOutOfDay,
-                    field.Key,
-                    "The " + name + " is not a time of day, it has to be from 00:00 to 23:59."
-                );
-            }
-
             if (value.HasValue)
             {
-                CheckMinutePrecision(field.Key, name, value.Value.Ticks, context);
+                checkValue(field.Key, name, value.Value, context);
             }
         }
 
         CheckRange(field.Key, field.Min, field.Max, field.Default, context);
     }
 
-    private static void CheckDateTime(DateTimeFieldNode field, BuildContext context)
+    private static void CheckTimeOfDay(string key, string name, TimeSpan value, BuildContext context)
     {
-        foreach (
-            (string name, DateTime? value) in new[]
-            {
-                ("default", field.Default),
-                ("minimum", field.Min),
-                ("maximum", field.Max),
-            }
-        )
+        if (value < TimeSpan.Zero || value >= TimeSpan.FromDays(1))
         {
-            if (value.HasValue)
-            {
-                CheckMinutePrecision(field.Key, name, value.Value.TimeOfDay.Ticks, context);
-            }
+            context.Add(
+                ProblemCode.TimeOutOfDay,
+                key,
+                "The " + name + " is not a time of day, it has to be from 00:00 to 23:59."
+            );
         }
 
-        CheckRange(field.Key, field.Min, field.Max, field.Default, context);
+        CheckMinutePrecision(key, name, value.Ticks, context);
     }
+
+    private static void CheckMinutePrecision(string key, string name, DateTime value, BuildContext context) =>
+        CheckMinutePrecision(key, name, value.TimeOfDay.Ticks, context);
 
     private static void CheckMinutePrecision(string key, string name, long ticksOfDay, BuildContext context)
     {
@@ -180,28 +169,12 @@ internal static class FieldRules
         }
     }
 
-    private static void CheckDuration(DurationFieldNode field, BuildContext context)
+    private static void CheckDurationValue(string key, string name, TimeSpan value, BuildContext context)
     {
-        foreach (
-            (string name, TimeSpan? value) in new[]
-            {
-                ("default", field.Default),
-                ("minimum", field.Min),
-                ("maximum", field.Max),
-            }
-        )
+        if (value < TimeSpan.Zero)
         {
-            if (value.HasValue && value.Value < TimeSpan.Zero)
-            {
-                context.Add(
-                    ProblemCode.DurationNegative,
-                    field.Key,
-                    "The " + name + " of a duration must not be negative."
-                );
-            }
+            context.Add(ProblemCode.DurationNegative, key, "The " + name + " of a duration must not be negative.");
         }
-
-        CheckRange(field.Key, field.Min, field.Max, field.Default, context);
     }
 
     private static void CheckChoice(ChoiceFieldNode field, BuildContext context)
@@ -220,45 +193,7 @@ internal static class FieldRules
     private static void CheckMultiChoice(MultiChoiceFieldNode field, BuildContext context)
     {
         CheckOptions(field.Key, field.Options, context);
-        int optionCount = field.Options.Count;
-
-        if (field.MinSelected < 0 || field.MaxSelected < 0)
-        {
-            context.Add(
-                ProblemCode.SelectionRangeInvalid,
-                field.Key,
-                "The minimum and the maximum of chosen options must not be negative."
-            );
-        }
-        else
-        {
-            if (field.MinSelected > field.MaxSelected)
-            {
-                context.Add(
-                    ProblemCode.SelectionRangeInvalid,
-                    field.Key,
-                    "The minimum of chosen options is greater than the maximum."
-                );
-            }
-
-            if (field.MinSelected > optionCount)
-            {
-                context.Add(
-                    ProblemCode.SelectionRangeInvalid,
-                    field.Key,
-                    "The minimum of chosen options is greater than the number of options."
-                );
-            }
-
-            if (field.MaxSelected > optionCount)
-            {
-                context.Add(
-                    ProblemCode.SelectionRangeInvalid,
-                    field.Key,
-                    "The maximum of chosen options is greater than the number of options."
-                );
-            }
-        }
+        CheckSelectionRange(field, context);
 
         if (field.Required && field.MinSelected == 0)
         {
@@ -269,12 +204,47 @@ internal static class FieldRules
             );
         }
 
-        if (field.Default is null)
+        if (field.Default is not null)
         {
+            CheckSelectionDefault(field, field.Default, context);
+        }
+    }
+
+    private static void CheckSelectionRange(MultiChoiceFieldNode field, BuildContext context)
+    {
+        if (field.MinSelected < 0 || field.MaxSelected < 0)
+        {
+            AddSelectionRange(field, "The minimum and the maximum of chosen options must not be negative.", context);
             return;
         }
 
-        foreach (string value in field.Default.Distinct(StringComparer.Ordinal))
+        if (field.MinSelected > field.MaxSelected)
+        {
+            AddSelectionRange(field, "The minimum of chosen options is greater than the maximum.", context);
+        }
+
+        if (field.MinSelected > field.Options.Count)
+        {
+            AddSelectionRange(field, "The minimum of chosen options is greater than the number of options.", context);
+        }
+
+        if (field.MaxSelected > field.Options.Count)
+        {
+            AddSelectionRange(field, "The maximum of chosen options is greater than the number of options.", context);
+        }
+    }
+
+    private static void AddSelectionRange(MultiChoiceFieldNode field, string message, BuildContext context) =>
+        context.Add(ProblemCode.SelectionRangeInvalid, field.Key, message);
+
+    private static void CheckSelectionDefault(
+        MultiChoiceFieldNode field,
+        IReadOnlyList<string> defaults,
+        BuildContext context
+    )
+    {
+        string[] distinct = defaults.Distinct(StringComparer.Ordinal).ToArray();
+        foreach (string value in distinct)
         {
             if (!field.Options.Any(option => option.Value == value))
             {
@@ -286,7 +256,7 @@ internal static class FieldRules
             }
         }
 
-        if (field.Default.Distinct(StringComparer.Ordinal).Count() != field.Default.Count)
+        if (distinct.Length != defaults.Count)
         {
             context.Add(
                 ProblemCode.SelectionDefaultDuplicate,
@@ -296,7 +266,7 @@ internal static class FieldRules
         }
 
         int effectiveMinimum = field.MinSelected ?? (field.Required ? 1 : 0);
-        if (field.Default.Count < effectiveMinimum)
+        if (defaults.Count < effectiveMinimum)
         {
             context.Add(
                 ProblemCode.SelectionDefaultOutOfRange,
@@ -305,7 +275,7 @@ internal static class FieldRules
             );
         }
 
-        if (field.MaxSelected.HasValue && field.Default.Count > field.MaxSelected.Value)
+        if (field.MaxSelected.HasValue && defaults.Count > field.MaxSelected.Value)
         {
             context.Add(
                 ProblemCode.SelectionDefaultOutOfRange,

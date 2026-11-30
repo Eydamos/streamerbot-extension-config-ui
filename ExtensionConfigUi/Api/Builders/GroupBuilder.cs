@@ -15,8 +15,8 @@ public sealed class GroupBuilder : FieldContainerBuilder<GroupBuilder>
 {
     private readonly TextRecorder _title = new();
     private readonly TextRecorder _help = new();
-    private readonly SetOnce<bool> _expanded = new("Expanded");
-    private readonly SetOnce<SwitchSettings> _switch = new("Switch");
+    private readonly SetOnce<bool> _expanded = new(nameof(Expanded));
+    private readonly SetOnce<SwitchSettings> _switch = new(nameof(Switch));
 
     internal GroupBuilder() { }
 

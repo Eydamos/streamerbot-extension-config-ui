@@ -12,8 +12,8 @@ public sealed class TextFieldBuilder : ValueFieldBuilder<TextFieldBuilder>
 
     internal TextFieldBuilder()
     {
-        _default = Once<string>("Default");
-        _multiline = Once<int>("Multiline");
+        _default = Once<string>(nameof(Default));
+        _multiline = Once<int>(nameof(Multiline));
     }
 
     /// <summary>Sets the default text. Spaces at the start and the end are removed.</summary>
