@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.3.0](https://github.com/Eydamos/streamerbot-extension-config-ui/compare/v0.2.0...v0.3.0) (2026-11-30)
+
+
+### Features
+
+* add the variable storage and the ownership check ([#25](https://github.com/Eydamos/streamerbot-extension-config-ui/issues/25)) ([5eb0ae4](https://github.com/Eydamos/streamerbot-extension-config-ui/commit/5eb0ae4e046c0d66b3fe0fd4144157ef6d4592b6))
+* read the stored config ([#26](https://github.com/Eydamos/streamerbot-extension-config-ui/issues/26)) ([e1e08ca](https://github.com/Eydamos/streamerbot-extension-config-ui/commit/e1e08cae920363ea3ee218657fd2685854c49094))
+* write the config with backup and rollback ([#27](https://github.com/Eydamos/streamerbot-extension-config-ui/issues/27)) ([d94261d](https://github.com/Eydamos/streamerbot-extension-config-ui/commit/d94261d5a5ba03230083bb9684077846e092f1f8))
+
 ## [0.2.0](https://github.com/Eydamos/streamerbot-extension-config-ui/compare/v0.1.1...v0.2.0) (2026-11-30)
 
 
