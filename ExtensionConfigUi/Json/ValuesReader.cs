@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using ExtensionConfigUi.Api;
 using ExtensionConfigUi.Model;
+using ExtensionConfigUi.Text;
 using Newtonsoft.Json.Linq;
 
 namespace ExtensionConfigUi.Json;
@@ -25,22 +26,20 @@ internal static class ValuesReader
             return Unreadable(description, "The stored values are not a JSON object (" + error + ")");
         }
 
-        FormatStatus format = FormatVersion.Check(obj, out _);
-        if (
-            (format != FormatStatus.Supported && format != FormatStatus.NewerMajor)
-            || !JsonMeta.TryRead(obj, out JsonMeta? meta)
-        )
+        FormatStatus format = FormatVersion.Check(obj, out SemanticVersion formatVersion);
+        if (format is not (FormatStatus.Supported or FormatStatus.NewerMajor))
         {
             return Unreadable(description, "The stored values have no readable '" + JsonMeta.FormatKey + "'.");
         }
 
+        var meta = JsonMeta.Read(obj, formatVersion);
         if (format == FormatStatus.NewerMajor)
         {
             return Result(ValuesReadStatus.NewerFormat, description, meta);
         }
 
         var warnings = new List<ConfigWarning>();
-        if (meta!.Version is null)
+        if (meta.Version is null)
         {
             warnings.Add(
                 new ConfigWarning(

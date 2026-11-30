@@ -50,15 +50,14 @@ internal sealed class JsonMeta
     /// <summary>Reads the metadata of a parsed object. Only a valid <c>$format</c> is required.</summary>
     public static bool TryRead(JObject obj, out JsonMeta? meta)
     {
-        meta = null;
-        if (
-            obj[FormatKey] is not { Type: JTokenType.String } formatToken
-            || !SemanticVersion.TryParse((string?)formatToken, out SemanticVersion format)
-        )
-        {
-            return false;
-        }
+        FormatStatus status = FormatVersion.Check(obj, out SemanticVersion format);
+        meta = status is FormatStatus.Missing or FormatStatus.Invalid ? null : Read(obj, format);
+        return meta is not null;
+    }
 
+    /// <summary>Reads the metadata of an object whose <c>$format</c> is already checked and parsed.</summary>
+    public static JsonMeta Read(JObject obj, SemanticVersion format)
+    {
         SemanticVersion? version = null;
         if (
             obj[VersionKey] is { Type: JTokenType.String } versionToken
@@ -69,7 +68,6 @@ internal sealed class JsonMeta
         }
 
         string? author = obj[AuthorKey] is { Type: JTokenType.String } authorToken ? (string?)authorToken : null;
-        meta = new JsonMeta(format, version, author);
-        return true;
+        return new JsonMeta(format, version, author);
     }
 }

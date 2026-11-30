@@ -9,7 +9,8 @@ namespace ExtensionConfigUi.Json;
 /// The values of a config, one entry for every field of its description (also the switch of a group). An empty field
 /// is <c>null</c>. The type of a value follows the field: <c>string</c> (text and choice), <c>long</c> (integer),
 /// <c>decimal</c>, <c>bool</c>, <c>IReadOnlyList&lt;string&gt;</c> (multiple choice, never empty), <c>TimeSpan</c> (time and
-/// duration) and <c>DateTime</c> (date and date and time, a date has no time part).
+/// duration) and <c>DateTime</c> (date and date and time, a date has no time part). The <c>object</c> type of a value is
+/// the deliberate boundary: the type follows the field, and <see cref="FieldCodec"/> checks it when a value comes in.
 /// </summary>
 internal sealed class ConfigValues
 {

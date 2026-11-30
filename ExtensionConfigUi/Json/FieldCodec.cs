@@ -1,61 +1,9 @@
 using System;
-using System.Collections.Generic;
 using ExtensionConfigUi.Api;
 using ExtensionConfigUi.Model;
 using Newtonsoft.Json.Linq;
 
 namespace ExtensionConfigUi.Json;
-
-/// <summary>What a codec found in a stored token. The reader decides what each case means for the field.</summary>
-internal readonly struct FieldRead
-{
-    private FieldRead(FieldReadKind kind, object? value)
-    {
-        Kind = kind;
-        Value = value;
-    }
-
-    public FieldReadKind Kind { get; }
-
-    public object? Value { get; }
-
-    public static FieldRead Of(object value) => new(FieldReadKind.Value, value);
-
-    /// <summary>The token is wrong and a warning says why. The default is used.</summary>
-    public static FieldRead Invalid { get; } = new(FieldReadKind.Invalid, null);
-
-    /// <summary>The token holds nothing, like <c>null</c> does.</summary>
-    public static FieldRead Empty { get; } = new(FieldReadKind.Empty, null);
-
-    /// <summary>The token holds values, but none of them exists any more.</summary>
-    public static FieldRead AllRemoved { get; } = new(FieldReadKind.AllRemoved, null);
-}
-
-internal enum FieldReadKind
-{
-    Value,
-    Invalid,
-    Empty,
-    AllRemoved,
-}
-
-/// <summary>A value of a token, or the reason why the token is not one.</summary>
-internal readonly struct Parsed<T>
-{
-    private Parsed(T value, string? problem)
-    {
-        Value = value;
-        Problem = problem;
-    }
-
-    public T Value { get; }
-
-    public string? Problem { get; }
-
-    public static Parsed<T> Ok(T value) => new(value, null);
-
-    public static Parsed<T> Bad(string problem) => new(default!, problem);
-}
 
 /// <summary>
 /// Everything the JSON formats need to know about one type of field: its default, which CLR type its value has, how a
