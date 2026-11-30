@@ -29,7 +29,7 @@ internal sealed class ValuesReadResult
     public ValuesReadResult(
         ValuesReadStatus status,
         ConfigValues values,
-        ValuesMeta? meta,
+        JsonMeta? meta,
         IEnumerable<ConfigWarning> warnings
     )
     {
@@ -44,7 +44,7 @@ internal sealed class ValuesReadResult
     public ConfigValues Values { get; }
 
     /// <summary>The metadata of the stored values, or <c>null</c> if there was nothing readable.</summary>
-    public ValuesMeta? Meta { get; }
+    public JsonMeta? Meta { get; }
 
     public IReadOnlyList<ConfigWarning> Warnings { get; }
 }

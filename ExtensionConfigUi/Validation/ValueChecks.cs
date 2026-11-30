@@ -18,4 +18,7 @@ internal static class ValueChecks
     /// steps such as 0.1 do not drift. <paramref name="step"/> has to be greater than 0.
     /// </summary>
     public static bool IsOnStepGrid(decimal value, decimal? min, decimal step) => (value - (min ?? 0m)) % step == 0m;
+
+    /// <summary>True if a time of day has no seconds, the editor only works with whole minutes.</summary>
+    public static bool IsWholeMinute(long ticksOfDay) => ticksOfDay % TimeSpan.TicksPerMinute == 0;
 }

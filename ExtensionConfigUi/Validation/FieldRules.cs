@@ -153,7 +153,7 @@ internal static class FieldRules
 
     private static void CheckMinutePrecision(string key, string name, long ticksOfDay, BuildContext context)
     {
-        if (ticksOfDay % TimeSpan.TicksPerMinute != 0)
+        if (!ValueChecks.IsWholeMinute(ticksOfDay))
         {
             context.Add(
                 ProblemCode.TimeNotMinutePrecise,

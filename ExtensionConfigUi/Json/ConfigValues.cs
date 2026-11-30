@@ -24,7 +24,7 @@ internal sealed class ConfigValues
         Description = Guard.NotNull(description, nameof(description));
         foreach (FieldNode field in description.Fields())
         {
-            _values[field.Key] = DefaultOf(field);
+            _values[field.Key] = FieldCodec.For(field).DefaultOf(field);
         }
 
         foreach (KeyValuePair<string, object?> pair in Guard.NotNull(values, nameof(values)))
@@ -53,62 +53,16 @@ internal sealed class ConfigValues
     public static ConfigValues Defaults(ConfigDescription description) =>
         new(description, new Dictionary<string, object?>());
 
-    /// <summary>The default of a field in the type of its value, or <c>null</c> if it has none.</summary>
-    public static object? DefaultOf(FieldNode field) =>
-        field switch
-        {
-            TextFieldNode text => text.Default,
-            IntegerFieldNode integer => integer.Default,
-            DecimalFieldNode number => number.Default,
-            BoolFieldNode flag => flag.Default,
-            ChoiceFieldNode choice => choice.Default,
-            MultiChoiceFieldNode multi => multi.Default is { Count: > 0 } list ? ReadOnlyLists.Copy(list) : null,
-            TimeFieldNode time => time.Default,
-            DateFieldNode date => date.Default,
-            DateTimeFieldNode dateTime => dateTime.Default,
-            DurationFieldNode duration => duration.Default,
-            _ => throw new ArgumentException("Unknown field type " + field.GetType().Name + ".", nameof(field)),
-        };
-
     private static object? Normalize(FieldNode field, object? value)
     {
+        var codec = FieldCodec.For(field);
         if (value is null)
         {
-            return field is BoolFieldNode ? throw WrongType(field, "bool", value) : null;
+            return codec.AllowsNull
+                ? null
+                : throw new ArgumentException("The field '" + field.Key + "' needs a value, it cannot be empty.");
         }
 
-        return field switch
-        {
-            TextFieldNode or ChoiceFieldNode => value is string ? value : throw WrongType(field, "string", value),
-            IntegerFieldNode => value is long ? value : throw WrongType(field, "long", value),
-            DecimalFieldNode => value is decimal ? value : throw WrongType(field, "decimal", value),
-            BoolFieldNode => value is bool ? value : throw WrongType(field, "bool", value),
-            MultiChoiceFieldNode => NormalizeList(field, value),
-            TimeFieldNode or DurationFieldNode => value is TimeSpan ? value : throw WrongType(field, "TimeSpan", value),
-            DateFieldNode => value is DateTime date ? date.Date : throw WrongType(field, "DateTime", value),
-            DateTimeFieldNode => value is DateTime ? value : throw WrongType(field, "DateTime", value),
-            _ => throw new ArgumentException("Unknown field type " + field.GetType().Name + ".", nameof(field)),
-        };
+        return codec.Normalize(field, value);
     }
-
-    private static object? NormalizeList(FieldNode field, object value)
-    {
-        if (value is not IReadOnlyList<string> list)
-        {
-            throw WrongType(field, "IReadOnlyList<string>", value);
-        }
-
-        return list.Count == 0 ? null : ReadOnlyLists.Copy(list);
-    }
-
-    private static ArgumentException WrongType(FieldNode field, string expected, object? value) =>
-        new(
-            "The field '"
-                + field.Key
-                + "' needs a value of type "
-                + expected
-                + " but got "
-                + (value is null ? "null" : value.GetType().Name)
-                + "."
-        );
 }

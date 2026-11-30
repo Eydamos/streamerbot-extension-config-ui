@@ -50,4 +50,12 @@ public class ValueChecksTests
         Assert.That(ValueChecks.IsOnStepGrid(4m, null, 2m), Is.True);
         Assert.That(ValueChecks.IsOnStepGrid(3m, null, 2m), Is.False);
     }
+
+    [TestCase(0L, true)]
+    [TestCase(18L * 36_000_000_000L / 10L + 30L * 600_000_000L, true, Description = "18:30 as ticks")]
+    [TestCase(600_000_000L + 10_000_000L, false, Description = "one minute and one second")]
+    public void IsWholeMinute_OnlyAcceptsFullMinutes(long ticks, bool expected)
+    {
+        Assert.That(ValueChecks.IsWholeMinute(ticks), Is.EqualTo(expected));
+    }
 }

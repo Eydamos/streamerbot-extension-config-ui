@@ -25,13 +25,13 @@ internal static class ValuesReader
             return Unreadable(description, "The stored values are not a JSON object (" + error + ")");
         }
 
-        FormatStatus format = FormatVersion.Check(FormatText(obj), out _);
+        FormatStatus format = FormatVersion.Check(obj, out _);
         if (
             (format != FormatStatus.Supported && format != FormatStatus.NewerMajor)
-            || !ValuesMeta.TryRead(obj, out ValuesMeta? meta)
+            || !JsonMeta.TryRead(obj, out JsonMeta? meta)
         )
         {
-            return Unreadable(description, "The stored values have no readable '" + ValuesMeta.FormatKey + "'.");
+            return Unreadable(description, "The stored values have no readable '" + JsonMeta.FormatKey + "'.");
         }
 
         if (format == FormatStatus.NewerMajor)
@@ -45,7 +45,7 @@ internal static class ValuesReader
             warnings.Add(
                 new ConfigWarning(
                     ConfigWarningCode.VersionUnknown,
-                    "The stored values have no valid '" + ValuesMeta.VersionKey + "'."
+                    "The stored values have no valid '" + JsonMeta.VersionKey + "'."
                 )
             );
         }
@@ -60,16 +60,6 @@ internal static class ValuesReader
         return new ValuesReadResult(ValuesReadStatus.Ok, new ConfigValues(description, values), meta, warnings);
     }
 
-    private static string? FormatText(JObject obj)
-    {
-        if (!obj.TryGetValue(ValuesMeta.FormatKey, StringComparison.Ordinal, out JToken? token))
-        {
-            return null;
-        }
-
-        return token.Type == JTokenType.String ? (string?)token : string.Empty;
-    }
-
     private static ValuesReadResult Unreadable(ConfigDescription description, string message) =>
         new(
             ValuesReadStatus.Unreadable,
@@ -78,6 +68,6 @@ internal static class ValuesReader
             new[] { new ConfigWarning(ConfigWarningCode.UnreadableValues, message) }
         );
 
-    private static ValuesReadResult Result(ValuesReadStatus status, ConfigDescription description, ValuesMeta? meta) =>
+    private static ValuesReadResult Result(ValuesReadStatus status, ConfigDescription description, JsonMeta? meta) =>
         new(status, ConfigValues.Defaults(description), meta, Array.Empty<ConfigWarning>());
 }

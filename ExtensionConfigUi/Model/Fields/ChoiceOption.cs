@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using ExtensionConfigUi.Internal;
 using ExtensionConfigUi.Text;
 
@@ -15,4 +16,18 @@ internal sealed class ChoiceOption
     public string Value { get; }
 
     public LocalizedText Label { get; }
+
+    /// <summary>True if one of the options has this value.</summary>
+    public static bool Has(IReadOnlyList<ChoiceOption> options, string value)
+    {
+        foreach (ChoiceOption option in options)
+        {
+            if (option.Value == value)
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
 }
