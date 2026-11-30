@@ -53,12 +53,23 @@ internal static class ValuesReader
 
         var reader = new FieldValueReader(warnings);
         var values = new Dictionary<string, object?>(StringComparer.Ordinal);
+        var missingKeys = new List<string>();
         foreach (FieldNode field in description.Fields())
         {
             values[field.Key] = reader.Read(field, obj);
+            if (!obj.ContainsKey(field.Key))
+            {
+                missingKeys.Add(field.Key);
+            }
         }
 
-        return new ValuesReadResult(ValuesReadStatus.Ok, new ConfigValues(description, values), meta, warnings);
+        return new ValuesReadResult(
+            ValuesReadStatus.Ok,
+            new ConfigValues(description, values),
+            meta,
+            warnings,
+            missingKeys
+        );
     }
 
     private static ValuesReadResult Unreadable(ConfigDescription description, string message) =>

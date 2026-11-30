@@ -20,4 +20,10 @@ public enum ConfigWarningCode
 
     /// <summary>The stored version is missing or not a valid semantic version.</summary>
     VersionUnknown,
+
+    /// <summary>The stored values were written by a newer version of the description than the one in use.</summary>
+    StoredVersionNewer,
+
+    /// <summary>The values and the schema were written by different versions, for example after an interrupted save.</summary>
+    VersionMismatch,
 }
