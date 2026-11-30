@@ -66,8 +66,8 @@ sources you skipped or could not use, and why. This shows missing context before
 ## Stage 3 — Implement
 
 - Only continue when the plan's `Status` is `Approved`.
-- Make the changes as the plan says. Follow the [code-style](../code-style/SKILL.md) skill and the formatting rules in
-  `CONTRIBUTING.md`. Reuse existing patterns.
+- Make the changes as the plan says. Follow the code rules in `AGENTS.md` and the formatting rules in `CONTRIBUTING.md`.
+  Reuse existing patterns.
 - Write tests with NUnit in `ExtensionConfigUi.Tests`. Mirror the folder of the code under test. CI fails the build when
   the line or branch coverage is below 90%.
 - Build and test with `dotnet build` and `dotnet test`. The build treats code analysis warnings as errors.
@@ -94,6 +94,5 @@ sources you skipped or could not use, and why. This shows missing context before
 - Repo rules: [AGENTS.md](../../../AGENTS.md), [CONTRIBUTING.md](../../../CONTRIBUTING.md)
 - Wiki rules: [`docs/wiki/README.md`](../../../docs/wiki/README.md)
 - PR template: [`../../../.github/PULL_REQUEST_TEMPLATE.md`](../../../.github/PULL_REQUEST_TEMPLATE.md)
-- Related skills: [code-style](../code-style/SKILL.md), [docs-sync](../docs-sync/SKILL.md),
-  [git-workflow](../git-workflow/SKILL.md), [ste](../ste/SKILL.md), `grill-me`, `code-review`, `simplify`,
-  `security-review`
+- Related skills: [docs-sync](../docs-sync/SKILL.md), [git-workflow](../git-workflow/SKILL.md), [ste](../ste/SKILL.md),
+  `grill-me`, `code-review`, `simplify`, `security-review`
