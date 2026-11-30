@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using ExtensionConfigUi.Api;
 using ExtensionConfigUi.Internal;
@@ -31,13 +32,15 @@ internal sealed class ValuesReadResult
         ValuesReadStatus status,
         ConfigValues values,
         JsonMeta? meta,
-        IEnumerable<ConfigWarning> warnings
+        IEnumerable<ConfigWarning> warnings,
+        IEnumerable<string>? missingKeys = null
     )
     {
         Status = status;
         Values = Guard.NotNull(values, nameof(values));
         Meta = meta;
         Warnings = ReadOnlyLists.Copy(warnings);
+        MissingKeys = ReadOnlyLists.Copy(missingKeys ?? Array.Empty<string>());
     }
 
     public ValuesReadStatus Status { get; }
@@ -48,4 +51,10 @@ internal sealed class ValuesReadResult
     public JsonMeta? Meta { get; }
 
     public IReadOnlyList<ConfigWarning> Warnings { get; }
+
+    /// <summary>
+    /// The keys of the fields that have no entry in the stored JSON, for example fields that a newer description added.
+    /// Empty unless the status is <see cref="ValuesReadStatus.Ok"/>.
+    /// </summary>
+    public IReadOnlyList<string> MissingKeys { get; }
 }

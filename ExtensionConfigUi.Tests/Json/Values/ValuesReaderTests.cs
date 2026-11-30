@@ -24,6 +24,24 @@ public class ValuesReaderTests
         AssertNoWarnings(result);
     }
 
+    [Test]
+    public void Read_KeysThatAreNotStored_AreMissingKeys()
+    {
+        ValuesReadResult result = Read("{" + Header + ",\"greeting\":\"Hi\",\"note\":null}");
+
+        Assert.That(result.MissingKeys, Does.Not.Contain("greeting"));
+        Assert.That(result.MissingKeys, Does.Not.Contain("note"), "an explicit null is stored");
+        Assert.That(result.MissingKeys, Does.Contain("count").And.Contain("g_on"));
+    }
+
+    [TestCase(null, Description = "nothing stored")]
+    [TestCase("not json")]
+    [TestCase("{\"$format\":\"9.0.0\",\"$author\":\"anna.demo\"}", Description = "newer format")]
+    public void Read_NoValuesRead_HasNoMissingKeys(string? text)
+    {
+        Assert.That(Read(text).MissingKeys, Is.Empty);
+    }
+
     [TestCase("not json")]
     [TestCase("[1,2]")]
     [TestCase("42")]
