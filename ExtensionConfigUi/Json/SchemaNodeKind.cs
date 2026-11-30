@@ -5,43 +5,6 @@ using Newtonsoft.Json.Linq;
 
 namespace ExtensionConfigUi.Json;
 
-/// <summary>The part of the schema that a node kind reads: the properties of its object and where it is.</summary>
-internal sealed class NodeSource
-{
-    public NodeSource(SchemaNodeParser parser, SchemaProps props, string key, string path)
-    {
-        Parser = parser;
-        Props = props;
-        Key = key;
-        Path = path;
-    }
-
-    public SchemaNodeParser Parser { get; }
-
-    public SchemaProps Props { get; }
-
-    public string Key { get; }
-
-    public string Path { get; }
-}
-
-/// <summary>What every field has in the schema: a label, a help text and (except for a bool) if it is required.</summary>
-internal sealed class FieldHead
-{
-    public FieldHead(LocalizedText label, LocalizedText? help, bool required)
-    {
-        Label = label;
-        Help = help;
-        Required = required;
-    }
-
-    public LocalizedText Label { get; }
-
-    public LocalizedText? Help { get; }
-
-    public bool Required { get; }
-}
-
 /// <summary>
 /// Everything the schema JSON needs to know about one type of node: its name in the file, how to write it and how to
 /// read it. The writer looks a kind up by the class of the node, the parser by the name, so a new node type needs one
