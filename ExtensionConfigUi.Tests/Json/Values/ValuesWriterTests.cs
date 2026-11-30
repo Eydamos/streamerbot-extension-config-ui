@@ -3,12 +3,13 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
 using ExtensionConfigUi.Api;
-using ExtensionConfigUi.Json;
+using ExtensionConfigUi.Json.Common;
+using ExtensionConfigUi.Json.Values;
 using Newtonsoft.Json.Linq;
 using NUnit.Framework;
 using static ExtensionConfigUi.Tests.Json.ValuesTestData;
 
-namespace ExtensionConfigUi.Tests.Json;
+namespace ExtensionConfigUi.Tests.Json.Values;
 
 [TestFixture]
 public class ValuesWriterTests

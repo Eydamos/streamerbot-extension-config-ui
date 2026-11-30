@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using ExtensionConfigUi.Api;
-using ExtensionConfigUi.Json;
+using ExtensionConfigUi.Json.Values;
 using ExtensionConfigUi.Model.Containers;
 using NUnit.Framework;
 

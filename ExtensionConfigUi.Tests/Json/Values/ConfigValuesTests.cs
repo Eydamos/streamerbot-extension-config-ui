@@ -1,10 +1,10 @@
 using System;
 using System.Collections.Generic;
-using ExtensionConfigUi.Json;
+using ExtensionConfigUi.Json.Values;
 using NUnit.Framework;
 using static ExtensionConfigUi.Tests.Json.ValuesTestData;
 
-namespace ExtensionConfigUi.Tests.Json;
+namespace ExtensionConfigUi.Tests.Json.Values;
 
 [TestFixture]
 public class ConfigValuesTests

@@ -1,10 +1,11 @@
 using System;
 using System.Collections.Generic;
 using ExtensionConfigUi.Api;
+using ExtensionConfigUi.Json.Codecs;
 using ExtensionConfigUi.Model.Fields;
 using Newtonsoft.Json.Linq;
 
-namespace ExtensionConfigUi.Json;
+namespace ExtensionConfigUi.Json.Values;
 
 /// <summary>Reads the stored value of one field and reports what is wrong with it as warnings.</summary>
 internal sealed class FieldValueReader

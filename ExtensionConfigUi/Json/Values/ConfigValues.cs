@@ -1,10 +1,11 @@
 using System;
 using System.Collections.Generic;
 using ExtensionConfigUi.Internal;
+using ExtensionConfigUi.Json.Codecs;
 using ExtensionConfigUi.Model.Containers;
 using ExtensionConfigUi.Model.Fields;
 
-namespace ExtensionConfigUi.Json;
+namespace ExtensionConfigUi.Json.Values;
 
 /// <summary>
 /// The values of a config, one entry for every field of its description (also the switch of a group). An empty field

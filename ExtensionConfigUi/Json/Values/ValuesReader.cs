@@ -1,12 +1,13 @@
 using System;
 using System.Collections.Generic;
 using ExtensionConfigUi.Api;
+using ExtensionConfigUi.Json.Common;
 using ExtensionConfigUi.Model.Containers;
 using ExtensionConfigUi.Model.Fields;
 using ExtensionConfigUi.Text;
 using Newtonsoft.Json.Linq;
 
-namespace ExtensionConfigUi.Json;
+namespace ExtensionConfigUi.Json.Values;
 
 /// <summary>
 /// Reads stored values for a description. It never throws and never changes a value that is readable: wrong types and

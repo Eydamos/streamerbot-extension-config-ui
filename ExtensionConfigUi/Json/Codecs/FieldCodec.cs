@@ -1,9 +1,11 @@
 using System;
 using ExtensionConfigUi.Api;
+using ExtensionConfigUi.Json.Common;
+using ExtensionConfigUi.Json.Values;
 using ExtensionConfigUi.Model.Fields;
 using Newtonsoft.Json.Linq;
 
-namespace ExtensionConfigUi.Json;
+namespace ExtensionConfigUi.Json.Codecs;
 
 /// <summary>
 /// Everything the JSON formats need to know about one type of field: its default, which CLR type its value has, how a

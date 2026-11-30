@@ -1,10 +1,10 @@
 using System;
 using System.Linq;
-using ExtensionConfigUi.Json;
+using ExtensionConfigUi.Json.Codecs;
 using ExtensionConfigUi.Model.Fields;
 using NUnit.Framework;
 
-namespace ExtensionConfigUi.Tests.Json;
+namespace ExtensionConfigUi.Tests.Json.Codecs;
 
 [TestFixture]
 public class FieldCodecTests

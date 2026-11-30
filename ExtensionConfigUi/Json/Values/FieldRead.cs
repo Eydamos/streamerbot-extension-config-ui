@@ -1,4 +1,4 @@
-namespace ExtensionConfigUi.Json;
+namespace ExtensionConfigUi.Json.Values;
 
 /// <summary>What a codec found in a stored token. The reader decides what each case means for the field.</summary>
 internal readonly struct FieldRead

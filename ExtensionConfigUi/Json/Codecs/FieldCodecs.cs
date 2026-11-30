@@ -4,11 +4,12 @@ using System.Globalization;
 using System.Linq;
 using ExtensionConfigUi.Api;
 using ExtensionConfigUi.Internal;
+using ExtensionConfigUi.Json.Common;
 using ExtensionConfigUi.Model.Fields;
 using ExtensionConfigUi.Validation;
 using Newtonsoft.Json.Linq;
 
-namespace ExtensionConfigUi.Json;
+namespace ExtensionConfigUi.Json.Codecs;
 
 /// <summary>The codec of every field type. A new field type needs one entry here and nothing else in the JSON code.</summary>
 internal static class FieldCodecs

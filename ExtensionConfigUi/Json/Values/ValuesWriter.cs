@@ -1,10 +1,12 @@
 using ExtensionConfigUi.Internal;
+using ExtensionConfigUi.Json.Codecs;
+using ExtensionConfigUi.Json.Common;
 using ExtensionConfigUi.Model.Containers;
 using ExtensionConfigUi.Model.Fields;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 
-namespace ExtensionConfigUi.Json;
+namespace ExtensionConfigUi.Json.Values;
 
 /// <summary>
 /// Writes the values as a flat, compact JSON object: <c>$format</c>, <c>$version</c> and <c>$author</c> first, then one

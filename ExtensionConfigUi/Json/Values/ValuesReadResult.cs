@@ -1,8 +1,9 @@
 using System.Collections.Generic;
 using ExtensionConfigUi.Api;
 using ExtensionConfigUi.Internal;
+using ExtensionConfigUi.Json.Common;
 
-namespace ExtensionConfigUi.Json;
+namespace ExtensionConfigUi.Json.Values;
 
 /// <summary>What the values reader found in the stored text.</summary>
 internal enum ValuesReadStatus

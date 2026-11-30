@@ -3,10 +3,11 @@ using System.Collections.Generic;
 using System.Linq;
 using ExtensionConfigUi.Api;
 using ExtensionConfigUi.Internal;
+using ExtensionConfigUi.Json.Values;
 using ExtensionConfigUi.Model.Fields;
 using Newtonsoft.Json.Linq;
 
-namespace ExtensionConfigUi.Json;
+namespace ExtensionConfigUi.Json.Codecs;
 
 /// <summary>The chosen options as a list in the order of the options. An empty list is stored as <c>null</c>.</summary>
 internal sealed class MultiChoiceCodec : FieldCodec

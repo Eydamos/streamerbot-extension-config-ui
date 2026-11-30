@@ -1,4 +1,4 @@
-namespace ExtensionConfigUi.Json;
+namespace ExtensionConfigUi.Json.Common;
 
 /// <summary>A value of a token, or the reason why the token is not one.</summary>
 internal readonly struct Parsed<T>
