@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.2.0](https://github.com/Eydamos/streamerbot-extension-config-ui/compare/v0.1.1...v0.2.0) (2026-11-30)
+
+
+### Features
+
+* add language resolution and JSON basics ([#16](https://github.com/Eydamos/streamerbot-extension-config-ui/issues/16)) ([833f903](https://github.com/Eydamos/streamerbot-extension-config-ui/commit/833f9038f03d1b3c144f48af7e41b0e52775ee94))
+* add the schema JSON format ([#19](https://github.com/Eydamos/streamerbot-extension-config-ui/issues/19)) ([011377c](https://github.com/Eydamos/streamerbot-extension-config-ui/commit/011377cd8ac44a21252b3ef518a3ef62b41f404f))
+* add the values JSON format ([#17](https://github.com/Eydamos/streamerbot-extension-config-ui/issues/17)) ([29ed568](https://github.com/Eydamos/streamerbot-extension-config-ui/commit/29ed56818dbcbcc5fb95cdfd3ff35a2c639b2ed0))
+
 ## [0.1.1](https://github.com/Eydamos/streamerbot-extension-config-ui/compare/v0.1.0...v0.1.1) (2026-11-29)
 
 
