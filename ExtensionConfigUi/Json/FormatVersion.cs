@@ -1,4 +1,6 @@
+using System;
 using ExtensionConfigUi.Text;
+using Newtonsoft.Json.Linq;
 
 namespace ExtensionConfigUi.Json;
 
@@ -48,6 +50,15 @@ internal static class FormatVersion
         }
 
         return version.Major < Current.Major ? FormatStatus.OlderMajor : FormatStatus.Supported;
+    }
+
+    /// <summary>Compares the <c>$format</c> of a parsed object with <see cref="Current"/>, a value that is not a text counts as <see cref="FormatStatus.Invalid"/>.</summary>
+    public static FormatStatus Check(JObject obj, out SemanticVersion version)
+    {
+        string? text = obj.TryGetValue(JsonMeta.FormatKey, StringComparison.Ordinal, out JToken? token)
+            ? (token.Type == JTokenType.String ? (string?)token : string.Empty)
+            : null;
+        return Check(text, out version);
     }
 
     /// <summary>True if the version is newer than the format this library knows (same major, newer minor or patch).</summary>

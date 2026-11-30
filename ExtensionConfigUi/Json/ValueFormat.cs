@@ -15,35 +15,51 @@ internal static class ValueFormat
     private const string _dateTimeFormat = "yyyy-MM-dd'T'HH:mm:ss";
     private const string _durationFormat = "c";
 
-    public static string FormatTime(TimeSpan value) => value.ToString(_timeFormat, CultureInfo.InvariantCulture);
+    public static TemporalFormat<TimeSpan> Time { get; } =
+        new(
+            value => value.ToString(_timeFormat, CultureInfo.InvariantCulture),
+            (string? text, out TimeSpan value) =>
+                TimeSpan.TryParseExact(text, _timeFormat, CultureInfo.InvariantCulture, out value),
+            "a time such as 18:30:00"
+        );
 
-    public static bool TryParseTime(string? text, out TimeSpan value) =>
-        TimeSpan.TryParseExact(text, _timeFormat, CultureInfo.InvariantCulture, out value);
+    public static TemporalFormat<DateTime> Date { get; } =
+        new(
+            value => value.ToString(_dateFormat, CultureInfo.InvariantCulture),
+            (string? text, out DateTime value) =>
+                DateTime.TryParseExact(text, _dateFormat, CultureInfo.InvariantCulture, DateTimeStyles.None, out value),
+            "a date such as 2026-12-24"
+        );
 
-    public static string FormatDate(DateTime value) => value.ToString(_dateFormat, CultureInfo.InvariantCulture);
+    public static TemporalFormat<DateTime> DateAndTime { get; } =
+        new(
+            value => value.ToString(_dateTimeFormat, CultureInfo.InvariantCulture),
+            (string? text, out DateTime value) =>
+                DateTime.TryParseExact(
+                    text,
+                    _dateTimeFormat,
+                    CultureInfo.InvariantCulture,
+                    DateTimeStyles.None,
+                    out value
+                ),
+            "a date and time such as 2026-12-24T18:30:00"
+        );
 
-    public static bool TryParseDate(string? text, out DateTime value) =>
-        DateTime.TryParseExact(text, _dateFormat, CultureInfo.InvariantCulture, DateTimeStyles.None, out value);
+    public static TemporalFormat<TimeSpan> Duration { get; } =
+        new(
+            value => value.ToString(_durationFormat, CultureInfo.InvariantCulture),
+            TryParseDuration,
+            "a duration such as 01:30:00"
+        );
 
-    public static string FormatDateTime(DateTime value) =>
-        value.ToString(_dateTimeFormat, CultureInfo.InvariantCulture);
-
-    public static bool TryParseDateTime(string? text, out DateTime value) =>
-        DateTime.TryParseExact(text, _dateTimeFormat, CultureInfo.InvariantCulture, DateTimeStyles.None, out value);
-
-    public static string FormatDuration(TimeSpan value) =>
-        value.ToString(_durationFormat, CultureInfo.InvariantCulture);
-
-    /// <summary>
-    /// Parses a duration. Only the exact written form is accepted (the format <c>c</c> alone also takes shorter forms
-    /// such as <c>1:2</c>), so negative values and fractions of a second are rejected too.
-    /// </summary>
-    public static bool TryParseDuration(string? text, out TimeSpan value)
+    // Only the exact written form is accepted (the format "c" alone also takes shorter forms such as "1:2"), so
+    // negative values and fractions of a second are rejected too.
+    private static bool TryParseDuration(string? text, out TimeSpan value)
     {
         if (
             TimeSpan.TryParseExact(text, _durationFormat, CultureInfo.InvariantCulture, out value)
             && value >= TimeSpan.Zero
-            && FormatDuration(value) == text
+            && value.ToString(_durationFormat, CultureInfo.InvariantCulture) == text
         )
         {
             return true;

@@ -3,14 +3,14 @@ using Newtonsoft.Json.Linq;
 
 namespace ExtensionConfigUi.Json;
 
-/// <summary>The metadata keys of a stored values JSON: <c>$format</c>, <c>$version</c> and <c>$author</c>.</summary>
-internal sealed class ValuesMeta
+/// <summary>The metadata keys of a stored JSON (values or schema): <c>$format</c>, <c>$version</c> and <c>$author</c>.</summary>
+internal sealed class JsonMeta
 {
     public const string FormatKey = "$format";
     public const string VersionKey = "$version";
     public const string AuthorKey = "$author";
 
-    private ValuesMeta(SemanticVersion format, SemanticVersion? version, string? author)
+    private JsonMeta(SemanticVersion format, SemanticVersion? version, string? author)
     {
         Format = format;
         Version = version;
@@ -30,10 +30,10 @@ internal sealed class ValuesMeta
     /// Recognizes stored values of this library without a description: a JSON object with a valid <c>$format</c> and an
     /// <c>$author</c>. Used to tell our data from foreign data.
     /// </summary>
-    public static bool TryParse(string? text, out ValuesMeta? meta)
+    public static bool TryParse(string? text, out JsonMeta? meta)
     {
         meta = null;
-        if (!JsonParsing.TryParseObject(text, out JObject obj, out _) || !TryRead(obj, out ValuesMeta? read))
+        if (!JsonParsing.TryParseObject(text, out JObject obj, out _) || !TryRead(obj, out JsonMeta? read))
         {
             return false;
         }
@@ -48,7 +48,7 @@ internal sealed class ValuesMeta
     }
 
     /// <summary>Reads the metadata of a parsed object. Only a valid <c>$format</c> is required.</summary>
-    public static bool TryRead(JObject obj, out ValuesMeta? meta)
+    public static bool TryRead(JObject obj, out JsonMeta? meta)
     {
         meta = null;
         if (
@@ -69,7 +69,7 @@ internal sealed class ValuesMeta
         }
 
         string? author = obj[AuthorKey] is { Type: JTokenType.String } authorToken ? (string?)authorToken : null;
-        meta = new ValuesMeta(format, version, author);
+        meta = new JsonMeta(format, version, author);
         return true;
     }
 }

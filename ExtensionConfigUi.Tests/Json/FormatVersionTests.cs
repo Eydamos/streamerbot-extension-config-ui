@@ -1,5 +1,6 @@
 using ExtensionConfigUi.Json;
 using ExtensionConfigUi.Text;
+using Newtonsoft.Json.Linq;
 using NUnit.Framework;
 
 namespace ExtensionConfigUi.Tests.Json;
@@ -52,5 +53,15 @@ public class FormatVersionTests
     {
         Assert.That(SemanticVersion.TryParse(text, out SemanticVersion version), Is.True);
         Assert.That(FormatVersion.IsNewerMinor(version), Is.EqualTo(expected));
+    }
+
+    [TestCase("{\"$format\":\"1.0.0\"}", "Supported")]
+    [TestCase("{\"$format\":\"2.0.0\"}", "NewerMajor")]
+    [TestCase("{\"$format\":\"nope\"}", "Invalid")]
+    [TestCase("{\"$format\":5}", "Invalid", Description = "not a text")]
+    [TestCase("{}", "Missing")]
+    public void Check_ReadsTheFormatOfAnObject(string json, string expected)
+    {
+        Assert.That(FormatVersion.Check(JObject.Parse(json), out _).ToString(), Is.EqualTo(expected));
     }
 }

@@ -5,14 +5,14 @@ using NUnit.Framework;
 namespace ExtensionConfigUi.Tests.Json;
 
 [TestFixture]
-public class ValuesMetaTests
+public class JsonMetaTests
 {
     [Test]
     public void TryParse_OurValues_ReadsTheMetadata()
     {
         string json = "{\"$format\":\"1.0.0\",\"$version\":\"1.2.0\",\"$author\":\"anna.subathon\",\"volume\":1}";
 
-        Assert.That(ValuesMeta.TryParse(json, out ValuesMeta? meta), Is.True);
+        Assert.That(JsonMeta.TryParse(json, out JsonMeta? meta), Is.True);
         Assert.That(meta!.Format.ToString(), Is.EqualTo("1.0.0"));
         Assert.That(meta.Version!.ToString(), Is.EqualTo("1.2.0"));
         Assert.That(meta.Author, Is.EqualTo("anna.subathon"));
@@ -23,7 +23,7 @@ public class ValuesMetaTests
     {
         string json = "{\"$format\":\"2.0.0\",\"$author\":\"anna.subathon\"}";
 
-        Assert.That(ValuesMeta.TryParse(json, out ValuesMeta? meta), Is.True);
+        Assert.That(JsonMeta.TryParse(json, out JsonMeta? meta), Is.True);
         Assert.That(meta!.Format.Major, Is.EqualTo(2));
     }
 
@@ -40,7 +40,7 @@ public class ValuesMetaTests
     [TestCase("{\"$author\":\"a.b\"}", Description = "no format")]
     public void TryParse_ForeignOrBrokenData_IsNotRecognized(string? json)
     {
-        Assert.That(ValuesMeta.TryParse(json, out ValuesMeta? meta), Is.False);
+        Assert.That(JsonMeta.TryParse(json, out JsonMeta? meta), Is.False);
         Assert.That(meta, Is.Null);
     }
 
@@ -49,7 +49,7 @@ public class ValuesMetaTests
     [TestCase("{\"$format\":\"1.0.0\",\"$version\":3,\"$author\":\"a.b\"}", Description = "a number")]
     public void TryParse_UnusableVersion_LeavesVersionNull(string json)
     {
-        Assert.That(ValuesMeta.TryParse(json, out ValuesMeta? meta), Is.True);
+        Assert.That(JsonMeta.TryParse(json, out JsonMeta? meta), Is.True);
         Assert.That(meta!.Version, Is.Null);
     }
 
@@ -58,14 +58,14 @@ public class ValuesMetaTests
     {
         var obj = JObject.Parse("{\"$format\":\"1.0.0\"}");
 
-        Assert.That(ValuesMeta.TryRead(obj, out ValuesMeta? meta), Is.True);
+        Assert.That(JsonMeta.TryRead(obj, out JsonMeta? meta), Is.True);
         Assert.That(meta!.Author, Is.Null);
     }
 
     [Test]
     public void TryRead_WithoutFormat_Fails()
     {
-        Assert.That(ValuesMeta.TryRead(new JObject(), out ValuesMeta? meta), Is.False);
+        Assert.That(JsonMeta.TryRead(new JObject(), out JsonMeta? meta), Is.False);
         Assert.That(meta, Is.Null);
     }
 }

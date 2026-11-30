@@ -16,9 +16,9 @@ public class ValueFormatTests
     {
         var expected = new TimeSpan(hours, minutes, seconds);
 
-        Assert.That(ValueFormat.TryParseTime(text, out TimeSpan parsed), Is.True);
+        Assert.That(ValueFormat.Time.TryParse(text, out TimeSpan parsed), Is.True);
         Assert.That(parsed, Is.EqualTo(expected));
-        Assert.That(ValueFormat.FormatTime(expected), Is.EqualTo(text));
+        Assert.That(ValueFormat.Time.Format(expected), Is.EqualTo(text));
     }
 
     [TestCase("24:00:00")]
@@ -32,15 +32,15 @@ public class ValueFormatTests
     [TestCase(null)]
     public void TryParseTime_BadText_Fails(string? text)
     {
-        Assert.That(ValueFormat.TryParseTime(text, out _), Is.False);
+        Assert.That(ValueFormat.Time.TryParse(text, out _), Is.False);
     }
 
     [Test]
     public void Date_RoundTripsAndDropsNothing()
     {
-        Assert.That(ValueFormat.TryParseDate("2026-12-24", out DateTime parsed), Is.True);
+        Assert.That(ValueFormat.Date.TryParse("2026-12-24", out DateTime parsed), Is.True);
         Assert.That(parsed, Is.EqualTo(new DateTime(2026, 12, 24)));
-        Assert.That(ValueFormat.FormatDate(new DateTime(2026, 12, 24, 15, 0, 0)), Is.EqualTo("2026-12-24"));
+        Assert.That(ValueFormat.Date.Format(new DateTime(2026, 12, 24, 15, 0, 0)), Is.EqualTo("2026-12-24"));
     }
 
     [TestCase("2026-12-24T10:00:00")]
@@ -52,16 +52,16 @@ public class ValueFormatTests
     [TestCase(null)]
     public void TryParseDate_BadText_Fails(string? text)
     {
-        Assert.That(ValueFormat.TryParseDate(text, out _), Is.False);
+        Assert.That(ValueFormat.Date.TryParse(text, out _), Is.False);
     }
 
     [Test]
     public void DateTime_RoundTripsAsLocalTimeWithoutZone()
     {
-        Assert.That(ValueFormat.TryParseDateTime("2026-12-24T18:30:00", out DateTime parsed), Is.True);
+        Assert.That(ValueFormat.DateAndTime.TryParse("2026-12-24T18:30:00", out DateTime parsed), Is.True);
         Assert.That(parsed, Is.EqualTo(new DateTime(2026, 12, 24, 18, 30, 0)));
         Assert.That(parsed.Kind, Is.EqualTo(DateTimeKind.Unspecified));
-        Assert.That(ValueFormat.FormatDateTime(parsed), Is.EqualTo("2026-12-24T18:30:00"));
+        Assert.That(ValueFormat.DateAndTime.Format(parsed), Is.EqualTo("2026-12-24T18:30:00"));
     }
 
     [TestCase("2026-12-24")]
@@ -73,7 +73,7 @@ public class ValueFormatTests
     [TestCase(null)]
     public void TryParseDateTime_BadText_Fails(string? text)
     {
-        Assert.That(ValueFormat.TryParseDateTime(text, out _), Is.False);
+        Assert.That(ValueFormat.DateAndTime.TryParse(text, out _), Is.False);
     }
 
     [TestCase("00:00:00", 0)]
@@ -84,9 +84,9 @@ public class ValueFormatTests
     {
         var expected = TimeSpan.FromSeconds(totalSeconds);
 
-        Assert.That(ValueFormat.TryParseDuration(text, out TimeSpan parsed), Is.True);
+        Assert.That(ValueFormat.Duration.TryParse(text, out TimeSpan parsed), Is.True);
         Assert.That(parsed, Is.EqualTo(expected));
-        Assert.That(ValueFormat.FormatDuration(expected), Is.EqualTo(text));
+        Assert.That(ValueFormat.Duration.Format(expected), Is.EqualTo(text));
     }
 
     [TestCase("-00:05:00", Description = "negative")]
@@ -97,7 +97,7 @@ public class ValueFormatTests
     [TestCase(null)]
     public void TryParseDuration_BadText_FailsAndReturnsZero(string? text)
     {
-        Assert.That(ValueFormat.TryParseDuration(text, out TimeSpan parsed), Is.False);
+        Assert.That(ValueFormat.Duration.TryParse(text, out TimeSpan parsed), Is.False);
         Assert.That(parsed, Is.EqualTo(TimeSpan.Zero));
     }
 
@@ -109,10 +109,10 @@ public class ValueFormatTests
         {
             CultureInfo.CurrentCulture = new CultureInfo("de-DE");
 
-            Assert.That(ValueFormat.FormatDate(new DateTime(2026, 12, 24)), Is.EqualTo("2026-12-24"));
-            Assert.That(ValueFormat.FormatTime(new TimeSpan(18, 30, 0)), Is.EqualTo("18:30:00"));
-            Assert.That(ValueFormat.TryParseDateTime("2026-12-24T18:30:00", out _), Is.True);
-            Assert.That(ValueFormat.FormatDuration(new TimeSpan(1, 2, 0, 0)), Is.EqualTo("1.02:00:00"));
+            Assert.That(ValueFormat.Date.Format(new DateTime(2026, 12, 24)), Is.EqualTo("2026-12-24"));
+            Assert.That(ValueFormat.Time.Format(new TimeSpan(18, 30, 0)), Is.EqualTo("18:30:00"));
+            Assert.That(ValueFormat.DateAndTime.TryParse("2026-12-24T18:30:00", out _), Is.True);
+            Assert.That(ValueFormat.Duration.Format(new TimeSpan(1, 2, 0, 0)), Is.EqualTo("1.02:00:00"));
         }
         finally
         {
