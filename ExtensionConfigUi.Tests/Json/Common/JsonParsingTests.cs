@@ -1,8 +1,8 @@
-using ExtensionConfigUi.Json;
+using ExtensionConfigUi.Json.Common;
 using Newtonsoft.Json.Linq;
 using NUnit.Framework;
 
-namespace ExtensionConfigUi.Tests.Json;
+namespace ExtensionConfigUi.Tests.Json.Common;
 
 [TestFixture]
 public class JsonParsingTests

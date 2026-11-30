@@ -3,7 +3,7 @@ using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 using NUnit.Framework;
 
-namespace ExtensionConfigUi.Tests.Json;
+namespace ExtensionConfigUi.Tests.Json.Common;
 
 /// <summary>
 /// Guards what the JSON code relies on in the Newtonsoft.Json that Streamer.bot ships. If a host update changes one of

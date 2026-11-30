@@ -1,7 +1,7 @@
 using ExtensionConfigUi.Text;
 using Newtonsoft.Json.Linq;
 
-namespace ExtensionConfigUi.Json;
+namespace ExtensionConfigUi.Json.Common;
 
 /// <summary>The metadata keys of a stored JSON (values or schema): <c>$format</c>, <c>$version</c> and <c>$author</c>.</summary>
 internal sealed class JsonMeta

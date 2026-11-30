@@ -2,7 +2,7 @@ using System;
 using ExtensionConfigUi.Text;
 using Newtonsoft.Json.Linq;
 
-namespace ExtensionConfigUi.Json;
+namespace ExtensionConfigUi.Json.Common;
 
 /// <summary>How a stored <c>$format</c> relates to the format this library writes and reads.</summary>
 internal enum FormatStatus

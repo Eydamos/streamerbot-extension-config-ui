@@ -1,7 +1,7 @@
 using System;
 using System.Globalization;
 
-namespace ExtensionConfigUi.Json;
+namespace ExtensionConfigUi.Json.Codecs;
 
 /// <summary>
 /// The text forms of the date and time values in the stored JSON: <c>18:30:00</c>, <c>2026-12-24</c>,

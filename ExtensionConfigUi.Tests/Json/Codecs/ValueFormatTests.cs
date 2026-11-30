@@ -1,9 +1,9 @@
 using System;
 using System.Globalization;
-using ExtensionConfigUi.Json;
+using ExtensionConfigUi.Json.Codecs;
 using NUnit.Framework;
 
-namespace ExtensionConfigUi.Tests.Json;
+namespace ExtensionConfigUi.Tests.Json.Codecs;
 
 [TestFixture]
 public class ValueFormatTests

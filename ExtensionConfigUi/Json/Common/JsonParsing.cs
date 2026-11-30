@@ -2,7 +2,7 @@ using System.IO;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 
-namespace ExtensionConfigUi.Json;
+namespace ExtensionConfigUi.Json.Common;
 
 /// <summary>
 /// Reads the stored JSON the same way everywhere: dates stay strings (the stored formats are plain strings), numbers

@@ -1,6 +1,6 @@
 using System;
 
-namespace ExtensionConfigUi.Json;
+namespace ExtensionConfigUi.Json.Codecs;
 
 /// <summary>
 /// One text form of a date or time value in the stored JSON: how to write it, how to read it back and how to describe
