@@ -23,29 +23,8 @@ internal sealed class JsonMeta
     /// <summary>The version of the description that wrote the values, or <c>null</c> if it is missing or not a semantic version.</summary>
     public SemanticVersion? Version { get; }
 
-    /// <summary>The owner (<c>anna.subathon</c>), or <c>null</c> if there is none.</summary>
+    /// <summary>The owner (<c>anna.subathon</c>), or <c>null</c> if there is none or it is empty.</summary>
     public string? Author { get; }
-
-    /// <summary>
-    /// Recognizes stored values of this library without a description: a JSON object with a valid <c>$format</c> and an
-    /// <c>$author</c>. Used to tell our data from foreign data.
-    /// </summary>
-    public static bool TryParse(string? text, out JsonMeta? meta)
-    {
-        meta = null;
-        if (!JsonParsing.TryParseObject(text, out JObject obj, out _) || !TryRead(obj, out JsonMeta? read))
-        {
-            return false;
-        }
-
-        if (string.IsNullOrEmpty(read!.Author))
-        {
-            return false;
-        }
-
-        meta = read;
-        return true;
-    }
 
     /// <summary>Reads the metadata of a parsed object. Only a valid <c>$format</c> is required.</summary>
     public static bool TryRead(JObject obj, out JsonMeta? meta)
@@ -67,7 +46,10 @@ internal sealed class JsonMeta
             version = parsed;
         }
 
-        string? author = obj[AuthorKey] is { Type: JTokenType.String } authorToken ? (string?)authorToken : null;
+        string? author =
+            obj[AuthorKey] is { Type: JTokenType.String } authorToken && (string?)authorToken is { Length: > 0 } text
+                ? text
+                : null;
         return new JsonMeta(format, version, author);
     }
 }
