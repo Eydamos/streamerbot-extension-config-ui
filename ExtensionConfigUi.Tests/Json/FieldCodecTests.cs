@@ -1,7 +1,7 @@
 using System;
 using System.Linq;
 using ExtensionConfigUi.Json;
-using ExtensionConfigUi.Model;
+using ExtensionConfigUi.Model.Fields;
 using NUnit.Framework;
 
 namespace ExtensionConfigUi.Tests.Json;

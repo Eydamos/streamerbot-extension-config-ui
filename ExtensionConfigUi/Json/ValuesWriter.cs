@@ -1,5 +1,6 @@
 using ExtensionConfigUi.Internal;
-using ExtensionConfigUi.Model;
+using ExtensionConfigUi.Model.Containers;
+using ExtensionConfigUi.Model.Fields;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 

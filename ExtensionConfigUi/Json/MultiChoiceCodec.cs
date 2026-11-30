@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using ExtensionConfigUi.Api;
 using ExtensionConfigUi.Internal;
-using ExtensionConfigUi.Model;
+using ExtensionConfigUi.Model.Fields;
 using Newtonsoft.Json.Linq;
 
 namespace ExtensionConfigUi.Json;

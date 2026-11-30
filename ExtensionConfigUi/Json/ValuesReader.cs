@@ -1,7 +1,8 @@
 using System;
 using System.Collections.Generic;
 using ExtensionConfigUi.Api;
-using ExtensionConfigUi.Model;
+using ExtensionConfigUi.Model.Containers;
+using ExtensionConfigUi.Model.Fields;
 using ExtensionConfigUi.Text;
 using Newtonsoft.Json.Linq;
 

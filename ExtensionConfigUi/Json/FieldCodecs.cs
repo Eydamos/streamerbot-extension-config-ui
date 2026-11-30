@@ -4,7 +4,7 @@ using System.Globalization;
 using System.Linq;
 using ExtensionConfigUi.Api;
 using ExtensionConfigUi.Internal;
-using ExtensionConfigUi.Model;
+using ExtensionConfigUi.Model.Fields;
 using ExtensionConfigUi.Validation;
 using Newtonsoft.Json.Linq;
 
