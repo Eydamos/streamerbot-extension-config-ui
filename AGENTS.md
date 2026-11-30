@@ -30,3 +30,15 @@ commit. The hooks only pick up code changes, so Markdown changes are missing fro
 - Use the `/ste` skill for all prose that you write. Apply it every time, not only when I ask.
     - This applies to chat replies, explanations, summaries, commit and PR text, and code comments.
     - It does not apply to code, log output, or quoted external text (for example pasted Jira text or error messages).
+
+## Code rules
+
+The build and `scripts/format.sh` enforce naming, `var`, namespaces, usings and layout (see `.editorconfig`). Run
+`scripts/format.sh` and `dotnet build` instead of checking these rules by hand. Four rules are not enforced:
+
+- Do not use `Service`, `Manager` or `Impl` in a class name. A class name states what the class does.
+- Add an interface only when more than one class implements it. A public type that consumers replace or mock is the
+  exception.
+- Reuse existing types and helpers before you add new ones.
+- Edit an existing file in small steps. Do not rewrite a whole file and do not change lines that you did not mean to
+  change.
