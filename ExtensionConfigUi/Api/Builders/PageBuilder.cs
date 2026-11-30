@@ -9,7 +9,7 @@ public sealed class PageBuilder : FieldContainerBuilder<PageBuilder>
 {
     private readonly TextRecorder _title = new();
     private readonly TextRecorder _subtitle = new();
-    private readonly SetOnce<string> _icon = new("Icon");
+    private readonly SetOnce<string> _icon = new(nameof(Icon));
 
     internal PageBuilder() { }
 

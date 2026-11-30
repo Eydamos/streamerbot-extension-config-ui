@@ -10,20 +10,17 @@ namespace ExtensionConfigUi.Validation;
 /// </summary>
 internal static class TextRules
 {
-    /// <summary>Checks a text that has to exist, such as a label or a title. A missing English text is a problem.</summary>
-    public static void CheckRequired(LocalizedText text, string? key, string what, BuildContext context) =>
-        Check(text, key, what, context);
-
     /// <summary>Checks a text that is optional. Nothing is checked when the author did not set it.</summary>
     public static void CheckOptional(LocalizedText? text, string? key, string what, BuildContext context)
     {
         if (text is not null)
         {
-            Check(text, key, what, context);
+            CheckRequired(text, key, what, context);
         }
     }
 
-    private static void Check(LocalizedText text, string? key, string what, BuildContext context)
+    /// <summary>Checks a text that has to exist, such as a label or a title. A missing English text is a problem.</summary>
+    public static void CheckRequired(LocalizedText text, string? key, string what, BuildContext context)
     {
         foreach (LocalizedEntry entry in text.Entries)
         {

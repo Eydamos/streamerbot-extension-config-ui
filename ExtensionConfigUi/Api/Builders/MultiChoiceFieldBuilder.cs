@@ -16,10 +16,10 @@ public sealed class MultiChoiceFieldBuilder : ValueFieldBuilder<MultiChoiceField
 
     internal MultiChoiceFieldBuilder()
     {
-        _default = Once<string[]>("Default");
-        _minSelected = Once<int>("MinSelected");
-        _maxSelected = Once<int>("MaxSelected");
-        _asList = Once<bool>("AsList");
+        _default = Once<string[]>(nameof(Default));
+        _minSelected = Once<int>(nameof(MinSelected));
+        _maxSelected = Once<int>(nameof(MaxSelected));
+        _asList = Once<bool>(nameof(AsList));
     }
 
     /// <summary>Adds an option with an English label.</summary>

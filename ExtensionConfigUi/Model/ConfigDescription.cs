@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using ExtensionConfigUi.Internal;
 using ExtensionConfigUi.Text;
 
@@ -31,12 +32,9 @@ internal sealed class ConfigDescription
         RequiredLibrary = requiredLibrary;
         Root = ReadOnlyLists.Copy(root);
 
-        var allNodes = new List<Node>();
-        var fields = new List<FieldNode>();
-        Collect(Root, allNodes, fields);
-        _allNodes = ReadOnlyLists.Copy(allNodes);
-        _fields = ReadOnlyLists.Copy(fields);
-        foreach (Node node in allNodes)
+        _allNodes = ReadOnlyLists.Copy(Flatten(Root));
+        _fields = ReadOnlyLists.Copy(_allNodes.OfType<FieldNode>());
+        foreach (Node node in _allNodes)
         {
             if (!_byKey.ContainsKey(node.Key))
             {
@@ -71,34 +69,15 @@ internal sealed class ConfigDescription
     public Node? FindByKey(string key) =>
         _byKey.TryGetValue(Guard.NotNull(key, nameof(key)), out Node? node) ? node : null;
 
-    private static void Collect(IEnumerable<Node> nodes, List<Node> allNodes, List<FieldNode> fields)
+    private static List<Node> Flatten(IEnumerable<Node> nodes)
     {
+        var result = new List<Node>();
         foreach (Node node in nodes)
         {
-            allNodes.Add(node);
-            switch (node)
-            {
-                case PageNode page:
-                    Collect(page.Children, allNodes, fields);
-                    break;
-                case GroupNode group:
-                    if (group.Switch is not null)
-                    {
-                        allNodes.Add(group.Switch);
-                        fields.Add(group.Switch);
-                    }
-
-                    foreach (FieldNode child in group.Children)
-                    {
-                        allNodes.Add(child);
-                        fields.Add(child);
-                    }
-
-                    break;
-                case FieldNode field:
-                    fields.Add(field);
-                    break;
-            }
+            result.Add(node);
+            result.AddRange(Flatten(node.Contents));
         }
+
+        return result;
     }
 }

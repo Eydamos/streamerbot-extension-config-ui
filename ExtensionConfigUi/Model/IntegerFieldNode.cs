@@ -3,7 +3,7 @@ using ExtensionConfigUi.Text;
 namespace ExtensionConfigUi.Model;
 
 /// <summary>A whole number, optionally with a range and a step.</summary>
-internal sealed class IntegerFieldNode : FieldNode
+internal sealed class IntegerFieldNode : NumberFieldNode<long>
 {
     public IntegerFieldNode(
         string key,
@@ -16,22 +16,5 @@ internal sealed class IntegerFieldNode : FieldNode
         long? step,
         bool noSlider
     )
-        : base(key, label, help, required)
-    {
-        Default = defaultValue;
-        Min = min;
-        Max = max;
-        Step = step;
-        NoSlider = noSlider;
-    }
-
-    public long? Default { get; }
-
-    public long? Min { get; }
-
-    public long? Max { get; }
-
-    public long? Step { get; }
-
-    public bool NoSlider { get; }
+        : base(key, label, help, required, defaultValue, min, max, step, noSlider) { }
 }

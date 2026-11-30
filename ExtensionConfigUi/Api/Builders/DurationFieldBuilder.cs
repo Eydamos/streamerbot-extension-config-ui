@@ -5,40 +5,13 @@ using ExtensionConfigUi.Model;
 namespace ExtensionConfigUi.Api.Builders;
 
 /// <summary>Describes a field for a length of time. The author can also offer a days field.</summary>
-public sealed class DurationFieldBuilder : ValueFieldBuilder<DurationFieldBuilder>
+public sealed class DurationFieldBuilder : RangeFieldBuilder<DurationFieldBuilder, TimeSpan>
 {
-    private readonly SetOnce<TimeSpan> _default;
-    private readonly SetOnce<TimeSpan> _min;
-    private readonly SetOnce<TimeSpan> _max;
     private readonly SetOnce<bool> _allowDays;
 
     internal DurationFieldBuilder()
     {
-        _default = Once<TimeSpan>("Default");
-        _min = Once<TimeSpan>("Min");
-        _max = Once<TimeSpan>("Max");
-        _allowDays = Once<bool>("AllowDays");
-    }
-
-    /// <summary>Sets the default value.</summary>
-    public DurationFieldBuilder Default(TimeSpan value)
-    {
-        _default.Set(value);
-        return this;
-    }
-
-    /// <summary>Sets the earliest allowed value.</summary>
-    public DurationFieldBuilder Min(TimeSpan value)
-    {
-        _min.Set(value);
-        return this;
-    }
-
-    /// <summary>Sets the latest allowed value.</summary>
-    public DurationFieldBuilder Max(TimeSpan value)
-    {
-        _max.Set(value);
-        return this;
+        _allowDays = Once<bool>(nameof(AllowDays));
     }
 
     /// <summary>Adds a days field. Without it hours are not limited to 23.</summary>
@@ -56,9 +29,9 @@ public sealed class DurationFieldBuilder : ValueFieldBuilder<DurationFieldBuilde
             LabelText(),
             HelpText(),
             Required,
-            _default.HasValue ? _default.Value : null,
-            _min.HasValue ? _min.Value : null,
-            _max.HasValue ? _max.Value : null,
+            DefaultValue,
+            MinValue,
+            MaxValue,
             _allowDays.HasValue
         );
     }

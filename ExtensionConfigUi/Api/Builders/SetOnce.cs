@@ -31,3 +31,10 @@ internal sealed class SetOnce<T> : SetOnceBase
         Count++;
     }
 }
+
+internal static class SetOnceExtensions
+{
+    /// <summary>The value if the setter was called, otherwise <c>null</c>.</summary>
+    public static T? ValueOrNull<T>(this SetOnce<T> setOnce)
+        where T : struct => setOnce.HasValue ? setOnce.Value : null;
+}

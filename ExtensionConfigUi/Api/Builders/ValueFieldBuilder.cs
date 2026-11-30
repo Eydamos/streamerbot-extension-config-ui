@@ -9,7 +9,7 @@ public abstract class ValueFieldBuilder<TSelf> : FieldBuilder<TSelf>
 
     internal ValueFieldBuilder()
     {
-        _optional = Once<bool>("Optional");
+        _optional = Once<bool>(nameof(Optional));
     }
 
     /// <summary>Allows the field to stay empty. Without this call the field is required.</summary>

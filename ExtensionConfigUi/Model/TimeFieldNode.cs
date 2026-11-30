@@ -4,7 +4,7 @@ using ExtensionConfigUi.Text;
 namespace ExtensionConfigUi.Model;
 
 /// <summary>A time of day, to the minute.</summary>
-internal sealed class TimeFieldNode : FieldNode
+internal sealed class TimeFieldNode : RangeFieldNode<TimeSpan>
 {
     public TimeFieldNode(
         string key,
@@ -15,16 +15,5 @@ internal sealed class TimeFieldNode : FieldNode
         TimeSpan? min,
         TimeSpan? max
     )
-        : base(key, label, help, required)
-    {
-        Default = defaultValue;
-        Min = min;
-        Max = max;
-    }
-
-    public TimeSpan? Default { get; }
-
-    public TimeSpan? Min { get; }
-
-    public TimeSpan? Max { get; }
+        : base(key, label, help, required, defaultValue, min, max) { }
 }

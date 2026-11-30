@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using ExtensionConfigUi.Internal;
 using ExtensionConfigUi.Text;
 
@@ -34,4 +35,6 @@ internal sealed class GroupNode : Node
     public BoolFieldNode? Switch { get; }
 
     public IReadOnlyList<FieldNode> Children { get; }
+
+    public override IEnumerable<Node> Contents => Switch is null ? Children : Children.Prepend(Switch);
 }
