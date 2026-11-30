@@ -9,6 +9,7 @@ using ExtensionConfigUi.Json.Schema;
 using ExtensionConfigUi.Json.Values;
 using ExtensionConfigUi.Model.Containers;
 using ExtensionConfigUi.Model.Fields;
+using Newtonsoft.Json.Linq;
 using NUnit.Framework;
 using static ExtensionConfigUi.Tests.Json.ValuesTestData;
 
@@ -153,7 +154,7 @@ public class JsonRoundTripTests
         string schema = SchemaWriter.Write(Description);
         string values = ValuesWriter.Write(ConfigValues.Defaults(Description));
 
-        Assert.That(JsonMeta.TryParse(values, out JsonMeta? meta), Is.True);
+        Assert.That(JsonMeta.TryRead(JObject.Parse(values), out JsonMeta? meta), Is.True);
         Assert.That(schema, Does.Contain("\"$author\":\"" + meta!.Author + "\""));
         Assert.That(schema, Does.Contain("\"$version\":\"" + meta.Version + "\""));
         Assert.That(schema, Does.Contain("\"$format\":\"" + meta.Format + "\""));

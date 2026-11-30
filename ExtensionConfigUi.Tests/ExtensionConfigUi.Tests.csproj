@@ -45,6 +45,10 @@
         <Reference Include="Newtonsoft.Json">
             <HintPath>$(StreamerBotDir)\Newtonsoft.Json.dll</HintPath><Private>True</Private>
         </Reference>
+        <!-- The host interface of CPH, for the tests of CphVariableStore. -->
+        <Reference Include="Streamer.bot.Plugin.Interface">
+            <HintPath>$(StreamerBotDir)\Streamer.bot.Plugin.Interface.dll</HintPath><Private>True</Private>
+        </Reference>
         <!-- Semver.dll needs Microsoft.Extensions.Primitives. Referencing it generates the binding redirect in the test config. -->
         <Reference Include="Microsoft.Extensions.Primitives">
             <HintPath>$(StreamerBotDir)\Microsoft.Extensions.Primitives.dll</HintPath><Private>True</Private>
