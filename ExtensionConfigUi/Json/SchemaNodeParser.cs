@@ -21,16 +21,7 @@ internal sealed class SchemaNodeParser
         _newerMinor = newerMinor;
     }
 
-    public List<Node> ParseNodes(JArray array, string path)
-    {
-        var nodes = new List<Node>();
-        for (int index = 0; index < array.Count; index++)
-        {
-            nodes.Add(ParseNode(array[index], path + "[" + index + "]"));
-        }
-
-        return nodes;
-    }
+    public List<Node> ParseNodes(JArray array, string path) => SchemaProps.Map(array, path, ParseNode);
 
     private Node ParseNode(JToken token, string path)
     {
@@ -40,8 +31,7 @@ internal sealed class SchemaNodeParser
         }
 
         var props = new SchemaProps(obj, path, _newerMinor);
-        string key = props.RequiredString(SchemaKeys.Key);
-        NameRules.EnsureValidKey(key);
+        string key = props.RequiredKey();
         string type = props.RequiredString(SchemaKeys.Type);
         Node node = type switch
         {
@@ -104,8 +94,7 @@ internal sealed class SchemaNodeParser
         }
 
         var switchProps = new SchemaProps(obj, path + "." + SchemaKeys.Switch, _newerMinor);
-        string switchKey = switchProps.RequiredString(SchemaKeys.Key);
-        NameRules.EnsureValidKey(switchKey);
+        string switchKey = switchProps.RequiredKey();
         bool defaultOn = switchProps.Flag(SchemaKeys.DefaultOn);
         switchProps.Done();
         return new BoolFieldNode(switchKey, title, null, defaultOn, false);
@@ -189,104 +178,96 @@ internal sealed class SchemaNodeParser
     private static List<string>? ParseDefaultList(SchemaProps props, string path)
     {
         JArray? array = props.OptionalArray(SchemaKeys.Default);
-        if (array is null)
-        {
-            return null;
-        }
-
-        var values = new List<string>();
-        for (int index = 0; index < array.Count; index++)
-        {
-            if (array[index].Type != JTokenType.String)
-            {
-                throw SchemaProps.Unreadable(path + "." + SchemaKeys.Default + "[" + index + "]", "must be a text.");
-            }
-
-            values.Add((string)array[index]!);
-        }
-
-        return values;
+        return array is null
+            ? null
+            : SchemaProps.Map(array, path + "." + SchemaKeys.Default, (token, itemPath) =>
+                token.Type == JTokenType.String
+                    ? (string)token!
+                    : throw SchemaProps.Unreadable(itemPath, "must be a text.")
+            );
     }
 
-    private List<ChoiceOption> ParseOptions(SchemaProps props, string path)
-    {
-        string optionsPath = path + "." + SchemaKeys.Options;
-        JArray array = props.RequiredArray(SchemaKeys.Options);
-        var options = new List<ChoiceOption>();
-        for (int index = 0; index < array.Count; index++)
-        {
-            string optionPath = optionsPath + "[" + index + "]";
-            if (array[index] is not JObject obj)
-            {
-                throw SchemaProps.Unreadable(optionPath, "must be an object.");
-            }
+    private List<ChoiceOption> ParseOptions(SchemaProps props, string path) =>
+        SchemaProps.Map(props.RequiredArray(SchemaKeys.Options), path + "." + SchemaKeys.Options, ParseOption);
 
-            var optionProps = new SchemaProps(obj, optionPath, _newerMinor);
-            string value = optionProps.RequiredString(SchemaKeys.Value);
-            LocalizedText label = optionProps.RequiredText(SchemaKeys.Label);
-            optionProps.Done();
-            options.Add(new ChoiceOption(value, label));
+    private ChoiceOption ParseOption(JToken token, string path)
+    {
+        if (token is not JObject obj)
+        {
+            throw SchemaProps.Unreadable(path, "must be an object.");
         }
 
-        return options;
+        var props = new SchemaProps(obj, path, _newerMinor);
+        string value = props.RequiredString(SchemaKeys.Value);
+        LocalizedText label = props.RequiredText(SchemaKeys.Label);
+        props.Done();
+        return new ChoiceOption(value, label);
     }
 
     private static TimeFieldNode ParseTime(SchemaProps props, string key)
     {
-        const string expected = "a time such as 18:30:00";
+        (TimeSpan? defaultValue, TimeSpan? min, TimeSpan? max) = ParseRange(props, ValueFormat.Time);
         return new TimeFieldNode(
             key,
             props.RequiredText(SchemaKeys.Label),
             props.OptionalText(SchemaKeys.Help),
             Required(props),
-            props.OptionalParsed<TimeSpan>(SchemaKeys.Default, ValueFormat.TryParseTime, expected),
-            props.OptionalParsed<TimeSpan>(SchemaKeys.Min, ValueFormat.TryParseTime, expected),
-            props.OptionalParsed<TimeSpan>(SchemaKeys.Max, ValueFormat.TryParseTime, expected)
+            defaultValue,
+            min,
+            max
         );
     }
 
     private static DateFieldNode ParseDate(SchemaProps props, string key)
     {
-        const string expected = "a date such as 2026-12-24";
+        (DateTime? defaultValue, DateTime? min, DateTime? max) = ParseRange(props, ValueFormat.Date);
         return new DateFieldNode(
             key,
             props.RequiredText(SchemaKeys.Label),
             props.OptionalText(SchemaKeys.Help),
             Required(props),
-            props.OptionalParsed<DateTime>(SchemaKeys.Default, ValueFormat.TryParseDate, expected),
-            props.OptionalParsed<DateTime>(SchemaKeys.Min, ValueFormat.TryParseDate, expected),
-            props.OptionalParsed<DateTime>(SchemaKeys.Max, ValueFormat.TryParseDate, expected)
+            defaultValue,
+            min,
+            max
         );
     }
 
     private static DateTimeFieldNode ParseDateTime(SchemaProps props, string key)
     {
-        const string expected = "a date and time such as 2026-12-24T18:30:00";
+        (DateTime? defaultValue, DateTime? min, DateTime? max) = ParseRange(props, ValueFormat.DateAndTime);
         return new DateTimeFieldNode(
             key,
             props.RequiredText(SchemaKeys.Label),
             props.OptionalText(SchemaKeys.Help),
             Required(props),
-            props.OptionalParsed<DateTime>(SchemaKeys.Default, ValueFormat.TryParseDateTime, expected),
-            props.OptionalParsed<DateTime>(SchemaKeys.Min, ValueFormat.TryParseDateTime, expected),
-            props.OptionalParsed<DateTime>(SchemaKeys.Max, ValueFormat.TryParseDateTime, expected)
+            defaultValue,
+            min,
+            max
         );
     }
 
     private static DurationFieldNode ParseDuration(SchemaProps props, string key)
     {
-        const string expected = "a duration such as 01:30:00";
+        (TimeSpan? defaultValue, TimeSpan? min, TimeSpan? max) = ParseRange(props, ValueFormat.Duration);
         return new DurationFieldNode(
             key,
             props.RequiredText(SchemaKeys.Label),
             props.OptionalText(SchemaKeys.Help),
             Required(props),
-            props.OptionalParsed<TimeSpan>(SchemaKeys.Default, ValueFormat.TryParseDuration, expected),
-            props.OptionalParsed<TimeSpan>(SchemaKeys.Min, ValueFormat.TryParseDuration, expected),
-            props.OptionalParsed<TimeSpan>(SchemaKeys.Max, ValueFormat.TryParseDuration, expected),
+            defaultValue,
+            min,
+            max,
             props.Flag(SchemaKeys.AllowDays)
         );
     }
+
+    private static (T? Default, T? Min, T? Max) ParseRange<T>(SchemaProps props, TemporalFormat<T> format)
+        where T : struct =>
+        (
+            props.OptionalParsed(SchemaKeys.Default, format),
+            props.OptionalParsed(SchemaKeys.Min, format),
+            props.OptionalParsed(SchemaKeys.Max, format)
+        );
 
     // A field is required unless the schema says otherwise.
     private static bool Required(SchemaProps props) => props.OptionalBool(SchemaKeys.Required) ?? true;

@@ -20,9 +20,9 @@ internal static class SchemaWriter
         Guard.NotNull(description, nameof(description));
         var obj = new JObject
         {
-            [ValuesMeta.FormatKey] = FormatVersion.CurrentText,
-            [ValuesMeta.VersionKey] = description.Version.ToString(),
-            [ValuesMeta.AuthorKey] = description.OwnerId,
+            [JsonMeta.FormatKey] = FormatVersion.CurrentText,
+            [JsonMeta.VersionKey] = description.Version.ToString(),
+            [JsonMeta.AuthorKey] = description.OwnerId,
             [SchemaKeys.Name] = description.Name,
         };
         AddText(obj, SchemaKeys.Title, description.Title);
@@ -48,11 +48,10 @@ internal static class SchemaWriter
 
     private static JObject ToObject(Node node)
     {
-        var obj = new JObject { [SchemaKeys.Key] = node.Key };
+        var obj = new JObject { [SchemaKeys.Key] = node.Key, [SchemaKeys.Type] = TypeName(node) };
         switch (node)
         {
             case PageNode page:
-                obj[SchemaKeys.Type] = SchemaKeys.TypePage;
                 AddText(obj, SchemaKeys.Title, page.Title);
                 AddText(obj, SchemaKeys.Subtitle, page.Subtitle);
                 AddString(obj, SchemaKeys.Icon, page.Icon);
@@ -73,7 +72,6 @@ internal static class SchemaWriter
 
     private static void WriteGroup(JObject obj, GroupNode group)
     {
-        obj[SchemaKeys.Type] = SchemaKeys.TypeGroup;
         AddText(obj, SchemaKeys.Title, group.Title);
         AddText(obj, SchemaKeys.Help, group.Help);
         AddFlag(obj, SchemaKeys.Expanded, group.Expanded);
@@ -89,7 +87,6 @@ internal static class SchemaWriter
 
     private static void WriteField(JObject obj, FieldNode field)
     {
-        obj[SchemaKeys.Type] = TypeName(field);
         AddText(obj, SchemaKeys.Label, field.Label);
         AddText(obj, SchemaKeys.Help, field.Help);
         if (field is not BoolFieldNode)
@@ -121,16 +118,16 @@ internal static class SchemaWriter
                 WriteMultiChoice(obj, multi);
                 break;
             case TimeFieldNode time:
-                AddRange(obj, time.Default, time.Min, time.Max, ValueFormat.FormatTime);
+                AddRange(obj, time.Default, time.Min, time.Max, ValueFormat.Time);
                 break;
             case DateFieldNode date:
-                AddRange(obj, date.Default, date.Min, date.Max, ValueFormat.FormatDate);
+                AddRange(obj, date.Default, date.Min, date.Max, ValueFormat.Date);
                 break;
             case DateTimeFieldNode dateTime:
-                AddRange(obj, dateTime.Default, dateTime.Min, dateTime.Max, ValueFormat.FormatDateTime);
+                AddRange(obj, dateTime.Default, dateTime.Min, dateTime.Max, ValueFormat.DateAndTime);
                 break;
             case DurationFieldNode duration:
-                AddRange(obj, duration.Default, duration.Min, duration.Max, ValueFormat.FormatDuration);
+                AddRange(obj, duration.Default, duration.Min, duration.Max, ValueFormat.Duration);
                 AddFlag(obj, SchemaKeys.AllowDays, duration.AllowDays);
                 break;
             default:
@@ -162,7 +159,7 @@ internal static class SchemaWriter
         AddFlag(obj, SchemaKeys.NoSlider, noSlider);
     }
 
-    private static void AddRange<T>(JObject obj, T? defaultValue, T? min, T? max, Func<T, string> format)
+    private static void AddRange<T>(JObject obj, T? defaultValue, T? min, T? max, TemporalFormat<T> format)
         where T : struct
     {
         AddFormatted(obj, SchemaKeys.Default, defaultValue, format);
@@ -183,9 +180,11 @@ internal static class SchemaWriter
         return array;
     }
 
-    private static string TypeName(FieldNode field) =>
-        field switch
+    private static string TypeName(Node node) =>
+        node switch
         {
+            PageNode => SchemaKeys.TypePage,
+            GroupNode => SchemaKeys.TypeGroup,
             TextFieldNode => SchemaKeys.TypeText,
             IntegerFieldNode => SchemaKeys.TypeInteger,
             DecimalFieldNode => SchemaKeys.TypeDecimal,
@@ -196,7 +195,7 @@ internal static class SchemaWriter
             DateFieldNode => SchemaKeys.TypeDate,
             DateTimeFieldNode => SchemaKeys.TypeDateTime,
             DurationFieldNode => SchemaKeys.TypeDuration,
-            _ => throw new InvalidOperationException("Unknown field type " + field.GetType().Name + "."),
+            _ => throw new InvalidOperationException("Unknown node type " + node.GetType().Name + "."),
         };
 
     private static void AddText(JObject obj, string name, LocalizedText? text)
@@ -240,12 +239,12 @@ internal static class SchemaWriter
         }
     }
 
-    private static void AddFormatted<T>(JObject obj, string name, T? value, Func<T, string> format)
+    private static void AddFormatted<T>(JObject obj, string name, T? value, TemporalFormat<T> format)
         where T : struct
     {
         if (value.HasValue)
         {
-            obj[name] = format(value.Value);
+            obj[name] = format.Format(value.Value);
         }
     }
 }

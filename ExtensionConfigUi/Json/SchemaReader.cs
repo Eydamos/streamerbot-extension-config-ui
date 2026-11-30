@@ -26,10 +26,7 @@ internal static class SchemaReader
             );
         }
 
-        string? formatText = obj.TryGetValue(ValuesMeta.FormatKey, StringComparison.Ordinal, out JToken? token)
-            ? (token.Type == JTokenType.String ? (string?)token : string.Empty)
-            : null;
-        FormatStatus format = FormatVersion.Check(formatText, out SemanticVersion formatVersion);
+        FormatStatus format = FormatVersion.Check(obj, out SemanticVersion formatVersion);
         switch (format)
         {
             case FormatStatus.NewerMajor:
@@ -46,7 +43,7 @@ internal static class SchemaReader
             default:
                 return SchemaReadResult.Failure(
                     SchemaReadStatus.Unreadable,
-                    "The stored schema has no readable '" + ValuesMeta.FormatKey + "'."
+                    "The stored schema has no readable '" + JsonMeta.FormatKey + "'."
                 );
         }
 
@@ -68,13 +65,9 @@ internal static class SchemaReader
     private static SchemaReadResult ReadDescription(JObject obj, bool newerMinor)
     {
         var props = new SchemaProps(obj, "schema", newerMinor);
-        props.RequiredString(ValuesMeta.FormatKey);
-        SemanticVersion version = ParseVersion(
-            props,
-            props.RequiredString(ValuesMeta.VersionKey),
-            ValuesMeta.VersionKey
-        );
-        string owner = props.RequiredString(ValuesMeta.AuthorKey);
+        props.RequiredString(JsonMeta.FormatKey);
+        SemanticVersion version = ParseVersion(props, props.RequiredString(JsonMeta.VersionKey), JsonMeta.VersionKey);
+        string owner = props.RequiredString(JsonMeta.AuthorKey);
         string name = props.RequiredString(SchemaKeys.Name);
         LocalizedText? title = props.OptionalText(SchemaKeys.Title);
         string? libraryText = props.OptionalString(SchemaKeys.RequiredLibrary);
@@ -94,7 +87,7 @@ internal static class SchemaReader
             throw new SchemaFormatException(
                 SchemaReadStatus.Invalid,
                 "schema: '"
-                    + ValuesMeta.AuthorKey
+                    + JsonMeta.AuthorKey
                     + "' has to be the author name and the config name, like 'anna."
                     + name
                     + "'."

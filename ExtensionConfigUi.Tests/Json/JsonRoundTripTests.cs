@@ -150,7 +150,7 @@ public class JsonRoundTripTests
         string schema = SchemaWriter.Write(Description);
         string values = ValuesWriter.Write(ConfigValues.Defaults(Description));
 
-        Assert.That(ValuesMeta.TryParse(values, out ValuesMeta? meta), Is.True);
+        Assert.That(JsonMeta.TryParse(values, out JsonMeta? meta), Is.True);
         Assert.That(schema, Does.Contain("\"$author\":\"" + meta!.Author + "\""));
         Assert.That(schema, Does.Contain("\"$version\":\"" + meta.Version + "\""));
         Assert.That(schema, Does.Contain("\"$format\":\"" + meta.Format + "\""));

@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using ExtensionConfigUi.Text;
+using ExtensionConfigUi.Validation;
 using Newtonsoft.Json.Linq;
 
 namespace ExtensionConfigUi.Json;
@@ -27,46 +29,27 @@ internal sealed class SchemaProps
     public static SchemaFormatException Unreadable(string path, string message) =>
         new(SchemaReadStatus.Unreadable, path + ": " + message);
 
-    public string RequiredString(string name) =>
-        OptionalString(name) ?? throw Unreadable(Path, "'" + name + "' is missing.");
-
-    public string? OptionalString(string name)
+    /// <summary>A key of a node or of a switch. It has to match the naming rules right away, like in the builder.</summary>
+    public string RequiredKey()
     {
-        JToken? token = Take(name);
-        if (token is null)
-        {
-            return null;
-        }
-
-        return token.Type == JTokenType.String ? (string?)token : throw Wrong(name, "a text");
+        string key = RequiredString(SchemaKeys.Key);
+        NameRules.EnsureValidKey(key);
+        return key;
     }
+
+    public string RequiredString(string name) => Required(OptionalString(name), name);
+
+    public string? OptionalString(string name) =>
+        ReadClass(name, "a text", token => token.Type == JTokenType.String ? (string?)token : null);
 
     /// <summary>A flag: missing means <c>false</c>.</summary>
     public bool Flag(string name) => OptionalBool(name) ?? false;
 
-    public bool? OptionalBool(string name)
-    {
-        JToken? token = Take(name);
-        if (token is null)
-        {
-            return null;
-        }
+    public bool? OptionalBool(string name) =>
+        ReadStruct(name, "true or false", token => token.Type == JTokenType.Boolean ? (bool?)token : null);
 
-        return token.Type == JTokenType.Boolean ? (bool)token : throw Wrong(name, "true or false");
-    }
-
-    public long? OptionalLong(string name)
-    {
-        JToken? token = Take(name);
-        if (token is null)
-        {
-            return null;
-        }
-
-        return token.Type == JTokenType.Integer && ((JValue)token).Value is long value
-            ? value
-            : throw Wrong(name, "a whole number");
-    }
+    public long? OptionalLong(string name) =>
+        ReadStruct<long>(name, "a whole number", token => token is JValue { Value: long value } ? value : null);
 
     public int? OptionalInt(string name)
     {
@@ -76,92 +59,60 @@ internal sealed class SchemaProps
             : throw Wrong(name, "a smaller whole number");
     }
 
-    public decimal? OptionalDecimal(string name)
-    {
-        JToken? token = Take(name);
-        if (token is null)
-        {
-            return null;
-        }
-
-        object? raw = token is JValue value ? value.Value : null;
-        return raw switch
-        {
-            long whole when token.Type == JTokenType.Integer => whole,
-            decimal number => number,
-            _ => throw Wrong(name, "a number"),
-        };
-    }
-
-    public delegate bool TryParse<T>(string? text, out T value);
+    public decimal? OptionalDecimal(string name) =>
+        ReadStruct<decimal>(name, "a number", token =>
+            token is JValue { Value: long or decimal } number
+                ? Convert.ToDecimal(number.Value, CultureInfo.InvariantCulture)
+                : null
+        );
 
     /// <summary>A text such as <c>18:30:00</c> that is parsed to its value, or <c>null</c> if the property is missing.</summary>
-    public T? OptionalParsed<T>(string name, TryParse<T> parse, string expected)
-        where T : struct
-    {
-        string? text = OptionalString(name);
-        if (text is null)
-        {
-            return null;
-        }
+    public T? OptionalParsed<T>(string name, TemporalFormat<T> format)
+        where T : struct =>
+        ReadStruct<T>(name, format.Expected, token =>
+            token.Type == JTokenType.String && format.TryParse((string?)token, out T value) ? value : null
+        );
 
-        return parse(text, out T value) ? value : throw Wrong(name, expected);
-    }
-
-    public LocalizedText RequiredText(string name) =>
-        OptionalText(name) ?? throw Unreadable(Path, "'" + name + "' is missing.");
+    public LocalizedText RequiredText(string name) => Required(OptionalText(name), name);
 
     /// <summary>A text in several languages: an object from the language to the text, in the order of the file.</summary>
-    public LocalizedText? OptionalText(string name)
-    {
-        JToken? token = Take(name);
-        if (token is null)
+    public LocalizedText? OptionalText(string name) => ReadClass(name, "an object from language to text", token =>
         {
-            return null;
-        }
-
-        if (token is not JObject texts)
-        {
-            throw Wrong(name, "an object from language to text");
-        }
-
-        var entries = new List<KeyValuePair<string, string>>();
-        foreach (JProperty property in texts.Properties())
-        {
-            if (property.Value.Type != JTokenType.String)
+            if (token is not JObject texts)
             {
-                throw Unreadable(Path + "." + name + "." + property.Name, "must be a text.");
+                return null;
             }
 
-            entries.Add(new KeyValuePair<string, string>(property.Name, (string)property.Value!));
-        }
+            var entries = new List<KeyValuePair<string, string>>();
+            foreach (JProperty property in texts.Properties())
+            {
+                if (property.Value.Type != JTokenType.String)
+                {
+                    throw Unreadable(Path + "." + name + "." + property.Name, "must be a text.");
+                }
 
-        return new LocalizedText(entries);
-    }
+                entries.Add(new KeyValuePair<string, string>(property.Name, (string)property.Value!));
+            }
 
-    public JArray RequiredArray(string name) =>
-        OptionalArray(name) ?? throw Unreadable(Path, "'" + name + "' is missing.");
+            return new LocalizedText(entries);
+        });
 
-    public JArray? OptionalArray(string name)
+    public JArray RequiredArray(string name) => Required(OptionalArray(name), name);
+
+    public JArray? OptionalArray(string name) => ReadClass(name, "a list", token => token as JArray);
+
+    public JObject? OptionalObject(string name) => ReadClass(name, "an object", token => token as JObject);
+
+    /// <summary>Reads every item of a list. <paramref name="path"/> is the path of the list, the item gets <c>[index]</c> added.</summary>
+    public static List<T> Map<T>(JArray array, string path, Func<JToken, string, T> read)
     {
-        JToken? token = Take(name);
-        if (token is null)
+        var items = new List<T>(array.Count);
+        for (int index = 0; index < array.Count; index++)
         {
-            return null;
+            items.Add(read(array[index], path + "[" + index + "]"));
         }
 
-        return token as JArray ?? throw Wrong(name, "a list");
-    }
-
-    public JObject? OptionalObject(string name)
-    {
-        JToken? token = Take(name);
-        if (token is null)
-        {
-            return null;
-        }
-
-        return token as JObject ?? throw Wrong(name, "an object");
+        return items;
     }
 
     /// <summary>Rejects every property that was not read. An unknown property is always a fault of the schema.</summary>
@@ -189,6 +140,23 @@ internal sealed class SchemaProps
                         : ""
                 )
         );
+
+    private T Required<T>(T? value, string name)
+        where T : class => value ?? throw Unreadable(Path, "'" + name + "' is missing.");
+
+    private T? ReadClass<T>(string name, string expected, Func<JToken, T?> convert)
+        where T : class
+    {
+        JToken? token = Take(name);
+        return token is null ? null : convert(token) ?? throw Wrong(name, expected);
+    }
+
+    private T? ReadStruct<T>(string name, string expected, Func<JToken, T?> convert)
+        where T : struct
+    {
+        JToken? token = Take(name);
+        return token is null ? null : convert(token) ?? throw Wrong(name, expected);
+    }
 
     private JToken? Take(string name)
     {
