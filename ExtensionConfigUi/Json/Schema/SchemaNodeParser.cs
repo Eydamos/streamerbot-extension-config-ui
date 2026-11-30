@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using ExtensionConfigUi.Model.Containers;
 using Newtonsoft.Json.Linq;
 
-namespace ExtensionConfigUi.Json;
+namespace ExtensionConfigUi.Json.Schema;
 
 /// <summary>
 /// Builds the nodes of a description from the <c>nodes</c> tree of the schema. It only builds, it does not judge the

@@ -4,7 +4,7 @@ using ExtensionConfigUi.Api;
 using ExtensionConfigUi.Internal;
 using ExtensionConfigUi.Model.Containers;
 
-namespace ExtensionConfigUi.Json;
+namespace ExtensionConfigUi.Json.Schema;
 
 /// <summary>What the schema reader found in the stored text.</summary>
 internal enum SchemaReadStatus

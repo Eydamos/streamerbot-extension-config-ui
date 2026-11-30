@@ -3,7 +3,8 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
 using ExtensionConfigUi.Api;
-using ExtensionConfigUi.Json;
+using ExtensionConfigUi.Json.Common;
+using ExtensionConfigUi.Json.Schema;
 using ExtensionConfigUi.Model.Containers;
 using ExtensionConfigUi.Model.Fields;
 using ExtensionConfigUi.Validation;
@@ -12,7 +13,7 @@ using Newtonsoft.Json.Linq;
 using NUnit.Framework;
 using static ExtensionConfigUi.Tests.Json.ValuesTestData;
 
-namespace ExtensionConfigUi.Tests.Json;
+namespace ExtensionConfigUi.Tests.Json.Schema;
 
 [TestFixture]
 public class SchemaReaderTests

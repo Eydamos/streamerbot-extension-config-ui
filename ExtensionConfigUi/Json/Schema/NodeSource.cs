@@ -1,4 +1,4 @@
-namespace ExtensionConfigUi.Json;
+namespace ExtensionConfigUi.Json.Schema;
 
 /// <summary>The part of the schema that a node kind reads: the properties of its object and where it is.</summary>
 internal sealed class NodeSource

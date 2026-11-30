@@ -4,7 +4,7 @@ using ExtensionConfigUi.Model.Fields;
 using ExtensionConfigUi.Text;
 using Newtonsoft.Json.Linq;
 
-namespace ExtensionConfigUi.Json;
+namespace ExtensionConfigUi.Json.Schema;
 
 /// <summary>
 /// Everything the schema JSON needs to know about one type of node: its name in the file, how to write it and how to

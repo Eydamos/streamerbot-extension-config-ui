@@ -1,6 +1,6 @@
 using ExtensionConfigUi.Text;
 
-namespace ExtensionConfigUi.Json;
+namespace ExtensionConfigUi.Json.Schema;
 
 /// <summary>What every field has in the schema: a label, a help text and (except for a bool) if it is required.</summary>
 internal sealed class FieldHead

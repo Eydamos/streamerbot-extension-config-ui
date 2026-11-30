@@ -2,12 +2,13 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using ExtensionConfigUi.Api;
+using ExtensionConfigUi.Json.Common;
 using ExtensionConfigUi.Model.Containers;
 using ExtensionConfigUi.Text;
 using ExtensionConfigUi.Validation;
 using Newtonsoft.Json.Linq;
 
-namespace ExtensionConfigUi.Json;
+namespace ExtensionConfigUi.Json.Schema;
 
 /// <summary>
 /// Reads the schema JSON back into a description and checks it with the same rules the builder uses. It never throws:

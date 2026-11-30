@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using ExtensionConfigUi.Model.Containers;
 
-namespace ExtensionConfigUi.Json;
+namespace ExtensionConfigUi.Json.Schema;
 
 /// <summary>The node kinds of the schema JSON. This is the one place that connects a node class with its name in the file.</summary>
 internal static class SchemaNodeKinds

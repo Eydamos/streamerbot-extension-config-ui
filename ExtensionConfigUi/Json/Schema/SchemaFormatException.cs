@@ -1,6 +1,6 @@
 using System;
 
-namespace ExtensionConfigUi.Json;
+namespace ExtensionConfigUi.Json.Schema;
 
 /// <summary>
 /// Stops the schema parser at the first fault. It never leaves the schema reader, which turns it into a

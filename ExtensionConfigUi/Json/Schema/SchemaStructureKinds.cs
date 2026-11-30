@@ -4,7 +4,7 @@ using ExtensionConfigUi.Model.Fields;
 using ExtensionConfigUi.Text;
 using Newtonsoft.Json.Linq;
 
-namespace ExtensionConfigUi.Json;
+namespace ExtensionConfigUi.Json.Schema;
 
 /// <summary>The node kinds that hold other nodes: pages and groups.</summary>
 internal static class SchemaStructureKinds

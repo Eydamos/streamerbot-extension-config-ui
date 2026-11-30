@@ -1,10 +1,11 @@
 using System;
 using System.Collections.Generic;
+using ExtensionConfigUi.Json.Codecs;
 using ExtensionConfigUi.Model.Fields;
 using ExtensionConfigUi.Text;
 using Newtonsoft.Json.Linq;
 
-namespace ExtensionConfigUi.Json;
+namespace ExtensionConfigUi.Json.Schema;
 
 /// <summary>The node kinds of the fields. The label, the help text and <c>required</c> are done by <see cref="SchemaNodeKind.Field{TField}"/>.</summary>
 internal static class SchemaFieldKinds

@@ -1,6 +1,6 @@
 using ExtensionConfigUi.Model.Containers;
 
-namespace ExtensionConfigUi.Json;
+namespace ExtensionConfigUi.Json.Schema;
 
 /// <summary>The property names and type names of the schema JSON, shared by the writer and the reader.</summary>
 internal static class SchemaKeys

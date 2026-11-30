@@ -1,7 +1,8 @@
+using ExtensionConfigUi.Json.Codecs;
 using ExtensionConfigUi.Text;
 using Newtonsoft.Json.Linq;
 
-namespace ExtensionConfigUi.Json;
+namespace ExtensionConfigUi.Json.Schema;
 
 /// <summary>
 /// The ways the schema writer adds a property. Everything that is not set is left out and a flag is only written when

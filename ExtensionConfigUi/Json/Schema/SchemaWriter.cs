@@ -1,10 +1,11 @@
 using System.Collections.Generic;
 using ExtensionConfigUi.Internal;
+using ExtensionConfigUi.Json.Common;
 using ExtensionConfigUi.Model.Containers;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 
-namespace ExtensionConfigUi.Json;
+namespace ExtensionConfigUi.Json.Schema;
 
 /// <summary>
 /// Writes a description as the compact schema JSON: the metadata first, then the tree <c>nodes</c> in display order.

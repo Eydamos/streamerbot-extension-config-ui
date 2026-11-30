@@ -1,11 +1,12 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using ExtensionConfigUi.Json.Codecs;
 using ExtensionConfigUi.Text;
 using ExtensionConfigUi.Validation;
 using Newtonsoft.Json.Linq;
 
-namespace ExtensionConfigUi.Json;
+namespace ExtensionConfigUi.Json.Schema;
 
 /// <summary>
 /// The properties of one JSON object of the schema. Every read marks the property as used, <see cref="Done"/> then
