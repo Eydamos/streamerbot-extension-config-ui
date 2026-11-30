@@ -87,7 +87,7 @@ internal static class FieldRules
         {
             context.Add(ProblemCode.StepInvalid, key, "The step must be greater than 0.");
         }
-        else if (defaultValue.HasValue && (defaultValue.Value - (min ?? 0m)) % step.Value != 0m)
+        else if (defaultValue.HasValue && !ValueChecks.IsOnStepGrid(defaultValue.Value, min, step.Value))
         {
             context.Add(
                 ProblemCode.DefaultOffStepGrid,
@@ -105,13 +105,7 @@ internal static class FieldRules
             context.Add(ProblemCode.RangeInvalid, key, "The minimum is greater than the maximum.");
         }
 
-        if (
-            defaultValue.HasValue
-            && (
-                (min.HasValue && defaultValue.Value.CompareTo(min.Value) < 0)
-                || (max.HasValue && defaultValue.Value.CompareTo(max.Value) > 0)
-            )
-        )
+        if (defaultValue.HasValue && !ValueChecks.IsInRange(defaultValue.Value, min, max))
         {
             context.Add(
                 ProblemCode.DefaultOutOfRange,
@@ -159,7 +153,7 @@ internal static class FieldRules
 
     private static void CheckMinutePrecision(string key, string name, long ticksOfDay, BuildContext context)
     {
-        if (ticksOfDay % TimeSpan.TicksPerMinute != 0)
+        if (!ValueChecks.IsWholeMinute(ticksOfDay))
         {
             context.Add(
                 ProblemCode.TimeNotMinutePrecise,
