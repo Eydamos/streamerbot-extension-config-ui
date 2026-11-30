@@ -11,7 +11,7 @@ namespace ExtensionConfigUi.Validation;
 /// </summary>
 internal static class NameRules
 {
-    private static readonly string[] _reservedSuffixes = { "_schema", "_backup" };
+    private static readonly string[] _reservedSuffixes = { VariableNames.SchemaSuffix, VariableNames.BackupSuffix };
 
     public static void EnsureValidAuthor(string author) =>
         EnsureValid(Guard.NotNull(author, nameof(author)), ProblemCode.AuthorInvalid, "author name", null);
@@ -28,7 +28,11 @@ internal static class NameRules
                     null,
                     "The config name '"
                         + name
-                        + "' must not end with '_schema' or '_backup', the library uses these names for stored data."
+                        + "' must not end with '"
+                        + VariableNames.SchemaSuffix
+                        + "' or '"
+                        + VariableNames.BackupSuffix
+                        + "', the library uses these names for stored data."
                 );
             }
         }
