@@ -26,4 +26,10 @@ public enum ConfigWarningCode
 
     /// <summary>The values and the schema were written by different versions, for example after an interrupted save.</summary>
     VersionMismatch,
+
+    /// <summary>The old content of the values variable was saved to the backup variable before it was replaced.</summary>
+    BackupCreated,
+
+    /// <summary>Saving failed and the schema variable could not be restored, so values and schema may not match.</summary>
+    RollbackFailed,
 }

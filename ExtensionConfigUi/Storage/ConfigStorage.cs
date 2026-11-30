@@ -2,10 +2,12 @@ using System;
 using System.Collections.Generic;
 using ExtensionConfigUi.Api;
 using ExtensionConfigUi.Internal;
+using ExtensionConfigUi.Json.Values;
 using ExtensionConfigUi.Model.Containers;
 using ExtensionConfigUi.Storage.Host;
 using ExtensionConfigUi.Storage.Ownership;
 using ExtensionConfigUi.Storage.Reading;
+using ExtensionConfigUi.Storage.Writing;
 
 namespace ExtensionConfigUi.Storage;
 
@@ -51,5 +53,23 @@ internal sealed class ConfigStorage
         List<ConfigWarning> warnings = ReadWarnings.Collect(report, description);
         WarningLog.WriteAll(_store, warnings);
         return ReadResult.Ready(report, warnings);
+    }
+
+    /// <summary>
+    /// Writes the config: backup of foreign content, then the schema, then the values. It reads both variables again
+    /// and applies the answer of the user to what it finds now. It never overwrites a variable of someone else without an
+    /// answer.
+    /// </summary>
+    /// <exception cref="ArgumentException">The values belong to another description. This is a programming error.</exception>
+    public WriteResult Write(ConfigDescription description, ConfigValues values, ConflictResolution resolution)
+    {
+        Guard.NotNull(description, nameof(description));
+        Guard.NotNull(values, nameof(values));
+        if (!ReferenceEquals(values.Description, description))
+        {
+            throw new ArgumentException("The values belong to another description.", nameof(values));
+        }
+
+        return new WriteOperation(_store, description, values, resolution).Run();
     }
 }
