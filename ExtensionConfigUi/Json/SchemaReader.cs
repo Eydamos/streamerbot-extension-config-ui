@@ -65,7 +65,7 @@ internal static class SchemaReader
     private static SchemaReadResult ReadDescription(JObject obj, bool newerMinor)
     {
         var props = new SchemaProps(obj, "schema", newerMinor);
-        props.RequiredString(JsonMeta.FormatKey);
+        props.Accept(JsonMeta.FormatKey);
         SemanticVersion version = ParseVersion(props, props.RequiredString(JsonMeta.VersionKey), JsonMeta.VersionKey);
         string owner = props.RequiredString(JsonMeta.AuthorKey);
         string name = props.RequiredString(SchemaKeys.Name);

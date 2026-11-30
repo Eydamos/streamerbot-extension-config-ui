@@ -29,6 +29,9 @@ internal sealed class SchemaProps
     public static SchemaFormatException Unreadable(string path, string message) =>
         new(SchemaReadStatus.Unreadable, path + ": " + message);
 
+    /// <summary>Marks a property as read although the caller checked it elsewhere, so <see cref="Done"/> accepts it.</summary>
+    public void Accept(string name) => _used.Add(name);
+
     /// <summary>A key of a node or of a switch. It has to match the naming rules right away, like in the builder.</summary>
     public string RequiredKey()
     {
