@@ -18,3 +18,4 @@ TODO.md
 
 # graphify output (rebuilt by the post-commit hook)
 graphify-out/
+coverage.cobertura.xml
