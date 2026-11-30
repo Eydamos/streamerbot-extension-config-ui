@@ -42,6 +42,9 @@
         <Reference Include="Semver">
             <HintPath>$(StreamerBotDir)\Semver.dll</HintPath><Private>True</Private>
         </Reference>
+        <Reference Include="Newtonsoft.Json">
+            <HintPath>$(StreamerBotDir)\Newtonsoft.Json.dll</HintPath><Private>True</Private>
+        </Reference>
         <!-- Semver.dll needs Microsoft.Extensions.Primitives. Referencing it generates the binding redirect in the test config. -->
         <Reference Include="Microsoft.Extensions.Primitives">
             <HintPath>$(StreamerBotDir)\Microsoft.Extensions.Primitives.dll</HintPath><Private>True</Private>

@@ -7,8 +7,7 @@ namespace ExtensionConfigUi.Tests.Api;
 [TestFixture]
 public class ConfigWarningTests
 {
-    // The enum starts empty, the codes arrive with the features that raise them.
-    private const ConfigWarningCode _anyCode = 0;
+    private const ConfigWarningCode _anyCode = ConfigWarningCode.InvalidValue;
 
     [Test]
     public void Constructor_StoresCodeMessageAndKey()

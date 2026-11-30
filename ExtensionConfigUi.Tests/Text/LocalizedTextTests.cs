@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using ExtensionConfigUi.Text;
 using NUnit.Framework;
 
@@ -176,5 +177,85 @@ public class LocalizedTextTests
 
         Assert.That(text.TryGet("english", out string result), Is.True);
         Assert.That(result, Is.EqualTo("Hello"));
+    }
+
+    [TestCase("de-CH", "de-CH")]
+    [TestCase("de-ch", "de-CH")]
+    [TestCase("DE_CH", "de-CH")]
+    [TestCase("de-AT", "de")]
+    [TestCase("de", "de")]
+    [TestCase("fr-FR", "en")]
+    [TestCase("", "en")]
+    [TestCase("zh-Hans-CN", "en")]
+    public void Resolve_WithExactParentAndFallback_PicksTheBestText(string culture, string expectedCulture)
+    {
+        LocalizedText text = Create("en", "en", "de", "de", "de-CH", "de-CH");
+
+        Assert.That(text.Resolve(culture), Is.EqualTo(expectedCulture));
+    }
+
+    [Test]
+    public void Resolve_WithoutExactOrParent_UsesTheFirstNeighborRegion()
+    {
+        LocalizedText text = Create("en", "en", "de-DE", "de-DE", "de-AT", "de-AT");
+
+        Assert.That(text.Resolve("de-CH"), Is.EqualTo("de-DE"));
+        Assert.That(text.Resolve("de"), Is.EqualTo("de-DE"));
+    }
+
+    [Test]
+    public void Resolve_WithLongWindowsName_UsesTheLanguage()
+    {
+        LocalizedText text = Create("en", "en", "zh", "zh");
+
+        Assert.That(text.Resolve("zh-Hans-CN"), Is.EqualTo("zh"));
+    }
+
+    [Test]
+    public void Resolve_PrefersTheParentOverANeighborRegion()
+    {
+        LocalizedText text = Create("en", "en", "de-DE", "de-DE", "de", "de");
+
+        Assert.That(text.Resolve("de-CH"), Is.EqualTo("de"));
+    }
+
+    [Test]
+    public void Resolve_WithoutEnglish_UsesTheFirstEntry()
+    {
+        LocalizedText text = Create("fr", "fr", "de", "de");
+
+        Assert.That(text.Resolve("es"), Is.EqualTo("fr"));
+    }
+
+    [Test]
+    public void Resolve_WithoutEntries_IsEmpty()
+    {
+        Assert.That(LocalizedText.Empty.Resolve("de"), Is.Empty);
+    }
+
+    [Test]
+    public void Resolve_IgnoresEntriesWithInvalidCultures()
+    {
+        LocalizedText text = Create("e", "bad", "en", "en");
+
+        Assert.That(text.Resolve("e"), Is.EqualTo("en"));
+    }
+
+    [Test]
+    public void Resolve_WithCultureInfo_UsesItsName()
+    {
+        LocalizedText text = Create("en", "en", "de", "de");
+
+        Assert.That(text.Resolve(new CultureInfo("de-CH")), Is.EqualTo("de"));
+        Assert.That(text.Resolve(CultureInfo.InvariantCulture), Is.EqualTo("en"));
+        Assert.Throws<ArgumentNullException>(() => text.Resolve((CultureInfo)null!));
+    }
+
+    [Test]
+    public void Resolve_WithNullName_FallsBackToEnglish()
+    {
+        LocalizedText text = Create("en", "en", "de", "de");
+
+        Assert.That(text.Resolve((string)null!), Is.EqualTo("en"));
     }
 }

@@ -2,6 +2,22 @@ namespace ExtensionConfigUi.Api;
 
 /// <summary>
 /// Identifies the kind of a <see cref="ConfigWarning"/>. The values arrive with the features that raise them (reading,
-/// storing and migrating a config), so the enum starts empty.
+/// storing and migrating a config), so the enum grows with them.
 /// </summary>
-public enum ConfigWarningCode { }
+public enum ConfigWarningCode
+{
+    /// <summary>The stored values are not readable JSON of this library, so the defaults are used.</summary>
+    UnreadableValues,
+
+    /// <summary>A stored value has the wrong type or format, or is no longer an option, so the default is used.</summary>
+    InvalidValue,
+
+    /// <summary>Options of a multiple choice that no longer exist were removed from the stored value.</summary>
+    OptionRemoved,
+
+    /// <summary>A stored value is kept although it breaks the range, the step or the selection limits of its field.</summary>
+    ValueOutOfRange,
+
+    /// <summary>The stored version is missing or not a valid semantic version.</summary>
+    VersionUnknown,
+}
