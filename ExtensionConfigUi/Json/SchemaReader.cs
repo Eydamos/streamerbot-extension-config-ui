@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using ExtensionConfigUi.Api;
-using ExtensionConfigUi.Model;
+using ExtensionConfigUi.Model.Containers;
 using ExtensionConfigUi.Text;
 using ExtensionConfigUi.Validation;
 using Newtonsoft.Json.Linq;

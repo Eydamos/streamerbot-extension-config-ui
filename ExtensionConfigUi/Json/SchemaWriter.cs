@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 using ExtensionConfigUi.Internal;
-using ExtensionConfigUi.Model;
+using ExtensionConfigUi.Model.Containers;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 

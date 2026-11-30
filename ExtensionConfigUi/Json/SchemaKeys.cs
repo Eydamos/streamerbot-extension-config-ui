@@ -1,3 +1,5 @@
+using ExtensionConfigUi.Model.Containers;
+
 namespace ExtensionConfigUi.Json;
 
 /// <summary>The property names and type names of the schema JSON, shared by the writer and the reader.</summary>

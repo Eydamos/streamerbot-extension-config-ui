@@ -3,7 +3,7 @@ using System.Globalization;
 using System.Linq;
 using ExtensionConfigUi.Api;
 using ExtensionConfigUi.Json;
-using ExtensionConfigUi.Model;
+using ExtensionConfigUi.Model.Containers;
 using Newtonsoft.Json.Linq;
 using NUnit.Framework;
 using static ExtensionConfigUi.Tests.Json.ValuesTestData;

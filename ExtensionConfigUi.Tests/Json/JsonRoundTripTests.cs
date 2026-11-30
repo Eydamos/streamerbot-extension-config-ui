@@ -5,7 +5,8 @@ using System.Linq;
 using System.Reflection;
 using ExtensionConfigUi.Api;
 using ExtensionConfigUi.Json;
-using ExtensionConfigUi.Model;
+using ExtensionConfigUi.Model.Containers;
+using ExtensionConfigUi.Model.Fields;
 using NUnit.Framework;
 using static ExtensionConfigUi.Tests.Json.ValuesTestData;
 

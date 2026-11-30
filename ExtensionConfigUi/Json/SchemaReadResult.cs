@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using ExtensionConfigUi.Api;
 using ExtensionConfigUi.Internal;
-using ExtensionConfigUi.Model;
+using ExtensionConfigUi.Model.Containers;
 
 namespace ExtensionConfigUi.Json;
 

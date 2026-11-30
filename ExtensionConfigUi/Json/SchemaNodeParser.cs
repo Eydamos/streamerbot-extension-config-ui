@@ -1,5 +1,5 @@
 using System.Collections.Generic;
-using ExtensionConfigUi.Model;
+using ExtensionConfigUi.Model.Containers;
 using Newtonsoft.Json.Linq;
 
 namespace ExtensionConfigUi.Json;

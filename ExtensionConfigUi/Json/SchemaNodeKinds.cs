@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using ExtensionConfigUi.Model;
+using ExtensionConfigUi.Model.Containers;
 
 namespace ExtensionConfigUi.Json;
 
