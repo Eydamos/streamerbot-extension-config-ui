@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
-using ExtensionConfigUi.Model;
+using ExtensionConfigUi.Model.Containers;
 using NUnit.Framework;
 
 namespace ExtensionConfigUi.Tests.Model;
@@ -12,7 +12,11 @@ namespace ExtensionConfigUi.Tests.Model;
 public class ModelImmutabilityTests
 {
     private static IEnumerable<Type> ModelTypes() =>
-        typeof(ConfigDescription).Assembly.GetTypes().Where(type => type.Namespace == "ExtensionConfigUi.Model");
+        typeof(ConfigDescription)
+            .Assembly.GetTypes()
+            .Where(type =>
+                type.Namespace != null && type.Namespace.StartsWith("ExtensionConfigUi.Model", StringComparison.Ordinal)
+            );
 
     [Test]
     public void ModelNamespace_ContainsTheExpectedTypes()
