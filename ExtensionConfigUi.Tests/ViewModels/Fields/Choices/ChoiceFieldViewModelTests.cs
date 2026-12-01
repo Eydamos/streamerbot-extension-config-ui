@@ -149,6 +149,52 @@ public class ChoiceFieldViewModelTests
     }
 
     [Test]
+    public void Search_HidesTheOptionsThatDoNotContainTheTextAndKeepsTheChosenOnes()
+    {
+        MultiChoiceFieldViewModel field = Multi(Strs("b"), options: Strs("Apple", "Banana", "Cherry"));
+        List<string> changes = RecordChanges(field.Options[0]);
+
+        field.SearchText = "an";
+
+        Assert.That(
+            field.Options.Select(option => option.IsVisible),
+            Is.EqualTo(new List<bool> { false, true, false })
+        );
+        Assert.That(changes, Does.Contain("IsVisible"));
+        field.SearchText = "";
+        Assert.That(field.Options.All(option => option.IsVisible), Is.True);
+        Assert.That(field.SearchPlaceholder, Is.EqualTo("Search"));
+    }
+
+    [Test]
+    public void Search_IgnoresTheCaseAndAnUnchangedText()
+    {
+        MultiChoiceFieldViewModel field = Multi(null, options: Strs("Apple", "Banana"));
+        List<string> changes = RecordChanges(field);
+
+        field.SearchText = "APPLE";
+        field.SearchText = "APPLE";
+        field.SearchText = null!;
+
+        Assert.That(field.Options.All(option => option.IsVisible), Is.True);
+        Assert.That(changes.Count(name => name == "SearchText"), Is.EqualTo(2));
+    }
+
+    [Test]
+    public void Clear_OfAMultipleChoiceDoesNothing_OfAChoiceItEmptiesIt()
+    {
+        MultiChoiceFieldViewModel multi = Multi(Strs("a"));
+        ChoiceFieldViewModel choice = Choice(false, "a");
+
+        multi.ClearCommand.Execute(null);
+        choice.ClearCommand.Execute(null);
+
+        Assert.That(multi.Options[0].IsSelected, Is.True);
+        Assert.That(choice.SelectedValue, Is.Null);
+        Assert.That(choice.CanClear, Is.True);
+    }
+
+    [Test]
     public void Option_ReportsChanges()
     {
         var option = new OptionViewModel("a", "A");
