@@ -5,12 +5,14 @@ using ExtensionConfigUi.Internal;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using NUnit.Framework;
+using Streamer.bot.Plugin.Interface;
 
 namespace ExtensionConfigUi.Tests.Consumer;
 
 /// <summary>
-/// Compiles code the way an author's inline action is compiled, against only mscorlib and ExtensionConfigUi.dll. The
-/// Streamer.bot inline compiler knows even fewer assemblies than a normal project, so this is deliberately strict.
+/// Compiles code the way an author's inline action is compiled, against only mscorlib, ExtensionConfigUi.dll and the
+/// host interface. The Streamer.bot inline compiler knows even fewer assemblies than a normal project, so this is
+/// deliberately strict.
 /// </summary>
 [TestFixture]
 public class ConsumerCompileTests
@@ -208,6 +210,72 @@ public static class Second
         Assert.That(errors, Is.Empty, string.Join(Environment.NewLine, errors));
     }
 
+    // The reader is the one type that takes the CPH object of the host, so the compile has to know that reference.
+    [Test]
+    public void Example_ReadingAConfigInAnAction_Compiles()
+    {
+        const string source =
+            @"
+using System;
+using ExtensionConfigUi.Api;
+using ExtensionConfigUi.Api.Exceptions;
+using Streamer.bot.Plugin.Interface;
+
+public class CPHInline
+{
+    public IInlineInvokeProxy CPH;
+
+    public bool Execute()
+    {
+        try
+        {
+            var reader = new ConfigReader(CPH, ""subathon"", ""anna"");
+            string greeting = reader.Get<string>(""greeting"");
+            int volume = reader.Get(""volume"", 50);
+            int limit = reader.GetOrNull<int>(""limit"") ?? 10;
+            TimeSpan? start = reader.GetOrNull<TimeSpan>(""start"");
+            string note = reader.GetStringOrNull(""note"");
+            string[] tags;
+            if (reader.TryGet(""tags"", out tags))
+            {
+                Console.WriteLine(tags.Length);
+            }
+
+            foreach (ConfigWarning warning in reader.Warnings)
+            {
+                Console.WriteLine(warning.Code + "": "" + warning.Message);
+            }
+
+            return greeting != null && volume > limit && start.HasValue && note != null;
+        }
+        catch (ConfigNotFoundException)
+        {
+            return false;
+        }
+        catch (ConfigKeyException)
+        {
+            return false;
+        }
+        catch (ConfigTypeException)
+        {
+            return false;
+        }
+        catch (ConfigEmptyValueException)
+        {
+            return false;
+        }
+        catch (ConfigUnreadableException)
+        {
+            return false;
+        }
+    }
+}";
+
+        List<string> errors = Compile(source);
+
+        Assert.That(errors, Is.Empty, string.Join(Environment.NewLine, errors));
+    }
+
     // Controls for the harness: it has to reject assemblies the inline compiler does not know, otherwise a passing
     // test would prove nothing.
 
@@ -231,13 +299,14 @@ public static class Second
         Assert.That(errors, Is.Not.Empty);
     }
 
-    // Compiles the source with exactly two references and returns the error messages.
+    // Compiles the source with exactly three references (mscorlib, the library, the host interface). Returns the errors.
     private static List<string> Compile(params string[] sources)
     {
         MetadataReference[] references =
         {
             MetadataReference.CreateFromFile(typeof(object).Assembly.Location),
             MetadataReference.CreateFromFile(typeof(Guard).Assembly.Location),
+            MetadataReference.CreateFromFile(typeof(IInlineInvokeProxy).Assembly.Location),
         };
         IEnumerable<SyntaxTree> trees = sources.Select(source => CSharpSyntaxTree.ParseText(source, _parseOptions));
         var compilation = CSharpCompilation.Create(
