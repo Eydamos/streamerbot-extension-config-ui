@@ -12,6 +12,7 @@ using System.Windows.Threading;
 using ExtensionConfigUi.Api;
 using ExtensionConfigUi.Storage;
 using ExtensionConfigUi.Tests.Storage;
+using ExtensionConfigUi.Ui.Behaviors;
 using ExtensionConfigUi.Ui.Controls.Inputs;
 using ExtensionConfigUi.Ui.Windows;
 using ExtensionConfigUi.ViewModels.Fields;
@@ -107,6 +108,10 @@ public class FieldTemplatesSmokeTests
             }
         }
     }
+
+    // The text of the closed field: the text block next to the symbol in the button.
+    private static string ClosedText(DropDownBox box) =>
+        Descendants<TextBlock>(Descendants<ToggleButton>(box).First()).First().Text;
 
     private static (ConfigWindow Window, ConfigFormViewModel Form, List<string> Errors) Open()
     {
@@ -208,11 +213,160 @@ public class FieldTemplatesSmokeTests
             day.Date = new DateTime(2027, 3, 5);
             window.UpdateLayout();
 
-            string[] shown = Descendants<ToggleButton>(window)
-                .Select(button => button.Content as string ?? string.Empty)
-                .ToArray();
+            string[] shown = Descendants<DropDownBox>(window).Select(ClosedText).ToArray();
             Assert.That(shown, Does.Contain("3/5/2027"));
             Assert.That(shown, Does.Contain("12/24/2026"), "the day of the date and time field");
+            window.Close();
+        });
+    }
+
+    [Test]
+    public void ChoosingADayInTheCalendar_ChangesTheFieldAndTheTextOfTheClosedField()
+    {
+        OnWindowThread(() =>
+        {
+            (ConfigWindow window, ConfigFormViewModel form, List<string> errors) = Open();
+            var day = (DateFieldViewModel)form.Fields.Single(field => field.Key == "day");
+            DateDropDown dropDown = Descendants<DateDropDown>(window).First();
+            DropDownBox box = Descendants<DropDownBox>(dropDown).First();
+
+            box.IsOpen = true;
+            var calendar = (System.Windows.Controls.Calendar)box.DropContent!;
+            calendar.SelectedDate = new DateTime(2027, 1, 2);
+            window.UpdateLayout();
+
+            Assert.That(errors, Is.Empty, "binding errors: " + string.Join("\n", errors));
+            Assert.That(day.Date, Is.EqualTo(new DateTime(2027, 1, 2)), "the calendar writes the day to the field");
+            Assert.That(box.IsOpen, Is.False, "the calendar closes when a day is chosen");
+            Assert.That(ClosedText(box), Is.EqualTo("1/2/2027"));
+            window.Close();
+        });
+    }
+
+    [Test]
+    public void EveryOptionalField_HasAButtonForEmptyingIt_AMultilineTextKeepsItInTheCorner()
+    {
+        OnWindowThread(() =>
+        {
+            (ConfigWindow window, _, _) = Open();
+
+            var buttons = Descendants<Wpf.Ui.Controls.Button>(window)
+                .Where(button => button.ToolTip as string == "Clear" && button.IsVisible)
+                .ToList();
+
+            // The optional fields of the test config: the multiline text and the choice. A one-line text, a multiple choice and the others have no button.
+            Assert.That(buttons, Has.Count.EqualTo(2));
+            Assert.That(buttons.Any(button => button.HorizontalAlignment != HorizontalAlignment.Stretch), Is.True);
+            window.Close();
+        });
+    }
+
+    [Test]
+    public void ClearingTheMultilineText_EmptiesTheText()
+    {
+        OnWindowThread(() =>
+        {
+            (ConfigWindow window, ConfigFormViewModel form, _) = Open();
+            var notes = (TextFieldViewModel)form.Fields.Single(field => field.Key == "notes");
+            notes.Value = "some text";
+
+            notes.ClearCommand.Execute(null);
+
+            Assert.That(notes.Value, Is.Empty);
+            window.Close();
+        });
+    }
+
+    [Test]
+    public void AScrollViewerInsideAnother_PassesTheMouseWheelOnWhenItHasNothingToScroll()
+    {
+        OnWindowThread(() =>
+        {
+            var inner = new ScrollViewer
+            {
+                Height = 50,
+                Content = new Border { Height = 20 },
+            };
+            ForwardMouseWheel.SetEnabled(inner, true);
+            var outer = new ScrollViewer
+            {
+                Height = 100,
+                Content = new StackPanel
+                {
+                    Children =
+                    {
+                        inner,
+                        new Border { Height = 600 },
+                    },
+                },
+            };
+            var window = new Window
+            {
+                Content = outer,
+                Width = 300,
+                Height = 200,
+            };
+            window.Show();
+            window.UpdateLayout();
+
+            inner.RaiseEvent(
+                new MouseWheelEventArgs(Mouse.PrimaryDevice, Environment.TickCount, -120)
+                {
+                    RoutedEvent = UIElement.PreviewMouseWheelEvent,
+                    Source = inner,
+                }
+            );
+
+            window.UpdateLayout();
+            window.Dispatcher.Invoke(() => { }, DispatcherPriority.Background);
+            Assert.That(outer.VerticalOffset, Is.GreaterThan(0), "the outer scroll viewer moved");
+            window.Close();
+        });
+    }
+
+    [Test]
+    public void AScrollViewerThatCanScroll_KeepsTheMouseWheelForItself()
+    {
+        OnWindowThread(() =>
+        {
+            var inner = new ScrollViewer
+            {
+                Height = 50,
+                Content = new Border { Height = 400 },
+            };
+            ForwardMouseWheel.SetEnabled(inner, true);
+            var outer = new ScrollViewer
+            {
+                Height = 100,
+                Content = new StackPanel
+                {
+                    Children =
+                    {
+                        inner,
+                        new Border { Height = 600 },
+                    },
+                },
+            };
+            var window = new Window
+            {
+                Content = outer,
+                Width = 300,
+                Height = 200,
+            };
+            window.Show();
+            window.UpdateLayout();
+
+            inner.RaiseEvent(
+                new MouseWheelEventArgs(Mouse.PrimaryDevice, Environment.TickCount, -120)
+                {
+                    RoutedEvent = UIElement.PreviewMouseWheelEvent,
+                    Source = inner,
+                }
+            );
+
+            Assert.That(outer.VerticalOffset, Is.EqualTo(0), "the outer scroll viewer did not move");
+            ForwardMouseWheel.SetEnabled(inner, false);
+            Assert.That(ForwardMouseWheel.GetEnabled(inner), Is.False);
             window.Close();
         });
     }
