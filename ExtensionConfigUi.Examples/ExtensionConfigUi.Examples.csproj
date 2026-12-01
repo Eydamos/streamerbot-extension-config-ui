@@ -15,5 +15,9 @@
 
     <ItemGroup>
         <ProjectReference Include="..\ExtensionConfigUi\ExtensionConfigUi.csproj" />
+        <!-- The reader takes the CPH object of the host, and so does an inline action. -->
+        <Reference Include="Streamer.bot.Plugin.Interface">
+            <HintPath>$(StreamerBotDir)\Streamer.bot.Plugin.Interface.dll</HintPath><Private>False</Private>
+        </Reference>
     </ItemGroup>
 </Project>

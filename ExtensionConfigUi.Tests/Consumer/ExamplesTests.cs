@@ -7,13 +7,14 @@ using ExtensionConfigUi.Api;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using NUnit.Framework;
+using Streamer.bot.Plugin.Interface;
 
 namespace ExtensionConfigUi.Tests.Consumer;
 
 /// <summary>
 /// Runs the code examples of the wiki. Every public static method without parameters in ExtensionConfigUi.Examples that
 /// returns a <see cref="ConfigDefinition"/> is an example and must run without an exception. The example files also have
-/// to compile the way an inline action is compiled, against only mscorlib and ExtensionConfigUi.dll.
+/// to compile the way an inline action is compiled, against only mscorlib, ExtensionConfigUi.dll and the host interface.
 /// </summary>
 [TestFixture]
 public class ExamplesTests
@@ -23,6 +24,7 @@ public class ExamplesTests
         "using System;",
         "using ExtensionConfigUi.Api;",
         "using ExtensionConfigUi.Api.Exceptions;",
+        "using Streamer.bot.Plugin.Interface;",
     };
     private static readonly Assembly _examples = typeof(DescribingAConfig).Assembly;
 
@@ -66,7 +68,7 @@ public class ExamplesTests
     }
 
     [Test]
-    public void ExampleFiles_CompileAgainstOnlyMscorlibAndTheLibrary()
+    public void ExampleFiles_CompileAgainstOnlyMscorlibTheLibraryAndTheHostInterface()
     {
         string[] files = ExampleFiles();
         Assert.That(files, Is.Not.Empty);
@@ -75,6 +77,7 @@ public class ExamplesTests
         {
             MetadataReference.CreateFromFile(typeof(object).Assembly.Location),
             MetadataReference.CreateFromFile(typeof(ConfigBuilder).Assembly.Location),
+            MetadataReference.CreateFromFile(typeof(IInlineInvokeProxy).Assembly.Location),
         };
         var parseOptions = new CSharpParseOptions(LanguageVersion.CSharp7_3);
         IEnumerable<SyntaxTree> trees = files.Select(file =>
@@ -97,7 +100,7 @@ public class ExamplesTests
     }
 
     [Test]
-    public void ExampleFiles_UseOnlySystemAndTheLibraryNamespaces()
+    public void ExampleFiles_UseOnlySystemTheLibraryAndTheHostNamespaces()
     {
         string[] usings = ExampleFiles()
             .SelectMany(File.ReadAllLines)

@@ -30,7 +30,7 @@ The problems are in a stable order: first the ones of the config itself, then pa
 order you defined them.
 
 `ConfigDefinitionException` derives from `ConfigException`, the base class of the library's exceptions, so one `catch`
-for it also covers the errors that later parts of the library add.
+for it also covers the errors of the reader (see [Reading a Config](Reading-a-Config#errors)).
 
 ## Errors at the call
 

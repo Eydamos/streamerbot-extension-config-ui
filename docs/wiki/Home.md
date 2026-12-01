@@ -23,6 +23,11 @@ The library needs **Streamer.bot 1.0.7 or newer**.
 4. [Localization](Localization): texts in several languages.
 5. [Config Errors](Config-Errors): the errors `Build()` reports and all rules it checks.
 
+## Reading a config
+
+[Reading a Config](Reading-a-Config): read the saved values in any action with `ConfigReader`, with the errors and
+warnings it reports.
+
 ## Contributing to this wiki
 
 The pages are written in `docs/wiki` in the
