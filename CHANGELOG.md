@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.4.0](https://github.com/Eydamos/streamerbot-extension-config-ui/compare/v0.3.0...v0.4.0) (2026-12-01)
+
+
+### Features
+
+* add the reader exceptions and the value conversion ([#31](https://github.com/Eydamos/streamerbot-extension-config-ui/issues/31)) ([17ff566](https://github.com/Eydamos/streamerbot-extension-config-ui/commit/17ff566ef629ff096368c361592acc7f56157877))
+* read the config with the config reader ([#32](https://github.com/Eydamos/streamerbot-extension-config-ui/issues/32)) ([e17ec71](https://github.com/Eydamos/streamerbot-extension-config-ui/commit/e17ec71a0028b00dc4537e5e624b72cb818597e3))
+
 ## [0.3.0](https://github.com/Eydamos/streamerbot-extension-config-ui/compare/v0.2.0...v0.3.0) (2026-11-30)
 
 
