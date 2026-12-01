@@ -28,7 +28,7 @@ A required field must have a value. A limit (minimum, maximum, step) is always i
 | [MultiChoice](MultiChoice)             | A required field needs at least one option. If options are chosen, their number must be inside `MinSelected` and `MaxSelected`.        |
 | [Time](Time)                           | The time must be inside the minimum and the maximum.                                                                                   |
 | [Date](Date)                           | The day must be inside the minimum and the maximum. The time of day does not count.                                                    |
-| [DateTime](DateTime)                   | The date and time must be inside the minimum and the maximum.                                                                          |
+| [DateTime](DateTime)                   | The date and time must be inside the minimum and the maximum. A time without a date is an error.                                       |
 | [Duration](Duration)                   | The duration must be inside the minimum and the maximum. Minutes and seconds go from 0 to 59. With `AllowDays`, hours go from 0 to 23. |
 
 ### The step

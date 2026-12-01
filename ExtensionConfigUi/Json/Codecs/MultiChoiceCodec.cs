@@ -37,7 +37,7 @@ internal sealed class MultiChoiceCodec : FieldCodec
         return new JArray(multi.Options.Where(option => chosen.Contains(option.Value)).Select(option => option.Value));
     }
 
-    public override FieldRead Read(FieldNode field, JToken token, Action<ConfigWarningCode, string> warn)
+    public override FieldRead Read(FieldNode field, JToken token, WarnAction warn)
     {
         var multi = (MultiChoiceFieldNode)field;
         if (token is not JArray array || array.Any(item => item.Type != JTokenType.String))
@@ -66,11 +66,7 @@ internal sealed class MultiChoiceCodec : FieldCodec
         return FieldRead.Of(chosen);
     }
 
-    private static void WarnAboutRemovedOptions(
-        MultiChoiceFieldNode field,
-        List<string> stored,
-        Action<ConfigWarningCode, string> warn
-    )
+    private static void WarnAboutRemovedOptions(MultiChoiceFieldNode field, List<string> stored, WarnAction warn)
     {
         var removed = stored
             .Distinct(StringComparer.Ordinal)
@@ -82,7 +78,8 @@ internal sealed class MultiChoiceCodec : FieldCodec
                 ConfigWarningCode.OptionRemoved,
                 "The options "
                     + string.Join(", ", removed.Select(value => "'" + value + "'"))
-                    + " no longer exist and were removed."
+                    + " no longer exist and were removed.",
+                removed.ToArray()
             );
         }
     }

@@ -144,6 +144,7 @@ public class ConfigStorageWriteTests
         Assert.That(store.Writes(), Is.EqualTo(_backupFirstWrites));
         Assert.That(store.Peek("demo_backup"), Is.EqualTo(old));
         Assert.That(Codes(result), Is.EqualTo(new[] { ConfigWarningCode.BackupCreated }));
+        Assert.That(string.Join("|", result.Warnings[0].Args), Is.EqualTo("demo|demo_backup"));
         Assert.That(store.Warnings, Has.Count.EqualTo(1));
         Assert.That(store.Warnings[0], Does.StartWith("[ExtensionConfigUi] ").And.Contain("demo_backup"));
     }
@@ -291,6 +292,9 @@ public class ConfigStorageWriteTests
 
         Assert.That(result.Status, Is.EqualTo(WriteStatus.Failed));
         Assert.That(Codes(result), Does.Contain(ConfigWarningCode.RollbackFailed));
+        ConfigWarning rollback = result.Warnings.Single(warning => warning.Code == ConfigWarningCode.RollbackFailed);
+        Assert.That(rollback.Args[0], Is.EqualTo("demo_schema"));
+        Assert.That(rollback.Args, Has.Count.EqualTo(2));
         Assert.That(store.Warnings.Count(line => line.Contains("could not be restored")), Is.EqualTo(1));
     }
 
