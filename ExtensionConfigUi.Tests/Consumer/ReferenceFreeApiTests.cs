@@ -52,6 +52,13 @@ public class ReferenceFreeApiTests
     }
 
     [Test]
+    public void Checker_AcceptsTheCphTypeOfTheHostButNoOtherHostType()
+    {
+        Assert.That(ReferenceFreeApi.Find(typeof(TakesCph)), Is.Empty);
+        Assert.That(ReferenceFreeApi.Find(typeof(TakesOtherHostType)), Has.Some.Contain("Newtonsoft.Json"));
+    }
+
+    [Test]
     public void Checker_AcceptsMscorlibTypesInArraysAndGenerics()
     {
         Assert.That(ReferenceFreeApi.Find(typeof(CleanApi)), Is.Empty);
@@ -84,6 +91,17 @@ public class ReferenceFreeApiTests
         public event System.ComponentModel.CancelEventHandler? Canceled;
 
         public void Use(Uri uri) => Canceled?.Invoke(this, new System.ComponentModel.CancelEventArgs());
+    }
+
+    public class TakesCph
+    {
+        public void Use(Streamer.bot.Plugin.Interface.IInlineInvokeProxy cph) => _ = cph;
+    }
+
+    public class TakesOtherHostType
+    {
+        public void Use(Streamer.bot.Plugin.Interface.IInlineInvokeProxy cph, Newtonsoft.Json.Linq.JObject other) =>
+            _ = (cph, other);
     }
 
     public class CleanApi

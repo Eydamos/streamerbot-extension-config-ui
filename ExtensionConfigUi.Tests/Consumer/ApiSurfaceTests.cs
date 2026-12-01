@@ -38,6 +38,7 @@ public class ApiSurfaceTests
         "ExtensionConfigUi.Api.ConfigBuilder",
         "ExtensionConfigUi.Api.ConfigDefinition",
         "ExtensionConfigUi.Api.ConfigProblem",
+        "ExtensionConfigUi.Api.ConfigReader",
         "ExtensionConfigUi.Api.ConfigWarning",
         "ExtensionConfigUi.Api.ConfigWarningCode",
         "ExtensionConfigUi.Api.Exceptions.ConfigDefinitionException",

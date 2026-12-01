@@ -1,6 +1,7 @@
 using ExtensionConfigUi.Api;
 using ExtensionConfigUi.Json.Common;
 using ExtensionConfigUi.Model.Containers;
+using ExtensionConfigUi.Text;
 
 namespace ExtensionConfigUi.Storage.Ownership;
 
@@ -29,9 +30,13 @@ internal static class VersionCheck
     }
 
     /// <summary>A warning if the values and the schema have different versions, for example after an interrupted save.</summary>
-    public static ConfigWarning? VersionMismatch(JsonMeta? values, JsonMeta? schema)
+    public static ConfigWarning? VersionMismatch(JsonMeta? values, JsonMeta? schema) =>
+        VersionMismatch(values?.Version, schema?.Version);
+
+    /// <inheritdoc cref="VersionMismatch(JsonMeta,JsonMeta)"/>
+    public static ConfigWarning? VersionMismatch(SemanticVersion? values, SemanticVersion? schema)
     {
-        if (values?.Version is null || schema?.Version is null || values.Version.CompareTo(schema.Version) == 0)
+        if (values is null || schema is null || values.CompareTo(schema) == 0)
         {
             return null;
         }
@@ -39,9 +44,9 @@ internal static class VersionCheck
         return new ConfigWarning(
             ConfigWarningCode.VersionMismatch,
             "The values have the version "
-                + values.Version
+                + values
                 + " but the schema has the version "
-                + schema.Version
+                + schema
                 + ". A save may have been interrupted."
         );
     }

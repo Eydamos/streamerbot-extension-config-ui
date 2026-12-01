@@ -6,10 +6,13 @@ namespace ExtensionConfigUi.Tests.Consumer;
 
 /// <summary>
 /// Finds types in a public API that an author's inline action could not compile against without extra references.
-/// Only types from mscorlib and from the checked assembly itself are allowed (see the implementation plan for 01-a).
+/// Only types from mscorlib and from the checked assembly itself are allowed (see the implementation plan for 01-a),
+/// with one exception: the <c>CPH</c> type of the host, which every inline action has in scope anyway.
 /// </summary>
 internal static class ReferenceFreeApi
 {
+    private const string _hostType = "Streamer.bot.Plugin.Interface.IInlineInvokeProxy";
+
     private const BindingFlags _allDeclared =
         BindingFlags.Public
         | BindingFlags.NonPublic
@@ -147,7 +150,7 @@ internal static class ReferenceFreeApi
         }
 
         Assembly assembly = type.Assembly;
-        if (assembly != typeof(object).Assembly && assembly != library)
+        if (assembly != typeof(object).Assembly && assembly != library && type.FullName != _hostType)
         {
             violations.Add(where + ": " + type.FullName + " is defined in " + assembly.GetName().Name);
         }
