@@ -32,4 +32,10 @@ public enum ConfigWarningCode
 
     /// <summary>Saving failed and the schema variable could not be restored, so values and schema may not match.</summary>
     RollbackFailed,
+
+    /// <summary>A variable belongs to another extension or holds data of an unknown origin.</summary>
+    OwnerMismatch,
+
+    /// <summary>The values variable is missing, or a required field has no value yet and no default.</summary>
+    MissingValues,
 }

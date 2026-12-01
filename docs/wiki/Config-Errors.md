@@ -1,7 +1,8 @@
 # Config Errors
 
 A description can break rules. The library reports this with a `ConfigDefinitionException` that lists **all** problems
-it found, so you can fix them in one go. Both `Build()` and the builder methods throw it.
+it found, so you can fix them in one go. Both `Build()` and the builder methods throw it. The exceptions are in the
+namespace `ExtensionConfigUi.Api.Exceptions`.
 
 ## Reading the problems
 

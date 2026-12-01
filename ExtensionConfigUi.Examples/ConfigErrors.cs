@@ -1,5 +1,6 @@
 using System;
 using ExtensionConfigUi.Api;
+using ExtensionConfigUi.Api.Exceptions;
 
 public static class ConfigErrors
 {

@@ -1,4 +1,5 @@
 using System.Linq;
+using ExtensionConfigUi.Api;
 using ExtensionConfigUi.Json.Values;
 using ExtensionConfigUi.Storage.Ownership;
 using NUnit.Framework;
@@ -283,5 +284,41 @@ public class OwnershipCheckTests
         }
 
         return OwnershipCheck.Inspect(store, StorageTestData.Description);
+    }
+
+    [Test]
+    public void OwnerMismatches_OurVariablesAndMissingOnes_GiveNoWarning()
+    {
+        OwnershipReport ours = OwnershipCheck.Inspect(StorageTestData.OurStore(), StorageTestData.Description);
+        OwnershipReport empty = OwnershipCheck.Inspect(new FakeVariableStore(), StorageTestData.Description);
+
+        Assert.That(OwnershipCheck.OwnerMismatches(ours), Is.Empty);
+        Assert.That(OwnershipCheck.OwnerMismatches(empty), Is.Empty);
+    }
+
+    [Test]
+    public void OwnerMismatches_ForeignValues_WarnWithVariableAndOwner()
+    {
+        FakeVariableStore store = StorageTestData.OurStore().With("demo", StorageTestData.Values("1.0.0", "bob.other"));
+
+        ConfigWarning warning = OwnershipCheck
+            .OwnerMismatches(OwnershipCheck.Inspect(store, StorageTestData.Description))
+            .Single();
+
+        Assert.That(warning.Code, Is.EqualTo(ConfigWarningCode.OwnerMismatch));
+        Assert.That(warning.Message, Is.EqualTo("The variable 'demo' belongs to 'bob.other', not to 'anna.demo'."));
+    }
+
+    [Test]
+    public void OwnerMismatches_UnknownContentInBothVariables_WarnOncePerVariableAsUnknownOwner()
+    {
+        FakeVariableStore store = new FakeVariableStore().With("demo", "42").With("demo_schema", "text");
+
+        ConfigWarning[] warnings = OwnershipCheck
+            .OwnerMismatches(OwnershipCheck.Inspect(store, StorageTestData.Description))
+            .ToArray();
+
+        Assert.That(warnings.Select(warning => warning.Message), Has.All.Contain("an unknown owner"));
+        Assert.That(warnings, Has.Length.EqualTo(2));
     }
 }

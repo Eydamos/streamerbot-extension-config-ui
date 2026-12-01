@@ -1,6 +1,7 @@
 using System;
 using System.Linq;
 using ExtensionConfigUi.Api;
+using ExtensionConfigUi.Api.Exceptions;
 using ExtensionConfigUi.Model.Containers;
 using ExtensionConfigUi.Model.Fields;
 using ExtensionConfigUi.Text;

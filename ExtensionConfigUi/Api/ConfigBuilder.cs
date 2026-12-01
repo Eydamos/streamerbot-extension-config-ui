@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using ExtensionConfigUi.Api.Builders.Containers;
 using ExtensionConfigUi.Api.Builders.Support;
+using ExtensionConfigUi.Api.Exceptions;
 using ExtensionConfigUi.Internal;
 using ExtensionConfigUi.Model.Containers;
 using ExtensionConfigUi.Text;

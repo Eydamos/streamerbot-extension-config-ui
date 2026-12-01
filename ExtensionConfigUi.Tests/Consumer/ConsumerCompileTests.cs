@@ -35,6 +35,7 @@ public class ConsumerCompileTests
             @"
 using System;
 using ExtensionConfigUi.Api;
+using ExtensionConfigUi.Api.Exceptions;
 
 public static class Probe
 {
@@ -106,6 +107,7 @@ public static class Example
             @"
 using System;
 using ExtensionConfigUi.Api;
+using ExtensionConfigUi.Api.Exceptions;
 
 public static class Example
 {

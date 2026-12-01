@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using ExtensionConfigUi.Api;
+using ExtensionConfigUi.Api.Exceptions;
 using ExtensionConfigUi.Validation;
 using NUnit.Framework;
 using static ExtensionConfigUi.Tests.Api.ConfigBuilderTestHelper;

@@ -1,6 +1,6 @@
 using System;
 
-namespace ExtensionConfigUi.Api;
+namespace ExtensionConfigUi.Api.Exceptions;
 
 /// <summary>Base class of the exceptions thrown by the library. Messages are in English.</summary>
 public abstract class ConfigException : Exception
