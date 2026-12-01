@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using System.Reflection;
 using System.Text.RegularExpressions;
@@ -16,7 +17,6 @@ public class UiResourcesTests
     private const string _english = "en";
     private const string _german = "de";
     private static readonly Regex _keyPattern = new("^[a-z0-9]+([._][a-z0-9]+)*$", RegexOptions.CultureInvariant);
-    private static readonly Regex _placeholder = new("\\{(\\d+)[^}]*\\}", RegexOptions.CultureInvariant);
 
     private static IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>> Languages =>
         UiTextCatalog.Default.Languages;
@@ -31,19 +31,15 @@ public class UiResourcesTests
     private static IEnumerable<string> KeyValues() =>
         KeyConstants().Select(field => (string)field.GetRawConstantValue()!);
 
-    private static IEnumerable<string> PlaceholdersOf(string text) =>
-        _placeholder
-            .Matches(text)
-            .Cast<Match>()
-            .Select(match => match.Groups[1].Value)
-            .Distinct()
-            .OrderBy(value => value);
+    // The numbers of the placeholders of a text, such as {0} or {1:d}. A doubled brace is a brace, not a placeholder.
+    private static readonly Regex _placeholder = new(@"\{(\d+)[^}]*\}", RegexOptions.CultureInvariant);
 
-    [Test]
-    public void English_IsPresent()
-    {
-        Assert.That(Languages.ContainsKey(_english), Is.True);
-    }
+    private static HashSet<int> PlaceholdersOf(string text) =>
+        _placeholder
+            .Matches(text.Replace("{{", string.Empty).Replace("}}", string.Empty))
+            .Cast<Match>()
+            .Select(match => int.Parse(match.Groups[1].Value, CultureInfo.InvariantCulture))
+            .ToHashSet();
 
     [Test]
     public void CultureOfEveryFile_IsAValidCultureName()
@@ -134,7 +130,7 @@ public class UiResourcesTests
             {
                 Assert.That(
                     PlaceholdersOf(text.Value),
-                    Is.EqualTo(PlaceholdersOf(Languages[_english][text.Key])),
+                    Is.EquivalentTo(PlaceholdersOf(Languages[_english][text.Key])),
                     language.Key + ": " + text.Key
                 );
             }
@@ -142,17 +138,26 @@ public class UiResourcesTests
     }
 
     [Test]
-    public void LanguagesOtherThanGerman_MayBeIncomplete_ButTheGapsAreListed()
+    public void EveryText_FormatsWithItsPlaceholders()
     {
-        foreach (string culture in Languages.Keys.Where(name => name != _english && name != _german))
+        // UiLocalizer returns the raw text if formatting fails, so a wrong placeholder would show up only in the window.
+        var problems = new List<string>();
+        foreach (KeyValuePair<string, IReadOnlyDictionary<string, string>> language in Languages)
         {
-            IEnumerable<string> missing = Languages[_english].Keys.Where(key => !Languages[culture].ContainsKey(key));
-
-            // A gap is allowed (English is the fallback). The output names the gaps for the contributor.
-            if (missing.Any())
+            foreach (KeyValuePair<string, string> entry in language.Value)
             {
-                TestContext.Out.WriteLine(culture + " lacks: " + string.Join(", ", missing));
+                object[] args = Enumerable.Repeat((object)"x", PlaceholdersOf(entry.Value).Count + 1).ToArray();
+                try
+                {
+                    _ = string.Format(CultureInfo.InvariantCulture, entry.Value, args);
+                }
+                catch (FormatException)
+                {
+                    problems.Add(language.Key + ": " + entry.Key);
+                }
             }
         }
+
+        Assert.That(problems, Is.Empty);
     }
 }

@@ -36,6 +36,7 @@ your config. The library shows them in the Windows display language.
 - If the library has no text in the display language, it shows the English text. For example, a user with French Windows
   sees English texts.
 - The language comes from the Windows display language (`de-DE` and `de-AT` both use German). Your own texts follow the
-  same rule, so a config and the window always use the same language.
+  same rule. The language of a config and the language of the window can be different if only one of them has the
+  display language.
 - You can add a language to the library. See the section "Texts and translations" in
   [CONTRIBUTING.md](https://github.com/Eydamos/streamerbot-extension-config-ui/blob/master/CONTRIBUTING.md).
