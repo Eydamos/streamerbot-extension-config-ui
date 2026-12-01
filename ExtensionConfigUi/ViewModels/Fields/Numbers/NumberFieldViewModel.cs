@@ -20,6 +20,10 @@ internal sealed class NumberFieldViewModel : FieldViewModel
     private readonly Kind _kind;
     private string _inputText = string.Empty;
 
+    // The number of the text, parsed once when the text changes. It is null for an empty text and for a text that is no number.
+    private decimal? _number;
+    private bool _isNumber = true;
+
     private NumberFieldViewModel(
         FieldNode node,
         UiText text,
@@ -49,6 +53,21 @@ internal sealed class NumberFieldViewModel : FieldViewModel
 
     public decimal SliderStep => Step ?? _kind.DefaultSliderStep;
 
+    /// <summary>The lower end of the slider. It is only used if <see cref="HasSlider"/>.</summary>
+    public double SliderMinimum => (double)(Min ?? 0m);
+
+    public double SliderMaximum => (double)(Max ?? 1m);
+
+    /// <summary>
+    /// The position of the slider. An empty input puts it on the minimum. The slider is a double, never null, because a binding with a
+    /// null value would write null into the field when the slider is moved to 0.
+    /// </summary>
+    public double SliderValue
+    {
+        get => (double)(Value ?? (Min ?? 0m));
+        set => Value = (decimal)value;
+    }
+
     /// <summary>The text of the input, as the user typed it.</summary>
     public string InputText
     {
@@ -57,7 +76,8 @@ internal sealed class NumberFieldViewModel : FieldViewModel
         {
             if (Set(ref _inputText, value ?? string.Empty))
             {
-                Raise(nameof(Value));
+                _isNumber = _kind.TryParse(_inputText, Texts.Culture, out _number);
+                Raise(nameof(Value), nameof(SliderValue));
                 Refresh();
             }
         }
@@ -66,7 +86,7 @@ internal sealed class NumberFieldViewModel : FieldViewModel
     /// <summary>The number of the input, or <c>null</c> if the input is empty or not a number. The slider uses it.</summary>
     public decimal? Value
     {
-        get => Parse(out decimal? number) ? number : null;
+        get => _number;
         set => InputText = value.HasValue ? Format(value.Value) : string.Empty;
     }
 
@@ -81,13 +101,9 @@ internal sealed class NumberFieldViewModel : FieldViewModel
     /// <summary>Empties the input. Only an optional field has a button for it.</summary>
     public override void Clear() => InputText = string.Empty;
 
-    protected override InputError? FindInputProblem() =>
-        Parse(out _) ? null : new InputError(_kind.NotANumberCode, Key);
+    protected override InputError? FindInputProblem() => _isNumber ? null : new InputError(_kind.NotANumberCode, Key);
 
-    protected override object? ReadValue()
-    {
-        return Value is { } number ? _kind.ToValue(number) : null;
-    }
+    protected override object? ReadValue() => _number is { } number ? _kind.ToValue(number) : null;
 
     protected override void LoadInput(object? value) =>
         InputText = value switch
@@ -100,14 +116,11 @@ internal sealed class NumberFieldViewModel : FieldViewModel
     /// <summary>The user has left the field: the text shows the number the way it is saved, without separators for thousands.</summary>
     protected override void OnTouched()
     {
-        if (Parse(out decimal? number) && number.HasValue)
+        if (_number is { } number)
         {
-            InputText = Format(number.Value);
+            InputText = Format(number);
         }
     }
-
-    // False if the text is no number. The number is null for an empty text.
-    private bool Parse(out decimal? number) => _kind.TryParse(_inputText, Texts.Culture, out number);
 
     // Decimals keep their digits but not their trailing zeros, so 0.50 shows as 0.5.
     private string Format(decimal number) => number.ToString("0.#############################", Texts.Culture);

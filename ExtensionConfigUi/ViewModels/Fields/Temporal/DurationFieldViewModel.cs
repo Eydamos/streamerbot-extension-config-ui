@@ -18,7 +18,7 @@ internal sealed class DurationFieldViewModel : FieldViewModel
     {
         _node = node;
         Input = new DurationInput(node);
-        Units = new UnitLabels(text);
+        Units = new UnitLabels(text, Input.MaxHours);
         Input.PropertyChanged += (_, _) => Refresh();
     }
 

@@ -4,13 +4,21 @@
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+    xmlns:converters="clr-namespace:ExtensionConfigUi.Ui.Converters"
 >
-    <!-- One number of a time or a duration (hours, minutes, ...) with its name under the box. -->
+    <UserControl.Resources>
+        <converters:NullableLongToDoubleConverter x:Key="LongToDouble" />
+    </UserControl.Resources>
+    <!-- One number of a time or a duration (hours, minutes, ...) with arrows, and its name under the box. -->
     <StackPanel>
-        <ui:TextBox
-            Width="72"
+        <ui:NumberBox
+            Width="120"
             AutomationProperties.Name="{Binding Caption, RelativeSource={RelativeSource AncestorType=UserControl}}"
-            Text="{Binding Value, RelativeSource={RelativeSource AncestorType=UserControl}, UpdateSourceTrigger=PropertyChanged}"
+            MaxDecimalPlaces="0"
+            Maximum="{Binding Maximum, RelativeSource={RelativeSource AncestorType=UserControl}}"
+            Minimum="0"
+            SpinButtonPlacementMode="Inline"
+            Value="{Binding Value, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource LongToDouble}, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
         />
         <TextBlock
             Foreground="{DynamicResource TextFillColorSecondaryBrush}"

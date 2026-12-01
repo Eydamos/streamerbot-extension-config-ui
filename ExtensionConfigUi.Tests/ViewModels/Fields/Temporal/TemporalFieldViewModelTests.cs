@@ -299,6 +299,48 @@ public class TemporalFieldViewModelTests
     }
 
     [Test]
+    public void DateText_IsTheDayInTheLanguageOfTheUser_OrAHint()
+    {
+        DateFieldViewModel english = Date(new DateTime(2026, 12, 24));
+        var german = new DateFieldViewModel(ExtensionConfigUi.Tests.Validation.Input.InputTestData.Date(true), German);
+        german.Load(new DateTime(2026, 12, 24));
+        DateFieldViewModel empty = Date(null, required: false);
+
+        Assert.That(english.DateText, Is.EqualTo("12/24/2026"));
+        Assert.That(german.DateText, Is.EqualTo("24.12.2026"));
+        Assert.That(empty.DateText, Is.EqualTo("Pick a date"));
+        Assert.That(DateTimeInput(new DateTime(2026, 1, 2, 3, 4, 0)).DateText, Is.EqualTo("1/2/2026"));
+    }
+
+    [Test]
+    public void DateText_ChangesWithTheDay()
+    {
+        DateFieldViewModel field = Date(null, required: false);
+        System.Collections.Generic.List<string> changes =
+            ExtensionConfigUi.Tests.ViewModels.ViewModelTestData.RecordChanges(field);
+
+        field.Date = new DateTime(2026, 5, 5);
+
+        Assert.That(changes, Does.Contain("DateText"));
+        Assert.That(field.DateText, Is.EqualTo("5/5/2026"));
+    }
+
+    [Test]
+    public void Units_HaveTheLimitsOfTheParts()
+    {
+        Assert.That(Time(null).Units.HoursMaximum, Is.EqualTo(23d));
+        Assert.That(Time(null).Units.MinutesMaximum, Is.EqualTo(59d));
+        Assert.That(Time(null).Units.SecondsMaximum, Is.EqualTo(59d));
+        Assert.That(Time(null).Units.DaysMaximum, Is.EqualTo((double)TimeSpan.MaxValue.Days));
+        Assert.That(Duration(null, allowDays: true).Units.HoursMaximum, Is.EqualTo(23d));
+        Assert.That(
+            Duration(null, allowDays: false).Units.HoursMaximum,
+            Is.GreaterThan(1000d),
+            "hours have no limit without days"
+        );
+    }
+
+    [Test]
     public void ClearCommand_EmptiesEveryTemporalField()
     {
         TimeFieldViewModel time = Time(new TimeSpan(1, 0, 0), required: false);

@@ -1,0 +1,52 @@
+<UserControl
+    x:Class="ExtensionConfigUi.Ui.Controls.Inputs.DropDownBox"
+    x:ClassModifier="internal"
+    x:Name="Root"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+>
+    <!--
+        A closed field with a text that opens a pop-up with any content. The pop-up closes when the user clicks beside it. The pop-up
+        has a solid background (the default of the controls of Wpf.Ui is nearly transparent, so text behind it shows through).
+    -->
+    <Grid>
+        <!-- While the pop-up is open, the button is not clickable. Else a click on it closes the pop-up and opens it again. -->
+        <ContentControl>
+            <ContentControl.Style>
+                <Style TargetType="ContentControl">
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding IsOpen, ElementName=Root}" Value="True">
+                            <Setter Property="IsHitTestVisible" Value="False" />
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </ContentControl.Style>
+            <ToggleButton
+                x:Name="Toggle"
+                HorizontalAlignment="Stretch"
+                HorizontalContentAlignment="Left"
+                Content="{Binding Text, ElementName=Root}"
+                IsChecked="{Binding IsOpen, ElementName=Root, Mode=TwoWay}"
+            />
+        </ContentControl>
+        <Popup
+            AllowsTransparency="True"
+            IsOpen="{Binding IsOpen, ElementName=Root, Mode=TwoWay}"
+            Placement="Bottom"
+            PlacementTarget="{Binding ElementName=Toggle}"
+            StaysOpen="False"
+        >
+            <Border
+                MinWidth="{Binding ActualWidth, ElementName=Toggle}"
+                Margin="0,2,0,8"
+                Padding="8"
+                Background="{DynamicResource FlyoutBackground}"
+                BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}"
+                BorderThickness="1"
+                CornerRadius="4"
+            >
+                <ContentPresenter Content="{Binding DropContent, ElementName=Root}" />
+            </Border>
+        </Popup>
+    </Grid>
+</UserControl>
