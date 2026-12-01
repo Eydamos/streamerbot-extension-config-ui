@@ -12,9 +12,11 @@ using System.Windows.Threading;
 using ExtensionConfigUi.Api;
 using ExtensionConfigUi.Storage;
 using ExtensionConfigUi.Tests.Storage;
+using ExtensionConfigUi.Ui.Controls.Inputs;
 using ExtensionConfigUi.Ui.Windows;
 using ExtensionConfigUi.ViewModels.Fields;
 using ExtensionConfigUi.ViewModels.Fields.Numbers;
+using ExtensionConfigUi.ViewModels.Fields.Temporal;
 using ExtensionConfigUi.ViewModels.Form;
 using NUnit.Framework;
 using Wpf.Ui.Controls;
@@ -160,8 +162,118 @@ public class FieldTemplatesSmokeTests
             Assert.That(Descendants<ToggleSwitch>(window).Count(), Is.EqualTo(1), "the check box has its own control");
             Assert.That(Descendants<System.Windows.Controls.CheckBox>(window).Count(), Is.GreaterThanOrEqualTo(1));
             Assert.That(Descendants<System.Windows.Controls.ComboBox>(window).Count(), Is.EqualTo(1));
-            Assert.That(Descendants<CalendarDatePicker>(window).Count(), Is.EqualTo(2), "date, and date and time");
-            Assert.That(Descendants<Expander>(window).Count(), Is.EqualTo(1), "the multiple choice that is not a list");
+            Assert.That(Descendants<DateDropDown>(window).Count(), Is.EqualTo(2), "date, and date and time");
+            Assert.That(
+                Descendants<DropDownBox>(window).Count(),
+                Is.EqualTo(3),
+                "two calendars and the multiple choice that is not a list"
+            );
+            Assert.That(
+                Descendants<NumberBox>(window).Count(),
+                Is.EqualTo(8),
+                "hours and minutes twice, days, hours, minutes and seconds"
+            );
+            window.Close();
+        });
+    }
+
+    [Test]
+    public void TheCheckBox_KeepsTheStyleOfWpfUi()
+    {
+        OnWindowThread(() =>
+        {
+            (ConfigWindow window, _, _) = Open();
+
+            // A style that is set on the check box itself replaces the style of Wpf.Ui, the box then looks like a plain white square.
+            foreach (System.Windows.Controls.CheckBox box in Descendants<System.Windows.Controls.CheckBox>(window))
+            {
+                Assert.That(
+                    box.ReadLocalValue(FrameworkElement.StyleProperty),
+                    Is.EqualTo(DependencyProperty.UnsetValue)
+                );
+            }
+
+            window.Close();
+        });
+    }
+
+    [Test]
+    public void ADayThatIsSet_IsShownAsTextInTheClosedField()
+    {
+        OnWindowThread(() =>
+        {
+            (ConfigWindow window, ConfigFormViewModel form, _) = Open();
+            var day = (DateFieldViewModel)form.Fields.Single(field => field.Key == "day");
+
+            day.Date = new DateTime(2027, 3, 5);
+            window.UpdateLayout();
+
+            string[] shown = Descendants<ToggleButton>(window)
+                .Select(button => button.Content as string ?? string.Empty)
+                .ToArray();
+            Assert.That(shown, Does.Contain("3/5/2027"));
+            Assert.That(shown, Does.Contain("12/24/2026"), "the day of the date and time field");
+            window.Close();
+        });
+    }
+
+    [Test]
+    public void TheNumbersOfATime_StopAtTheLimitsOfTheRules()
+    {
+        OnWindowThread(() =>
+        {
+            (ConfigWindow window, _, _) = Open();
+
+            var maxima = Descendants<NumberBox>(window).Select(box => box.Maximum).ToList();
+
+            Assert.That(
+                maxima.Count(maximum => maximum == 59),
+                Is.EqualTo(4),
+                "minutes of two times and minutes and seconds of the duration"
+            );
+            Assert.That(
+                maxima.Count(maximum => maximum == 23),
+                Is.EqualTo(3),
+                "hours of two times and hours of the duration with days"
+            );
+            window.Close();
+        });
+    }
+
+    [Test]
+    public void ANumberBoxOfATime_WritesTheNumberToTheView_AndAnEmptyBoxIsEmpty()
+    {
+        OnWindowThread(() =>
+        {
+            (ConfigWindow window, ConfigFormViewModel form, _) = Open();
+            var start = (TimeFieldViewModel)form.Fields.Single(field => field.Key == "start");
+            NumberBox hours = Descendants<NumberBox>(window).First(box => box.Value == 18);
+
+            hours.Value = 7;
+            Assert.That(start.Time.Hours, Is.EqualTo(7L));
+            hours.Value = null;
+
+            Assert.That(start.Time.Hours, Is.Null);
+            window.Close();
+        });
+    }
+
+    [Test]
+    public void AMultilineText_IsLimitedInHeightAndShowsAScrollBar()
+    {
+        OnWindowThread(() =>
+        {
+            (ConfigWindow window, _, _) = Open();
+
+            var limited = Descendants<ScrollViewer>(window)
+                .Where(scroller =>
+                    Math.Abs(scroller.MaxHeight - ((10 * 21) + 14)) < 0.1
+                    && scroller.VerticalScrollBarVisibility == ScrollBarVisibility.Auto
+                )
+                .ToList();
+
+            Assert.That(limited, Has.Count.EqualTo(1), "only the multiline text");
+            Assert.That(limited[0].MaxHeight, Is.EqualTo((10 * 21) + 14), "10 lines for 4 lines of the author");
             window.Close();
         });
     }

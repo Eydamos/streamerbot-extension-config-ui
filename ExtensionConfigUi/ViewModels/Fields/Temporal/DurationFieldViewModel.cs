@@ -27,7 +27,7 @@ internal sealed class DurationFieldViewModel : FieldViewModel
         : base(node, text)
     {
         _node = node;
-        Units = new UnitLabels(text);
+        Units = new UnitLabels(text, TimePartRules.MaxHoursOf(node) ?? _maxHours);
     }
 
     /// <summary>The names of the parts, for the labels next to the numbers.</summary>

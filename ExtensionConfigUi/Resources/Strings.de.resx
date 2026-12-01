@@ -37,4 +37,5 @@
     <data name="control.unit.minutes" xml:space="preserve"><value>Minuten</value></data>
     <data name="control.unit.seconds" xml:space="preserve"><value>Sekunden</value></data>
     <data name="control.clear" xml:space="preserve"><value>Leeren</value></data>
+    <data name="control.date.pick" xml:space="preserve"><value>Datum wählen</value></data>
 </root>

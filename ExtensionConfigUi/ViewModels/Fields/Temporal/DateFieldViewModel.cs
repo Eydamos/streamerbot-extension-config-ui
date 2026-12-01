@@ -1,6 +1,7 @@
 using System;
 using ExtensionConfigUi.Model.Fields;
 using ExtensionConfigUi.Text.Ui;
+using ExtensionConfigUi.Text.Ui.Keys;
 
 namespace ExtensionConfigUi.ViewModels.Fields.Temporal;
 
@@ -19,10 +20,14 @@ internal sealed class DateFieldViewModel : FieldViewModel
         {
             if (Set(ref _date, value?.Date))
             {
+                Raise(nameof(DateText));
                 Refresh();
             }
         }
     }
+
+    /// <summary>The day as text for the closed field, in the language of the user, or a hint if no day is chosen.</summary>
+    public string DateText => _date?.ToString("d", Texts.Culture) ?? Texts.Get(ControlKeys.PickDate);
 
     /// <summary>Empties the date. Only an optional field has a button for it.</summary>
     public override void Clear() => Date = null;
