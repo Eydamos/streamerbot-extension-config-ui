@@ -22,6 +22,7 @@ The library needs **Streamer.bot 1.0.7 or newer**.
 3. [Pages and Groups](Pages-and-Groups): organize a bigger config.
 4. [Localization](Localization): texts in several languages.
 5. [Config Errors](Config-Errors): the errors `Build()` reports and all rules it checks.
+6. [Validation](Validation): the rules that the config window applies to the input of the user.
 
 ## Reading a config
 
