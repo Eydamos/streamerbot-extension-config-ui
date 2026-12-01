@@ -42,3 +42,8 @@ The build and `scripts/format.sh` enforce naming, `var`, namespaces, usings and 
 - Reuse existing types and helpers before you add new ones.
 - Edit an existing file in small steps. Do not rewrite a whole file and do not change lines that you did not mean to
   change.
+
+## Refactoring
+
+- Use the JetBrains (Rider) MCP tools for each refactoring, for example to rename a symbol or to move a type to another
+  namespace. They update all references. Do not change the references by hand or with text replacement.
