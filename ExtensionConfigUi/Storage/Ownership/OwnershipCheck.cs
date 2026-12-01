@@ -1,4 +1,7 @@
 using System;
+using System.Collections.Generic;
+using System.Linq;
+using ExtensionConfigUi.Api;
 using ExtensionConfigUi.Internal;
 using ExtensionConfigUi.Json.Common;
 using ExtensionConfigUi.Json.Values;
@@ -54,4 +57,20 @@ internal static class OwnershipCheck
 
         return new OwnershipReport(description.OwnerId, values, schema, stored);
     }
+
+    /// <summary>
+    /// One warning for each variable that does not belong to the asking extension: foreign content or content of an
+    /// unknown origin. A missing variable is no mismatch.
+    /// </summary>
+    public static IEnumerable<ConfigWarning> OwnerMismatches(OwnershipReport report) =>
+        report.Conflicting.Select(owner => new ConfigWarning(
+            ConfigWarningCode.OwnerMismatch,
+            "The variable '"
+                + owner.VariableName
+                + "' belongs to "
+                + (owner.Author is null ? "an unknown owner" : "'" + owner.Author + "'")
+                + ", not to '"
+                + report.OwnerId
+                + "'."
+        ));
 }
