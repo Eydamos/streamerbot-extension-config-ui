@@ -4,6 +4,7 @@
     x:Name="Root"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
 >
     <!--
         A closed field with a text that opens a pop-up with any content. The pop-up closes when the user clicks beside it. The pop-up
@@ -25,9 +26,26 @@
                 x:Name="Toggle"
                 HorizontalAlignment="Stretch"
                 HorizontalContentAlignment="Left"
-                Content="{Binding Text, ElementName=Root}"
                 IsChecked="{Binding IsOpen, ElementName=Root, Mode=TwoWay}"
-            />
+            >
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock
+                        VerticalAlignment="Center"
+                        Text="{Binding Text, ElementName=Root}"
+                        TextTrimming="CharacterEllipsis"
+                    />
+                    <ui:SymbolIcon
+                        Grid.Column="1"
+                        Margin="8,0,0,0"
+                        FontSize="16"
+                        Symbol="{Binding Symbol, ElementName=Root}"
+                    />
+                </Grid>
+            </ToggleButton>
         </ContentControl>
         <Popup
             AllowsTransparency="True"

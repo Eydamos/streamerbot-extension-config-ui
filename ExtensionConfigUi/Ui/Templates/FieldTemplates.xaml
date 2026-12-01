@@ -71,6 +71,7 @@
     <!-- The button that empties an optional field. -->
     <DataTemplate x:Key="ClearButton">
         <ui:Button
+            Margin="8,0,0,0"
             Appearance="Transparent"
             AutomationProperties.Name="{Binding ClearText}"
             Command="{Binding ClearCommand}"
@@ -109,7 +110,11 @@
                 Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
                 Visibility="{Binding HasSearch, Converter={StaticResource BoolToVisibility}}"
             />
-            <ScrollViewer MaxHeight="220" VerticalScrollBarVisibility="Auto">
+            <ScrollViewer
+                MaxHeight="220"
+                behaviors:ForwardMouseWheel.Enabled="True"
+                VerticalScrollBarVisibility="Auto"
+            >
                 <ItemsControl ItemsSource="{Binding Options}">
                     <ItemsControl.ItemTemplate>
                         <DataTemplate DataType="{x:Type choices:OptionViewModel}">
@@ -141,19 +146,41 @@
                 The text box of Wpf.Ui has a scroll viewer without a scroll bar. So the box grows with its text, and this scroll viewer limits
                 its height and shows the scroll bar.
             -->
-            <ScrollViewer
-                MaxHeight="{Binding MaxLines, Converter={StaticResource LinesToHeight}}"
-                VerticalScrollBarVisibility="Auto"
-            >
-                <ui:TextBox
-                    AcceptsReturn="{Binding IsMultiline}"
-                    AutomationProperties.HelpText="{Binding Help}"
-                    AutomationProperties.Name="{Binding Label}"
-                    MinLines="{Binding MinLines}"
-                    Text="{Binding Value, UpdateSourceTrigger=PropertyChanged}"
-                    TextWrapping="{Binding IsMultiline, Converter={StaticResource WrapIfTrue}}"
-                />
-            </ScrollViewer>
+            <Grid>
+                <ScrollViewer
+                    MaxHeight="{Binding MaxLines, Converter={StaticResource LinesToHeight}}"
+                    behaviors:ForwardMouseWheel.Enabled="True"
+                    VerticalScrollBarVisibility="Auto"
+                >
+                    <ui:TextBox
+                        AcceptsReturn="{Binding IsMultiline}"
+                        AutomationProperties.HelpText="{Binding Help}"
+                        AutomationProperties.Name="{Binding Label}"
+                        MinLines="{Binding MinLines}"
+                        Text="{Binding Value, UpdateSourceTrigger=PropertyChanged}"
+                        TextWrapping="{Binding IsMultiline, Converter={StaticResource WrapIfTrue}}"
+                    />
+                </ScrollViewer>
+                <!-- In a long text the button would scroll away, so it stays in the corner of the box, left of the scroll bar. -->
+                <ContentControl
+                    Margin="0,4,24,0"
+                    HorizontalAlignment="Right"
+                    VerticalAlignment="Top"
+                    Content="{Binding}"
+                    ContentTemplate="{StaticResource ClearButton}"
+                >
+                    <ContentControl.Style>
+                        <Style TargetType="ContentControl">
+                            <Setter Property="Visibility" Value="Collapsed" />
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding IsMultiline}" Value="True">
+                                    <Setter Property="Visibility" Value="Visible" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </ContentControl.Style>
+                </ContentControl>
+            </Grid>
         </ContentControl>
     </DataTemplate>
 
@@ -303,7 +330,12 @@
                     ContentTemplate="{StaticResource ClearButton}"
                     DockPanel.Dock="Right"
                 />
-                <inputs:DateDropDown Date="{Binding Date, Mode=TwoWay}" Text="{Binding DateText}" />
+                <inputs:DateDropDown
+                    Width="200"
+                    HorizontalAlignment="Left"
+                    Date="{Binding Date, Mode=TwoWay}"
+                    Text="{Binding DateText}"
+                />
             </DockPanel>
         </ContentControl>
     </DataTemplate>
@@ -312,8 +344,8 @@
         <ContentControl Style="{StaticResource FieldFrame}">
             <StackPanel Orientation="Horizontal">
                 <inputs:DateDropDown
-                    Width="160"
-                    Margin="0,0,12,0"
+                    Width="200"
+                    Margin="0,0,16,0"
                     VerticalAlignment="Top"
                     Date="{Binding Date, Mode=TwoWay}"
                     Text="{Binding DateText}"

@@ -1,5 +1,6 @@
 using System.Windows;
 using System.Windows.Controls;
+using Wpf.Ui.Controls;
 
 namespace ExtensionConfigUi.Ui.Controls.Inputs;
 
@@ -27,6 +28,13 @@ internal sealed partial class DropDownBox : UserControl
         new PropertyMetadata(null)
     );
 
+    public static readonly DependencyProperty SymbolProperty = DependencyProperty.Register(
+        nameof(Symbol),
+        typeof(SymbolRegular),
+        typeof(DropDownBox),
+        new PropertyMetadata(SymbolRegular.ChevronDown24)
+    );
+
     public DropDownBox()
     {
         InitializeComponent();
@@ -43,6 +51,13 @@ internal sealed partial class DropDownBox : UserControl
     {
         get => (bool)GetValue(IsOpenProperty);
         set => SetValue(IsOpenProperty, value);
+    }
+
+    /// <summary>The symbol at the right edge of the closed field.</summary>
+    public SymbolRegular Symbol
+    {
+        get => (SymbolRegular)GetValue(SymbolProperty);
+        set => SetValue(SymbolProperty, value);
     }
 
     /// <summary>What the pop-up shows.</summary>
