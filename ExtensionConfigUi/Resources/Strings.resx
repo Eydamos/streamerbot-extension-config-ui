@@ -6,4 +6,14 @@
     <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
     <data name="button.save" xml:space="preserve"><value>Save</value></data>
     <data name="button.cancel" xml:space="preserve"><value>Cancel</value></data>
+    <data name="error.required" xml:space="preserve"><value>This field is required.</value></data>
+    <data name="error.number.invalid" xml:space="preserve"><value>Invalid number.</value></data>
+    <data name="error.number.not_whole" xml:space="preserve"><value>Enter a whole number.</value></data>
+    <data name="error.range.min" xml:space="preserve"><value>Must be at least {0}.</value></data>
+    <data name="error.range.max" xml:space="preserve"><value>Must be at most {0}.</value></data>
+    <data name="error.range.between" xml:space="preserve"><value>Must be between {0} and {1}.</value></data>
+    <data name="error.step" xml:space="preserve"><value>Must fit the step {0}, counted from {1}.</value></data>
+    <data name="error.option.invalid" xml:space="preserve"><value>Choose one of the options.</value></data>
+    <data name="error.selection.min" xml:space="preserve"><value>Select at least {0}.</value></data>
+    <data name="error.selection.max" xml:space="preserve"><value>Select at most {0}.</value></data>
 </root>
