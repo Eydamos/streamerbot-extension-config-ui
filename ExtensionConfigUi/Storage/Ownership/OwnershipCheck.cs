@@ -71,6 +71,10 @@ internal static class OwnershipCheck
                 + (owner.Author is null ? "an unknown owner" : "'" + owner.Author + "'")
                 + ", not to '"
                 + report.OwnerId
-                + "'."
+                + "'.",
+            null,
+            owner.VariableName,
+            owner.Author ?? string.Empty,
+            report.OwnerId
         ));
 }

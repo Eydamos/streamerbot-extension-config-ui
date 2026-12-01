@@ -16,4 +16,6 @@
     <data name="error.option.invalid" xml:space="preserve"><value>Choose one of the options.</value></data>
     <data name="error.selection.min" xml:space="preserve"><value>Select at least {0}.</value></data>
     <data name="error.selection.max" xml:space="preserve"><value>Select at most {0}.</value></data>
+    <data name="control.selected.none" xml:space="preserve"><value>Nothing selected</value></data>
+    <data name="control.selected.count" xml:space="preserve"><value>{0} selected</value></data>
 </root>

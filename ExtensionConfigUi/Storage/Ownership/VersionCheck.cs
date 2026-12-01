@@ -25,7 +25,10 @@ internal static class VersionCheck
                 + stored.Version
                 + " is newer than the version "
                 + description.Version
-                + " of the description."
+                + " of the description.",
+            null,
+            stored.Version.ToString(),
+            description.Version.ToString()
         );
     }
 
@@ -47,7 +50,10 @@ internal static class VersionCheck
                 + values
                 + " but the schema has the version "
                 + schema
-                + ". A save may have been interrupted."
+                + ". A save may have been interrupted.",
+            null,
+            values.ToString(),
+            schema.ToString()
         );
     }
 }
