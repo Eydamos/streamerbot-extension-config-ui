@@ -23,7 +23,7 @@ internal static class ReferenceFreeApi
     public static List<string> Find(Assembly library)
     {
         var violations = new List<string>();
-        foreach (Type type in library.GetExportedTypes())
+        foreach (Type type in LibraryTypes.Exported(library))
         {
             CheckType(type, library, violations);
         }

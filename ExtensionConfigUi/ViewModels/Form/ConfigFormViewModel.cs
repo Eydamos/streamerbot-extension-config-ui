@@ -8,6 +8,7 @@ using ExtensionConfigUi.Internal;
 using ExtensionConfigUi.Json.Values;
 using ExtensionConfigUi.Model.Containers;
 using ExtensionConfigUi.Text.Ui;
+using ExtensionConfigUi.Text.Ui.Keys;
 using ExtensionConfigUi.Validation.Input.Rules;
 using ExtensionConfigUi.ViewModels.Fields;
 using ExtensionConfigUi.ViewModels.Notices;
@@ -39,6 +40,8 @@ internal sealed class ConfigFormViewModel : ObservableObject
         Roots = Guard.NotNull(roots, nameof(roots));
         Fields = Guard.NotNull(fields, nameof(fields));
         Guard.NotNull(text, nameof(text));
+        SaveText = text.Get(ButtonKeys.Save);
+        CancelText = text.Get(ButtonKeys.Cancel);
         Title = description.Title?.Resolve(text.Culture) ?? TitleCase.FromName(description.Name);
         SaveCommand = new RelayCommand(Guard.NotNull(onSave, nameof(onSave)));
         CancelCommand = new RelayCommand(Guard.NotNull(onCancel, nameof(onCancel)));
@@ -54,6 +57,11 @@ internal sealed class ConfigFormViewModel : ObservableObject
     }
 
     public string Title { get; }
+
+    /// <summary>The text of the buttons, in the language of the user.</summary>
+    public string SaveText { get; }
+
+    public string CancelText { get; }
 
     /// <summary>The pages of the navigation, or the fields and groups of the form if the config has no pages.</summary>
     public IReadOnlyList<NodeViewModel> Roots { get; }
