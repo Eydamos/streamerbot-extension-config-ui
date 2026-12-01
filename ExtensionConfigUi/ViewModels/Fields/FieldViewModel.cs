@@ -96,12 +96,21 @@ internal abstract class FieldViewModel : NodeViewModel
         return true;
     }
 
-    /// <summary>Sets the value that the window opens with. What the field holds now counts as "not changed".</summary>
+    /// <summary>
+    /// Sets the value that the window opens with. What the field holds now counts as "not changed". A value that breaks a rule
+    /// (for example one that is stored from an older description) shows its error at once. An empty required field does not:
+    /// it shows its error only after the user left it or tried to save.
+    /// </summary>
     public void Load(object? value)
     {
         LoadInput(value);
         _openState = CurrentState();
         _openValue = FindInputProblem() is null ? ReadValue() : null;
+        if (CheckInput() is { Code: not InputErrorCode.Required })
+        {
+            _isTouched = true;
+        }
+
         Refresh();
     }
 

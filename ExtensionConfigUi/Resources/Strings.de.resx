@@ -18,4 +18,17 @@
     <data name="error.selection.max" xml:space="preserve"><value>Wählen Sie höchstens {0} aus.</value></data>
     <data name="control.selected.none" xml:space="preserve"><value>Nichts ausgewählt</value></data>
     <data name="control.selected.count" xml:space="preserve"><value>{0} ausgewählt</value></data>
+    <data name="notice.unreadable" xml:space="preserve"><value>Die Variable „{0}“ enthält Daten, die diese Bibliothek nicht lesen kann. Beim Speichern wird zuerst eine Sicherung nach „{1}“ angelegt.</value></data>
+    <data name="notice.invalid" xml:space="preserve"><value>Der gespeicherte Wert von „{0}“ ist ungültig. Es wird der Standardwert angezeigt.</value></data>
+    <data name="notice.option.removed" xml:space="preserve"><value>Optionen von „{0}“, die es nicht mehr gibt, wurden entfernt: {1}.</value></data>
+    <data name="notice.out_of_range" xml:space="preserve"><value>Der gespeicherte Wert von „{0}“ passt nicht zu den Regeln des Feldes. Bitte prüfen Sie ihn.</value></data>
+    <data name="notice.version.unknown" xml:space="preserve"><value>Die gespeicherte Version fehlt oder ist ungültig.</value></data>
+    <data name="notice.version.newer" xml:space="preserve"><value>Die gespeicherte Konfiguration stammt von einer neueren Version ({0}). Beim Speichern können Werte verloren gehen.</value></data>
+    <data name="notice.version.mismatch" xml:space="preserve"><value>Die Werte (Version {0}) und das Schema (Version {1}) passen nicht zusammen. Ein Speichern wurde möglicherweise unterbrochen.</value></data>
+    <data name="notice.backup" xml:space="preserve"><value>Der alte Inhalt von „{0}“ wurde nach „{1}“ gesichert.</value></data>
+    <data name="notice.rollback" xml:space="preserve"><value>Das Schema „{0}“ konnte nicht wiederhergestellt werden: {1}</value></data>
+    <data name="notice.owner" xml:space="preserve"><value>Die Variable „{0}“ gehört „{1}“, nicht „{2}“.</value></data>
+    <data name="notice.owner.unknown" xml:space="preserve"><value>Die Variable „{0}“ enthält Daten unbekannter Herkunft, nicht von „{1}“.</value></data>
+    <data name="notice.version.updated" xml:space="preserve"><value>Die Konfiguration wurde auf Version {0} aktualisiert. Bitte prüfen Sie neue Felder.</value></data>
+    <data name="notice.version.major" xml:space="preserve"><value>Die Konfiguration hat sich grundlegend geändert (Version {0}). Bitte prüfen Sie alle Werte genau.</value></data>
 </root>
