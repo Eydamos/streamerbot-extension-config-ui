@@ -44,6 +44,8 @@
     <ItemGroup>
         <ProjectReference Include="..\ExtensionConfigUi\ExtensionConfigUi.csproj" />
         <ProjectReference Include="..\ExtensionConfigUi.Examples\ExtensionConfigUi.Examples.csproj" />
+        <!-- The sandbox is a program, but its samples are tested: every sample has to build and to open in the window. -->
+        <ProjectReference Include="..\ExtensionConfigUi.Sandbox\ExtensionConfigUi.Sandbox.csproj" />
     </ItemGroup>
 
     <!--
