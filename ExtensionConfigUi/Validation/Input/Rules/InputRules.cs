@@ -9,41 +9,56 @@ namespace ExtensionConfigUi.Validation.Input.Rules;
 /// <summary>
 /// Checks the value of a field against the rules of the field. The value has the type of the field, as in
 /// <c>ConfigValues</c>: <c>long</c>, <c>decimal</c>, <c>bool</c>, <c>string</c>, a list of strings, <c>TimeSpan</c> or
-/// <c>DateTime</c>. <c>null</c> means that the field is empty. A text that is no number never gets here, the parser
-/// finds it first.
+/// <c>DateTime</c>. A text that is no number never gets here, the parser finds it first.
 /// </summary>
 internal static class InputRules
 {
-    /// <summary>Returns the first error of the value, or <c>null</c> if the value is valid.</summary>
+    /// <summary>
+    /// Returns the first error of the value, or <c>null</c> if the value is valid. An empty value (no value, a text of
+    /// only spaces, no chosen option) is an error for a required field and valid for any other field. The other rules
+    /// only see values that are not empty.
+    /// </summary>
     public static InputError? Check(FieldNode field, object? value)
     {
         Guard.NotNull(field, nameof(field));
-        return field switch
-        {
-            TextFieldNode text => CheckText(text, (string?)value),
-            IntegerFieldNode integer => CheckNumber(integer, (long?)value, integer.Min, integer.Max, integer.Step),
-            DecimalFieldNode number => CheckNumber(number, (decimal?)value, number.Min, number.Max, number.Step),
-            BoolFieldNode => null,
-            ChoiceFieldNode choice => ChoiceInputRules.CheckChoice(choice, (string?)value),
-            MultiChoiceFieldNode multi => ChoiceInputRules.CheckMultiChoice(multi, (IReadOnlyList<string>?)value),
-            TimeFieldNode time => TemporalInputRules.CheckTime(time, (TimeSpan?)value),
-            DateFieldNode date => TemporalInputRules.CheckDate(date, (DateTime?)value),
-            DateTimeFieldNode dateTime => TemporalInputRules.CheckDateTime(dateTime, (DateTime?)value),
-            DurationFieldNode duration => TemporalInputRules.CheckDuration(duration, (TimeSpan?)value),
-            _ => throw new ArgumentException("Unknown type of field: " + field.GetType().Name, nameof(field)),
-        };
-    }
-
-    private static InputError? CheckText(TextFieldNode field, string? value) =>
-        field.Required && string.IsNullOrWhiteSpace(value) ? new InputError(InputErrorCode.Required, field.Key) : null;
-
-    private static InputError? CheckNumber(FieldNode field, decimal? value, decimal? min, decimal? max, decimal? step)
-    {
-        if (value is null)
+        if (IsEmpty(value))
         {
             return field.Required ? new InputError(InputErrorCode.Required, field.Key) : null;
         }
 
-        return NumberInputRules.Check(field.Key, value.Value, min, max, step);
+        return field switch
+        {
+            TextFieldNode or BoolFieldNode => null,
+            IntegerFieldNode integer => NumberInputRules.Check(
+                integer.Key,
+                (long)value!,
+                integer.Min,
+                integer.Max,
+                integer.Step
+            ),
+            DecimalFieldNode number => NumberInputRules.Check(
+                number.Key,
+                (decimal)value!,
+                number.Min,
+                number.Max,
+                number.Step
+            ),
+            ChoiceFieldNode choice => ChoiceInputRules.CheckChoice(choice, (string)value!),
+            MultiChoiceFieldNode multi => ChoiceInputRules.CheckMultiChoice(multi, (IReadOnlyList<string>)value!),
+            TimeFieldNode time => RangeRule.Check(time.Key, (TimeSpan)value!, time.Min, time.Max),
+            DateFieldNode date => RangeRule.Check(date.Key, ((DateTime)value!).Date, date.Min?.Date, date.Max?.Date),
+            DateTimeFieldNode dateTime => RangeRule.Check(dateTime.Key, (DateTime)value!, dateTime.Min, dateTime.Max),
+            DurationFieldNode duration => RangeRule.Check(duration.Key, (TimeSpan)value!, duration.Min, duration.Max),
+            _ => throw new ArgumentException("Unknown type of field: " + field.GetType().Name, nameof(field)),
+        };
     }
+
+    private static bool IsEmpty(object? value) =>
+        value switch
+        {
+            null => true,
+            string text => string.IsNullOrWhiteSpace(text),
+            IReadOnlyList<string> list => list.Count == 0,
+            _ => false,
+        };
 }
