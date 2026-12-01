@@ -12,8 +12,10 @@
     <!-- One number of a time or a duration (hours, minutes, ...) with arrows, and its name under the box. -->
     <StackPanel>
         <ui:NumberBox
-            Width="100"
+            Width="110"
+            Height="32"
             AutomationProperties.Name="{Binding Caption, RelativeSource={RelativeSource AncestorType=UserControl}}"
+            ClearButtonEnabled="False"
             MaxDecimalPlaces="0"
             Maximum="{Binding Maximum, RelativeSource={RelativeSource AncestorType=UserControl}}"
             Minimum="0"
