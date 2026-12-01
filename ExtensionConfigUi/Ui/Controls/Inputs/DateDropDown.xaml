@@ -13,11 +13,8 @@
         Text="{Binding Text, RelativeSource={RelativeSource AncestorType={x:Type inputs:DateDropDown}}}"
     >
         <inputs:DropDownBox.DropContent>
-            <Calendar
-                SelectedDate="{Binding Date, RelativeSource={RelativeSource AncestorType={x:Type inputs:DateDropDown}}, Mode=TwoWay}"
-                GotMouseCapture="OnCalendarGotMouseCapture"
-                SelectedDatesChanged="OnDayChosen"
-            />
+            <!-- The calendar is not in the tree of this control while it is in the pop-up, so a binding to Date finds no source. The code sets both. -->
+            <Calendar SelectedDatesChanged="OnDayChosen" />
         </inputs:DropDownBox.DropContent>
     </inputs:DropDownBox>
 </UserControl>

@@ -7,8 +7,10 @@
     xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
 >
     <!--
-        A closed field with a text that opens a pop-up with any content. The pop-up closes when the user clicks beside it. The pop-up
-        has a solid background (the default of the controls of Wpf.Ui is nearly transparent, so text behind it shows through).
+        A closed field with a text that opens a pop-up with any content. The pop-up closes when the user clicks beside it or leaves the
+        window (see the code). It does not use StaysOpen="False": that closes the pop-up when its content takes the mouse, for example a
+        calendar. The pop-up has a solid background (the default of the controls of Wpf.Ui is nearly transparent, so text behind it shows
+        through).
     -->
     <Grid>
         <!-- While the pop-up is open, the button is not clickable. Else a click on it closes the pop-up and opens it again. -->
@@ -24,6 +26,7 @@
             </ContentControl.Style>
             <ToggleButton
                 x:Name="Toggle"
+                Height="32"
                 HorizontalAlignment="Stretch"
                 HorizontalContentAlignment="Stretch"
                 IsChecked="{Binding IsOpen, ElementName=Root, Mode=TwoWay}"
@@ -48,13 +51,15 @@
             </ToggleButton>
         </ContentControl>
         <Popup
+            x:Name="DropPopup"
             AllowsTransparency="True"
             IsOpen="{Binding IsOpen, ElementName=Root, Mode=TwoWay}"
             Placement="Bottom"
             PlacementTarget="{Binding ElementName=Toggle}"
-            StaysOpen="False"
+            StaysOpen="True"
         >
             <Border
+                x:Name="PopupFrame"
                 MinWidth="{Binding ActualWidth, ElementName=Toggle}"
                 Margin="0,2,0,8"
                 Padding="8"
