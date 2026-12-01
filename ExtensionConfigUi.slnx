@@ -1,5 +1,6 @@
 <Solution>
     <Project Path="ExtensionConfigUi/ExtensionConfigUi.csproj" />
     <Project Path="ExtensionConfigUi.Examples/ExtensionConfigUi.Examples.csproj" />
+    <Project Path="ExtensionConfigUi.Sandbox/ExtensionConfigUi.Sandbox.csproj" />
     <Project Path="ExtensionConfigUi.Tests/ExtensionConfigUi.Tests.csproj" />
 </Solution>
