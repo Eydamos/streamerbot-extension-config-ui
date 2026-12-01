@@ -55,8 +55,8 @@ public class ApiSurfaceTests
     [Test]
     public void PublicTypes_AreExactlyTheExpectedList()
     {
-        string[] actual = Library
-            .GetExportedTypes()
+        string[] actual = LibraryTypes
+            .Exported(Library)
             .Select(type => type.FullName!)
             .OrderBy(name => name, StringComparer.Ordinal)
             .ToArray();
@@ -77,8 +77,8 @@ public class ApiSurfaceTests
             "ExtensionConfigUi.Internal",
         };
 
-        var leaked = Library
-            .GetExportedTypes()
+        var leaked = LibraryTypes
+            .Exported(Library)
             .Where(type => internalNamespaces.Contains(type.Namespace))
             .Select(type => type.FullName!)
             .ToList();
@@ -90,7 +90,7 @@ public class ApiSurfaceTests
     public void PublicTypes_HaveNoPublicSettersAndNoPublicFields()
     {
         var violations = new List<string>();
-        foreach (Type type in Library.GetExportedTypes())
+        foreach (Type type in LibraryTypes.Exported(Library))
         {
             const BindingFlags flags =
                 BindingFlags.Public | BindingFlags.Instance | BindingFlags.Static | BindingFlags.DeclaredOnly;
@@ -114,7 +114,7 @@ public class ApiSurfaceTests
     public void BuilderBaseClasses_CannotBeInheritedFromOutsideTheLibrary()
     {
         foreach (
-            Type type in Library.GetExportedTypes().Where(type => type.IsClass && type.IsAbstract && !type.IsSealed)
+            Type type in LibraryTypes.Exported(Library).Where(type => type.IsClass && type.IsAbstract && !type.IsSealed)
         )
         {
             bool hasVisibleConstructor = type.GetConstructors(

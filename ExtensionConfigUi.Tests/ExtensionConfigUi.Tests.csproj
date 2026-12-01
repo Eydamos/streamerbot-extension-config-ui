@@ -17,6 +17,8 @@
         <Threshold>90</Threshold>
         <ThresholdType>line,branch</ThresholdType>
         <ThresholdStat>total</ThresholdStat>
+        <!-- The window code is not unit-testable. It holds no logic, see UiBoundaryTests. -->
+        <Exclude>[ExtensionConfigUi]ExtensionConfigUi.Ui.*</Exclude>
     </PropertyGroup>
 
     <ItemGroup>
@@ -59,6 +61,13 @@
         <!-- The host interface of CPH, for the tests of CphVariableStore. -->
         <Reference Include="Streamer.bot.Plugin.Interface">
             <HintPath>$(StreamerBotDir)\Streamer.bot.Plugin.Interface.dll</HintPath><Private>True</Private>
+        </Reference>
+        <!-- The window of the library uses Wpf.Ui. The tests open it on a thread of their own, without an application. -->
+        <Reference Include="Wpf.Ui">
+            <HintPath>$(StreamerBotDir)\Wpf.Ui.dll</HintPath><Private>True</Private>
+        </Reference>
+        <Reference Include="Wpf.Ui.Abstractions">
+            <HintPath>$(StreamerBotDir)\Wpf.Ui.Abstractions.dll</HintPath><Private>True</Private>
         </Reference>
         <!-- Semver.dll needs Microsoft.Extensions.Primitives. Referencing it generates the binding redirect in the test config. -->
         <Reference Include="Microsoft.Extensions.Primitives">
