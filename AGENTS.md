@@ -47,3 +47,15 @@ The build and `scripts/format.sh` enforce naming, `var`, namespaces, usings and 
 
 - Use the JetBrains (Rider) MCP tools for each refactoring, for example to rename a symbol or to move a type to another
   namespace. They update all references. Do not change the references by hand or with text replacement.
+- Use these tools for other refactorings: `safe_delete` to remove a symbol, `change_api_signature` to change a method
+  signature, and `extract_method`, `extract_interface` and `extract_base_class` to extract code.
+
+## Code analysis
+
+- Use the JetBrains (Rider) MCP tools to find code. They know the types of the solution, so they are more exact than a
+  text search.
+    - `find_usages` and `find_implementations` show where a symbol is used or implemented. Use them before you change or
+      delete a public member.
+    - `get_symbol_info` and `get_class_hierarchy` explain a symbol and its base types.
+    - `search_symbol` finds a type or member by name. Use it to reuse existing types and helpers.
+- Use `get_file_problems` after you edit a file. It shows compiler errors and inspection warnings without a full build.
