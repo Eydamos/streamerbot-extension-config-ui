@@ -90,6 +90,32 @@ The first command checks the pages (missing example files or regions, broken lin
 sidebar), the second runs the tests of the checker. The same checks run in CI for every pull request that touches
 `docs/wiki`, `ExtensionConfigUi.Examples` or `scripts/wiki`.
 
+## Texts and translations
+
+The texts that the library shows itself (buttons, messages, dialogs) are in `ExtensionConfigUi/Resources`. There is one
+file for each language: `Strings.resx` is English (the reference language) and `Strings.de.resx` is German. All
+languages are embedded in `ExtensionConfigUi.dll`. There are no extra files and no satellite DLLs.
+
+**Add a new text:**
+
+1. Add a constant to the class of its area in `ExtensionConfigUi/Text/Ui/Keys` (for example `ButtonKeys`). The key uses
+   lowercase letters, digits and dots, for example `button.save`. Use an underscore between the words of one part, for
+   example `error.number.not_whole`.
+2. Add the text with the same key to `Strings.resx` and to `Strings.de.resx`. Use `{0}`, `{1}` for values. Every
+   language must use the same placeholders.
+3. Read the text with `UiText.Get(Key)`. Do not write texts in the code.
+
+**Add a new language:**
+
+1. Copy `Strings.resx` to `Strings.<culture>.resx` in the same folder. The culture is a language code such as `fr` or
+   `pt-BR`.
+2. Translate the values. Do not change the keys or the placeholders.
+3. Open a pull request. The new file needs no other change.
+
+A language can be incomplete. The library then shows the English text for each missing key. German must be complete. The
+tests in `ExtensionConfigUi.Tests/Text/Ui/Resources` check the files: a valid culture name, the same placeholders as
+English, no empty texts and no key that English does not have.
+
 ## Commit messages
 
 Commits follow [Conventional Commits](https://www.conventionalcommits.org): `<type>[(scope)][!]: <description>`, for
