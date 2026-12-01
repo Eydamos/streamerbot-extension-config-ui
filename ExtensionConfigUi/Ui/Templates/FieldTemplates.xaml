@@ -71,7 +71,11 @@
     <!-- The button that empties an optional field. -->
     <DataTemplate x:Key="ClearButton">
         <ui:Button
+            Width="32"
+            Height="32"
             Margin="8,0,0,0"
+            Padding="0"
+            VerticalAlignment="Top"
             Appearance="Transparent"
             AutomationProperties.Name="{Binding ClearText}"
             Command="{Binding ClearCommand}"
@@ -142,45 +146,63 @@
 
     <DataTemplate DataType="{x:Type fields:TextFieldViewModel}">
         <ContentControl Style="{StaticResource FieldFrame}">
-            <!--
-                The text box of Wpf.Ui has a scroll viewer without a scroll bar. So the box grows with its text, and this scroll viewer limits
-                its height and shows the scroll bar.
-            -->
-            <Grid>
-                <ScrollViewer
-                    MaxHeight="{Binding MaxLines, Converter={StaticResource LinesToHeight}}"
-                    behaviors:ForwardMouseWheel.Enabled="True"
-                    VerticalScrollBarVisibility="Auto"
-                >
-                    <ui:TextBox
-                        AcceptsReturn="{Binding IsMultiline}"
-                        AutomationProperties.HelpText="{Binding Help}"
-                        AutomationProperties.Name="{Binding Label}"
-                        MinLines="{Binding MinLines}"
-                        Text="{Binding Value, UpdateSourceTrigger=PropertyChanged}"
-                        TextWrapping="{Binding IsMultiline, Converter={StaticResource WrapIfTrue}}"
-                    />
-                </ScrollViewer>
-                <!-- In a long text the button would scroll away, so it stays in the corner of the box, left of the scroll bar. -->
+            <DockPanel LastChildFill="True">
+                <!-- Next to a text of one line. A multiline text has the button in its corner (below). -->
                 <ContentControl
-                    Margin="0,4,24,0"
-                    HorizontalAlignment="Right"
-                    VerticalAlignment="Top"
                     Content="{Binding}"
                     ContentTemplate="{StaticResource ClearButton}"
+                    DockPanel.Dock="Right"
                 >
                     <ContentControl.Style>
                         <Style TargetType="ContentControl">
-                            <Setter Property="Visibility" Value="Collapsed" />
                             <Style.Triggers>
                                 <DataTrigger Binding="{Binding IsMultiline}" Value="True">
-                                    <Setter Property="Visibility" Value="Visible" />
+                                    <Setter Property="Visibility" Value="Collapsed" />
                                 </DataTrigger>
                             </Style.Triggers>
                         </Style>
                     </ContentControl.Style>
                 </ContentControl>
-            </Grid>
+                <!--
+                    The text box of Wpf.Ui has a scroll viewer without a scroll bar. So the box grows with its text, and this scroll viewer limits
+                    its height and shows the scroll bar.
+                -->
+                <Grid>
+                    <ScrollViewer
+                        MaxHeight="{Binding MaxLines, Converter={StaticResource LinesToHeight}}"
+                        behaviors:ForwardMouseWheel.Enabled="True"
+                        VerticalScrollBarVisibility="Auto"
+                    >
+                        <ui:TextBox
+                            AcceptsReturn="{Binding IsMultiline}"
+                            AutomationProperties.HelpText="{Binding Help}"
+                            AutomationProperties.Name="{Binding Label}"
+                            MinLines="{Binding MinLines}"
+                            Text="{Binding Value, UpdateSourceTrigger=PropertyChanged}"
+                            TextWrapping="{Binding IsMultiline, Converter={StaticResource WrapIfTrue}}"
+                        />
+                    </ScrollViewer>
+                    <!-- In a long text the button would scroll away, so it stays in the corner of the box, left of the scroll bar. -->
+                    <ContentControl
+                        Margin="0,4,24,0"
+                        HorizontalAlignment="Right"
+                        VerticalAlignment="Top"
+                        Content="{Binding}"
+                        ContentTemplate="{StaticResource ClearButton}"
+                    >
+                        <ContentControl.Style>
+                            <Style TargetType="ContentControl">
+                                <Setter Property="Visibility" Value="Collapsed" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding IsMultiline}" Value="True">
+                                        <Setter Property="Visibility" Value="Visible" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </ContentControl.Style>
+                    </ContentControl>
+                </Grid>
+            </DockPanel>
         </ContentControl>
     </DataTemplate>
 
@@ -288,25 +310,32 @@
 
     <DataTemplate DataType="{x:Type choices:MultiChoiceFieldViewModel}">
         <ContentControl Style="{StaticResource FieldFrame}">
-            <ContentControl Content="{Binding}">
-                <ContentControl.Style>
-                    <Style TargetType="ContentControl">
-                        <!-- The default is set here, not on the element: a value on the element would win over the trigger. -->
-                        <Setter
-                            Property="ContentTemplate"
-                            Value="{StaticResource OptionDropDown}"
-                        />
-                        <Style.Triggers>
-                            <DataTrigger Binding="{Binding AsList}" Value="True">
-                                <Setter
-                                    Property="ContentTemplate"
-                                    Value="{StaticResource OptionList}"
-                                />
-                            </DataTrigger>
-                        </Style.Triggers>
-                    </Style>
-                </ContentControl.Style>
-            </ContentControl>
+            <DockPanel LastChildFill="True">
+                <ContentControl
+                    Content="{Binding}"
+                    ContentTemplate="{StaticResource ClearButton}"
+                    DockPanel.Dock="Right"
+                />
+                <ContentControl Content="{Binding}">
+                    <ContentControl.Style>
+                        <Style TargetType="ContentControl">
+                            <!-- The default is set here, not on the element: a value on the element would win over the trigger. -->
+                            <Setter
+                                Property="ContentTemplate"
+                                Value="{StaticResource OptionDropDown}"
+                            />
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding AsList}" Value="True">
+                                    <Setter
+                                        Property="ContentTemplate"
+                                        Value="{StaticResource OptionList}"
+                                    />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </ContentControl.Style>
+                </ContentControl>
+            </DockPanel>
         </ContentControl>
     </DataTemplate>
 
@@ -324,19 +353,13 @@
 
     <DataTemplate DataType="{x:Type temporal:DateFieldViewModel}">
         <ContentControl Style="{StaticResource FieldFrame}">
-            <DockPanel LastChildFill="True">
+            <StackPanel Orientation="Horizontal">
+                <inputs:DateDropDown Date="{Binding Date, Mode=TwoWay}" Text="{Binding DateText}" />
                 <ContentControl
                     Content="{Binding}"
                     ContentTemplate="{StaticResource ClearButton}"
-                    DockPanel.Dock="Right"
                 />
-                <inputs:DateDropDown
-                    Width="200"
-                    HorizontalAlignment="Left"
-                    Date="{Binding Date, Mode=TwoWay}"
-                    Text="{Binding DateText}"
-                />
-            </DockPanel>
+            </StackPanel>
         </ContentControl>
     </DataTemplate>
 
@@ -344,7 +367,6 @@
         <ContentControl Style="{StaticResource FieldFrame}">
             <StackPanel Orientation="Horizontal">
                 <inputs:DateDropDown
-                    Width="200"
                     Margin="0,0,16,0"
                     VerticalAlignment="Top"
                     Date="{Binding Date, Mode=TwoWay}"
@@ -352,7 +374,6 @@
                 />
                 <ContentControl Content="{Binding}" ContentTemplate="{StaticResource TimeParts}" />
                 <ContentControl
-                    VerticalAlignment="Top"
                     Content="{Binding}"
                     ContentTemplate="{StaticResource ClearButton}"
                 />

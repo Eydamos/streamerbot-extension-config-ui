@@ -254,8 +254,13 @@ public class FieldTemplatesSmokeTests
                 .Where(button => button.ToolTip as string == "Clear" && button.IsVisible)
                 .ToList();
 
-            // The optional fields of the test config: the multiline text and the choice. A one-line text, a multiple choice and the others have no button.
-            Assert.That(buttons, Has.Count.EqualTo(2));
+            // The optional fields of the test config: the multiline text, the choice and the multiple choice as a list. The others are required.
+            Assert.That(buttons, Has.Count.EqualTo(3));
+            Assert.That(
+                buttons.All(button => button.Width == 32 && button.Height == 32),
+                Is.True,
+                "the buttons are square"
+            );
             Assert.That(buttons.Any(button => button.HorizontalAlignment != HorizontalAlignment.Stretch), Is.True);
             window.Close();
         });

@@ -8,6 +8,7 @@
     <!-- A closed field that shows the day as text and opens a calendar. The calendar closes when a day is chosen. -->
     <inputs:DropDownBox
         x:Name="Dropdown"
+        Width="160"
         Symbol="CalendarLtr24"
         Text="{Binding Text, RelativeSource={RelativeSource AncestorType={x:Type inputs:DateDropDown}}}"
     >

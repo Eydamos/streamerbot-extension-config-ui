@@ -25,7 +25,7 @@
             <ToggleButton
                 x:Name="Toggle"
                 HorizontalAlignment="Stretch"
-                HorizontalContentAlignment="Left"
+                HorizontalContentAlignment="Stretch"
                 IsChecked="{Binding IsOpen, ElementName=Root, Mode=TwoWay}"
             >
                 <Grid>
