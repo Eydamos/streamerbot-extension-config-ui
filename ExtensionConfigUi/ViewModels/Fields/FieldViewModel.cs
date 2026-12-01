@@ -1,11 +1,14 @@
 using System.Collections.Generic;
 using System.Linq;
+using System.Windows.Input;
 using ExtensionConfigUi.Internal;
 using ExtensionConfigUi.Model.Fields;
 using ExtensionConfigUi.Text.Ui;
+using ExtensionConfigUi.Text.Ui.Keys;
 using ExtensionConfigUi.Validation.Input.Errors;
 using ExtensionConfigUi.Validation.Input.Rules;
 using ExtensionConfigUi.ViewModels.Structure;
+using ExtensionConfigUi.ViewModels.Support;
 
 namespace ExtensionConfigUi.ViewModels.Fields;
 
@@ -22,6 +25,7 @@ internal abstract class FieldViewModel : NodeViewModel
     private StoredBaseline? _baseline;
     private object? _openState;
     private object? _openValue;
+    private ICommand? _clearCommand;
 
     protected FieldViewModel(FieldNode node, UiText text)
         : base(Guard.NotNull(node, nameof(node)).Key)
@@ -77,6 +81,15 @@ internal abstract class FieldViewModel : NodeViewModel
     public bool DiffersFromStored =>
         _baseline is null || _baseline.WasReplaced || !StateEquals(CurrentState(), _baseline.Value);
 
+    /// <summary>The window shows a button that empties the field. Only an optional field has it, a required field must keep a value.</summary>
+    public bool CanClear => !Required;
+
+    /// <summary>The text of the button that empties the field (the tool tip).</summary>
+    public string ClearText => Texts.Get(ControlKeys.ClearButton);
+
+    /// <summary>Empties the field. The button of <see cref="CanClear"/> runs it.</summary>
+    public ICommand ClearCommand => _clearCommand ??= new RelayCommand(Clear);
+
     /// <summary>The value at the time the window opened, or <c>null</c> if the field was empty or not valid.</summary>
     public object? OpenValue => _openValue;
 
@@ -95,6 +108,9 @@ internal abstract class FieldViewModel : NodeViewModel
         value = ReadValue();
         return true;
     }
+
+    /// <summary>Empties the field. A type of field that cannot be empty (text, bool, multiple choice) does nothing.</summary>
+    public virtual void Clear() { }
 
     /// <summary>
     /// Sets the value that the window opens with. What the field holds now counts as "not changed". A value that breaks a rule

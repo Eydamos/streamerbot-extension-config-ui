@@ -6,4 +6,16 @@ internal static class ControlKeys
     public const string NothingSelected = "control.selected.none";
 
     public const string SelectedCount = "control.selected.count";
+
+    public const string SearchPlaceholder = "control.search";
+
+    public const string UnitDays = "control.unit.days";
+
+    public const string UnitHours = "control.unit.hours";
+
+    public const string UnitMinutes = "control.unit.minutes";
+
+    public const string UnitSeconds = "control.unit.seconds";
+
+    public const string ClearButton = "control.clear";
 }

@@ -1,3 +1,4 @@
+using System;
 using ExtensionConfigUi.Model.Fields;
 using ExtensionConfigUi.Text.Ui;
 
@@ -16,6 +17,14 @@ internal sealed class TextFieldViewModel : FieldViewModel
 
     /// <summary>The number of lines of a multiline text, or <c>null</c> for a text of one line.</summary>
     public int? MultilineLines { get; }
+
+    public bool IsMultiline => MultilineLines.HasValue;
+
+    /// <summary>The height of the box in lines: the lines of the author, or 1 for a text of one line.</summary>
+    public int MinLines => MultilineLines ?? 1;
+
+    /// <summary>The box grows with the text up to this number of lines, then it scrolls: twice the lines, but at least 10.</summary>
+    public int MaxLines => MultilineLines.HasValue ? Math.Max(2 * MultilineLines.Value, 10) : 1;
 
     public string Value
     {

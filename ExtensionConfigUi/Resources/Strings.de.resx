@@ -31,4 +31,10 @@
     <data name="notice.owner.unknown" xml:space="preserve"><value>Die Variable „{0}“ enthält Daten unbekannter Herkunft, nicht von „{1}“.</value></data>
     <data name="notice.version.updated" xml:space="preserve"><value>Die Konfiguration wurde auf Version {0} aktualisiert. Bitte prüfen Sie neue Felder.</value></data>
     <data name="notice.version.major" xml:space="preserve"><value>Die Konfiguration hat sich grundlegend geändert (Version {0}). Bitte prüfen Sie alle Werte genau.</value></data>
+    <data name="control.search" xml:space="preserve"><value>Suchen</value></data>
+    <data name="control.unit.days" xml:space="preserve"><value>Tage</value></data>
+    <data name="control.unit.hours" xml:space="preserve"><value>Stunden</value></data>
+    <data name="control.unit.minutes" xml:space="preserve"><value>Minuten</value></data>
+    <data name="control.unit.seconds" xml:space="preserve"><value>Sekunden</value></data>
+    <data name="control.clear" xml:space="preserve"><value>Leeren</value></data>
 </root>

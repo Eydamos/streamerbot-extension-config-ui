@@ -25,7 +25,7 @@ internal sealed class DateFieldViewModel : FieldViewModel
     }
 
     /// <summary>Empties the date. Only an optional field has a button for it.</summary>
-    public void Clear() => Date = null;
+    public override void Clear() => Date = null;
 
     protected override string InputSignature =>
         _date?.ToString("o", System.Globalization.CultureInfo.InvariantCulture) ?? string.Empty;

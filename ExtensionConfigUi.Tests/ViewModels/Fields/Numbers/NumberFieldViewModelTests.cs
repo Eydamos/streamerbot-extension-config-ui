@@ -243,6 +243,18 @@ public class NumberFieldViewModelTests
     }
 
     [Test]
+    public void ClearCommand_EmptiesTheInput()
+    {
+        NumberFieldViewModel field = Integer(5L, required: false);
+
+        field.ClearCommand.Execute(null);
+
+        Assert.That(field.InputText, Is.Empty);
+        Assert.That(field.CanClear, Is.True);
+        Assert.That(Integer(5L).CanClear, Is.False);
+    }
+
+    [Test]
     public void MinAndMax_AreTheLimitsOfTheField()
     {
         NumberFieldViewModel field = Integer(1L, min: 2, max: 9);
