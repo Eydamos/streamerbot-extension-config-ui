@@ -43,6 +43,30 @@ public class InputParserTests
         Assert.That(InputParser.ParseInteger(text, CultureInfo.GetCultureInfo(culture)).IsValid, Is.False);
     }
 
+    // The group separator is set here, so the tests do not depend on the culture data of Windows.
+    private static CultureInfo WithGroupSeparator(string separator)
+    {
+        var culture = (CultureInfo)_english.Clone();
+        culture.NumberFormat.NumberGroupSeparator = separator;
+        return culture;
+    }
+
+    [TestCase("\u00A0", "1 000")]
+    [TestCase("\u00A0", "1\u202F000")]
+    [TestCase("\u202F", "1 000")]
+    [TestCase("\u202F", "1\u00A0000")]
+    public void ParseInteger_TreatsEverySpaceAsASpaceSeparator(string separator, string text)
+    {
+        Assert.That(InputParser.ParseInteger(text, WithGroupSeparator(separator)).Value, Is.EqualTo(1000L));
+    }
+
+    [TestCase("\u00A0", "1 00")]
+    [TestCase("\u202F", "1\u00A000")]
+    public void ParseInteger_ChecksTheGroupsWithAnySpace(string separator, string text)
+    {
+        Assert.That(InputParser.ParseInteger(text, WithGroupSeparator(separator)).IsValid, Is.False);
+    }
+
     [TestCase("")]
     [TestCase("   ")]
     [TestCase(null)]

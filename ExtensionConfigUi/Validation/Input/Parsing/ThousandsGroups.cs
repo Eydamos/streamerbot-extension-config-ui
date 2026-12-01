@@ -37,6 +37,18 @@ internal static class ThousandsGroups
         return true;
     }
 
+    /// <summary>
+    /// If the group separator is a space (a no-break space in most cultures), every space that a user can type or paste
+    /// becomes that separator. Without this, <c>1 00</c> skips the check of the groups and .NET reads it as 100.
+    /// </summary>
+    public static string UnifySpaces(string text, NumberFormatInfo format)
+    {
+        string separator = format.NumberGroupSeparator;
+        return separator.Length == 1 && char.IsWhiteSpace(separator[0])
+            ? text.Replace(' ', separator[0]).Replace('\u00A0', separator[0]).Replace('\u202F', separator[0])
+            : text;
+    }
+
     private static string WithoutSign(string text, NumberFormatInfo format)
     {
         foreach (string sign in new[] { format.NegativeSign, format.PositiveSign })

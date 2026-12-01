@@ -56,11 +56,19 @@ public class InputErrorTextTests
     }
 
     [Test]
-    public void Of_ShowsLongDurationsWithDays()
+    public void Of_ShowsLongDurationsInTotalHours()
     {
-        var error = new InputError(InputErrorCode.AboveMax, "k", new TimeSpan(1, 2, 0, 0));
+        var error = new InputError(InputErrorCode.AboveMax, "k", new TimeSpan(1, 6, 0, 0));
 
-        Assert.That(InputErrorText.Of(English, error), Is.EqualTo("Must be at most 1.02:00:00."));
+        Assert.That(InputErrorText.Of(English, error), Is.EqualTo("Must be at most 30:00."));
+    }
+
+    [Test]
+    public void Of_ShowsSecondsOnlyIfTheyAreNotZero()
+    {
+        var error = new InputError(InputErrorCode.AboveMax, "k", new TimeSpan(100, 5, 30));
+
+        Assert.That(InputErrorText.Of(English, error), Is.EqualTo("Must be at most 100:05:30."));
     }
 
     [Test]

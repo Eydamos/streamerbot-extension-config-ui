@@ -22,6 +22,7 @@ internal static class InputParser
             return ParseResult<long>.Of(null);
         }
 
+        trimmed = ThousandsGroups.UnifySpaces(trimmed, culture.NumberFormat);
         return
             ThousandsGroups.AreValid(trimmed, culture.NumberFormat)
             && long.TryParse(trimmed, _wholeNumber, culture, out long value)

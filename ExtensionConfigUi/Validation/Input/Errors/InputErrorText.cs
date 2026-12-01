@@ -45,6 +45,10 @@ internal static class InputErrorText
             _ => arg,
         };
 
-    private static string FormatTime(TimeSpan time, CultureInfo culture) =>
-        time.Days == 0 && time.Seconds == 0 ? time.ToString(@"hh\:mm", culture) : time.ToString("c", culture);
+    // Total hours, because a duration without days is typed as hours only: 30:00 and not 1.06:00:00.
+    private static string FormatTime(TimeSpan time, CultureInfo culture)
+    {
+        string text = string.Format(culture, "{0:00}:{1:00}", (long)time.TotalHours, time.Minutes);
+        return time.Seconds == 0 ? text : text + time.ToString(@"\:ss", culture);
+    }
 }

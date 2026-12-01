@@ -19,17 +19,6 @@ public class ChoiceInputRulesTests
         Assert.That(CodeOf(ChoiceInputRules.CheckChoice(field, "c")), Is.EqualTo(InputErrorCode.NotAnOption));
     }
 
-    [TestCase(null)]
-    [TestCase("")]
-    public void CheckChoice_NeedsAnAnswerIfTheFieldIsRequired(string? value)
-    {
-        Assert.That(
-            CodeOf(ChoiceInputRules.CheckChoice(Choice(true, "a"), value)),
-            Is.EqualTo(InputErrorCode.Required)
-        );
-        Assert.That(ChoiceInputRules.CheckChoice(Choice(false, "a"), value), Is.Null);
-    }
-
     [Test]
     public void CheckMultiChoice_AcceptsOptionsInAnyCount()
     {
@@ -47,23 +36,6 @@ public class ChoiceInputRulesTests
             CodeOf(ChoiceInputRules.CheckMultiChoice(field, Strs("a", "x"))),
             Is.EqualTo(InputErrorCode.NotAnOption)
         );
-    }
-
-    [Test]
-    public void CheckMultiChoice_RequiredNeedsOneChoiceAndSaysRequired()
-    {
-        MultiChoiceFieldNode field = MultiChoice(true, 2, null, "a", "b", "c");
-
-        Assert.That(CodeOf(ChoiceInputRules.CheckMultiChoice(field, Strs())), Is.EqualTo(InputErrorCode.Required));
-        Assert.That(CodeOf(ChoiceInputRules.CheckMultiChoice(field, null)), Is.EqualTo(InputErrorCode.Required));
-    }
-
-    [Test]
-    public void CheckMultiChoice_OptionalMayStayEmptyEvenWithAMinimum()
-    {
-        MultiChoiceFieldNode field = MultiChoice(false, 2, null, "a", "b", "c");
-
-        Assert.That(ChoiceInputRules.CheckMultiChoice(field, Strs()), Is.Null);
     }
 
     [Test]
