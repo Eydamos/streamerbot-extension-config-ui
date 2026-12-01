@@ -264,6 +264,7 @@ public class ValuesReaderTests
         Assert.That((IReadOnlyList<string>)result.Values["tags"]!, Is.EqualTo(Strs("a", "c")), "option order");
         AssertOnlyWarning(result, ConfigWarningCode.OptionRemoved, "tags");
         Assert.That(result.Warnings[0].Message, Does.Contain("'gone'").And.Contain("'old'"));
+        Assert.That(string.Join("|", result.Warnings[0].Args), Is.EqualTo("gone|old"));
     }
 
     [Test]
