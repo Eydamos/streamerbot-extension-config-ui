@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Text;
 using ExtensionConfigUi.Internal;
 
-namespace ExtensionConfigUi.Api;
+namespace ExtensionConfigUi.Api.Exceptions;
 
 /// <summary>
 /// Thrown when a config description is invalid. <see cref="Problems"/> lists every problem; for a problem that the

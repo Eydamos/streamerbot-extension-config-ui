@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
 using ExtensionConfigUi.Api;
+using ExtensionConfigUi.Api.Exceptions;
 using ExtensionConfigUi.Model.Fields;
 
 namespace ExtensionConfigUi.Snapshot;

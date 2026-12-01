@@ -1,5 +1,6 @@
 using System;
 using ExtensionConfigUi.Api;
+using ExtensionConfigUi.Api.Exceptions;
 using ExtensionConfigUi.Internal;
 using ExtensionConfigUi.Text;
 

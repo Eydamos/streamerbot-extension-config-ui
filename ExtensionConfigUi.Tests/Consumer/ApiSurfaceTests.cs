@@ -5,6 +5,7 @@ using System.Reflection;
 using ExtensionConfigUi.Api;
 using ExtensionConfigUi.Api.Builders.Containers;
 using ExtensionConfigUi.Api.Builders.Fields;
+using ExtensionConfigUi.Api.Exceptions;
 using ExtensionConfigUi.Internal;
 using NUnit.Framework;
 
@@ -36,16 +37,16 @@ public class ApiSurfaceTests
         "ExtensionConfigUi.Api.Builders.Fields.ValueFieldBuilder`1",
         "ExtensionConfigUi.Api.ConfigBuilder",
         "ExtensionConfigUi.Api.ConfigDefinition",
-        "ExtensionConfigUi.Api.ConfigDefinitionException",
-        "ExtensionConfigUi.Api.ConfigEmptyValueException",
-        "ExtensionConfigUi.Api.ConfigException",
-        "ExtensionConfigUi.Api.ConfigKeyException",
-        "ExtensionConfigUi.Api.ConfigNotFoundException",
         "ExtensionConfigUi.Api.ConfigProblem",
-        "ExtensionConfigUi.Api.ConfigTypeException",
-        "ExtensionConfigUi.Api.ConfigUnreadableException",
         "ExtensionConfigUi.Api.ConfigWarning",
         "ExtensionConfigUi.Api.ConfigWarningCode",
+        "ExtensionConfigUi.Api.Exceptions.ConfigDefinitionException",
+        "ExtensionConfigUi.Api.Exceptions.ConfigEmptyValueException",
+        "ExtensionConfigUi.Api.Exceptions.ConfigException",
+        "ExtensionConfigUi.Api.Exceptions.ConfigKeyException",
+        "ExtensionConfigUi.Api.Exceptions.ConfigNotFoundException",
+        "ExtensionConfigUi.Api.Exceptions.ConfigTypeException",
+        "ExtensionConfigUi.Api.Exceptions.ConfigUnreadableException",
     };
 
     private static Assembly Library => typeof(Guard).Assembly;

@@ -2,6 +2,7 @@ using System;
 using System.Globalization;
 using System.Threading;
 using ExtensionConfigUi.Api;
+using ExtensionConfigUi.Api.Exceptions;
 using ExtensionConfigUi.Model.Fields;
 using ExtensionConfigUi.Snapshot;
 using ExtensionConfigUi.Tests.Json;

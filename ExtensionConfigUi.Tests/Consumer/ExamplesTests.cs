@@ -18,7 +18,12 @@ namespace ExtensionConfigUi.Tests.Consumer;
 [TestFixture]
 public class ExamplesTests
 {
-    private static readonly string[] _allowedUsings = { "using System;", "using ExtensionConfigUi.Api;" };
+    private static readonly string[] _allowedUsings =
+    {
+        "using System;",
+        "using ExtensionConfigUi.Api;",
+        "using ExtensionConfigUi.Api.Exceptions;",
+    };
     private static readonly Assembly _examples = typeof(DescribingAConfig).Assembly;
 
     private static IEnumerable<MethodInfo> ExampleMethods() =>

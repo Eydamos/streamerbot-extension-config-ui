@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using ExtensionConfigUi.Api;
+using ExtensionConfigUi.Api.Exceptions;
 using ExtensionConfigUi.Validation;
 using NUnit.Framework;
 

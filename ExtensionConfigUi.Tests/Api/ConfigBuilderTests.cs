@@ -4,6 +4,7 @@ using System.Linq;
 using System.Reflection;
 using ExtensionConfigUi.Api;
 using ExtensionConfigUi.Api.Builders.Containers;
+using ExtensionConfigUi.Api.Exceptions;
 using ExtensionConfigUi.Model.Containers;
 using ExtensionConfigUi.Model.Fields;
 using ExtensionConfigUi.Validation;

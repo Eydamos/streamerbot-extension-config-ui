@@ -1,8 +1,9 @@
 using System;
 using ExtensionConfigUi.Api;
+using ExtensionConfigUi.Api.Exceptions;
 using NUnit.Framework;
 
-namespace ExtensionConfigUi.Tests.Api;
+namespace ExtensionConfigUi.Tests.Api.Exceptions;
 
 [TestFixture]
 public class ReaderExceptionTests
