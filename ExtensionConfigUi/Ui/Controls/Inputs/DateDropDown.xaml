@@ -8,11 +8,13 @@
     <!-- A closed field that shows the day as text and opens a calendar. The calendar closes when a day is chosen. -->
     <inputs:DropDownBox
         x:Name="Dropdown"
+        Symbol="CalendarLtr24"
         Text="{Binding Text, RelativeSource={RelativeSource AncestorType={x:Type inputs:DateDropDown}}}"
     >
         <inputs:DropDownBox.DropContent>
             <Calendar
                 SelectedDate="{Binding Date, RelativeSource={RelativeSource AncestorType={x:Type inputs:DateDropDown}}, Mode=TwoWay}"
+                GotMouseCapture="OnCalendarGotMouseCapture"
                 SelectedDatesChanged="OnDayChosen"
             />
         </inputs:DropDownBox.DropContent>

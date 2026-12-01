@@ -1,6 +1,8 @@
 using System;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
+using System.Windows.Input;
 
 namespace ExtensionConfigUi.Ui.Controls.Inputs;
 
@@ -36,6 +38,16 @@ internal sealed partial class DateDropDown : UserControl
     {
         get => (string)GetValue(TextProperty);
         set => SetValue(TextProperty, value);
+    }
+
+    // A calendar takes the mouse when a day is pressed. In a pop-up that closes the pop-up before the day is chosen, so the first click
+    // does nothing. The capture is released, the pop-up closes when the day is chosen.
+    private void OnCalendarGotMouseCapture(object sender, MouseEventArgs e)
+    {
+        if (e.OriginalSource is CalendarDayButton or CalendarItem)
+        {
+            ((UIElement)e.OriginalSource).ReleaseMouseCapture();
+        }
     }
 
     private void OnDayChosen(object sender, SelectionChangedEventArgs e)

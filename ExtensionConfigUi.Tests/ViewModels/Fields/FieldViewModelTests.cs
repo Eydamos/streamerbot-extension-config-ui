@@ -239,17 +239,21 @@ public class FieldViewModelTests
     }
 
     [Test]
-    public void Clear_OfATextDoesNothing_AndAnOptionalFieldCanBeCleared()
+    public void Clear_EmptiesAnOptionalTextButNotARequiredOne()
     {
-        TextFieldViewModel field = Required("x");
+        TextFieldViewModel required = Required("x");
+        var optional = new TextFieldViewModel(TextOf(false), English);
+        optional.Load("y");
 
-        field.ClearCommand.Execute(null);
+        required.ClearCommand.Execute(null);
+        optional.ClearCommand.Execute(null);
 
-        Assert.That(field.Value, Is.EqualTo("x"));
-        Assert.That(field.CanClear, Is.False, "a required field has no button");
-        Assert.That(new TextFieldViewModel(TextOf(false), English).CanClear, Is.True);
-        Assert.That(field.ClearCommand, Is.SameAs(field.ClearCommand));
-        Assert.That(field.ClearText, Is.EqualTo("Clear"));
+        Assert.That(required.Value, Is.EqualTo("x"));
+        Assert.That(required.CanClear, Is.False, "a required field has no button");
+        Assert.That(optional.Value, Is.Empty);
+        Assert.That(optional.CanClear, Is.True);
+        Assert.That(required.ClearCommand, Is.SameAs(required.ClearCommand));
+        Assert.That(required.ClearText, Is.EqualTo("Clear"));
     }
 
     [Test]
