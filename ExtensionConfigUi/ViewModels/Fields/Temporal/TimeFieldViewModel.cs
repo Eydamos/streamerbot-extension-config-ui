@@ -2,6 +2,7 @@ using System;
 using ExtensionConfigUi.Model.Fields;
 using ExtensionConfigUi.Text.Ui;
 using ExtensionConfigUi.Validation.Input.Errors;
+using ExtensionConfigUi.Validation.Input.Rules;
 
 namespace ExtensionConfigUi.ViewModels.Fields.Temporal;
 
@@ -11,7 +12,7 @@ internal sealed class TimeFieldViewModel : FieldViewModel
     public TimeFieldViewModel(TimeFieldNode node, UiLocalizer localizer)
         : base(node, localizer)
     {
-        Units = new UnitLabels(localizer);
+        Units = new UnitLabels(localizer, TimePartRules.MaxHoursOfTime);
         Time.PropertyChanged += (_, _) => Refresh();
     }
 

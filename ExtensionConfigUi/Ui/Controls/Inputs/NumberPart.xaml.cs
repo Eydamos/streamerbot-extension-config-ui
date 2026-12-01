@@ -3,7 +3,7 @@ using System.Windows.Controls;
 
 namespace ExtensionConfigUi.Ui.Controls.Inputs;
 
-/// <summary>A box for one whole number with its name under it. The value is empty (<c>null</c>) or a number.</summary>
+/// <summary>A box for one whole number with arrows and its name under it. The value is empty (<c>null</c>) or a number.</summary>
 internal sealed partial class NumberPart : UserControl
 {
     public static readonly DependencyProperty ValueProperty = DependencyProperty.Register(
@@ -18,6 +18,13 @@ internal sealed partial class NumberPart : UserControl
         typeof(string),
         typeof(NumberPart),
         new PropertyMetadata(string.Empty)
+    );
+
+    public static readonly DependencyProperty MaximumProperty = DependencyProperty.Register(
+        nameof(Maximum),
+        typeof(double),
+        typeof(NumberPart),
+        new PropertyMetadata(double.MaxValue)
     );
 
     public NumberPart()
@@ -35,5 +42,12 @@ internal sealed partial class NumberPart : UserControl
     {
         get => (string)GetValue(CaptionProperty);
         set => SetValue(CaptionProperty, value);
+    }
+
+    /// <summary>The highest number that the box accepts. The rules of the field set it.</summary>
+    public double Maximum
+    {
+        get => (double)GetValue(MaximumProperty);
+        set => SetValue(MaximumProperty, value);
     }
 }

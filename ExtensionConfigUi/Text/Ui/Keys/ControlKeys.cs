@@ -18,4 +18,6 @@ internal static class ControlKeys
     public const string UnitSeconds = "control.unit.seconds";
 
     public const string ClearButton = "control.clear";
+
+    public const string PickDate = "control.date.pick";
 }

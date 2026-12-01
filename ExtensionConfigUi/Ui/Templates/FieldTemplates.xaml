@@ -18,6 +18,7 @@
 
     <BooleanToVisibilityConverter x:Key="BoolToVisibility" />
     <converters:BooleanToTextWrappingConverter x:Key="WrapIfTrue" />
+    <converters:LinesToHeightConverter x:Key="LinesToHeight" />
 
     <!-- A text that is hidden while it is empty (the help text and the error of a field). -->
     <Style x:Key="HiddenIfEmpty" TargetType="TextBlock">
@@ -85,9 +86,17 @@
     <!-- Hours and minutes. Used by the time and by the date and time. -->
     <DataTemplate x:Key="TimeParts">
         <StackPanel Orientation="Horizontal">
-            <inputs:NumberPart Caption="{Binding Units.Hours}" Value="{Binding Time.Hours}" />
+            <inputs:NumberPart
+                Caption="{Binding Units.Hours}"
+                Maximum="{Binding Units.HoursMaximum}"
+                Value="{Binding Time.Hours}"
+            />
             <TextBlock Margin="8,6,8,0" VerticalAlignment="Top" Text=":" />
-            <inputs:NumberPart Caption="{Binding Units.Minutes}" Value="{Binding Time.Minutes}" />
+            <inputs:NumberPart
+                Caption="{Binding Units.Minutes}"
+                Maximum="{Binding Units.MinutesMaximum}"
+                Value="{Binding Time.Minutes}"
+            />
         </StackPanel>
     </DataTemplate>
 
@@ -117,29 +126,34 @@
         </StackPanel>
     </DataTemplate>
 
-    <!-- A multiple choice as a folded list: the closed field shows how many options are chosen. -->
+    <!-- A multiple choice as a drop-down: the closed field shows how many options are chosen. -->
     <DataTemplate x:Key="OptionDropDown" DataType="{x:Type choices:MultiChoiceFieldViewModel}">
-        <Expander Header="{Binding SummaryText}">
-            <ContentControl
-                Margin="0,8,0,0"
-                Content="{Binding}"
-                ContentTemplate="{StaticResource OptionList}"
-            />
-        </Expander>
+        <inputs:DropDownBox Text="{Binding SummaryText}">
+            <inputs:DropDownBox.DropContent>
+                <ContentControl Content="{Binding}" ContentTemplate="{StaticResource OptionList}" />
+            </inputs:DropDownBox.DropContent>
+        </inputs:DropDownBox>
     </DataTemplate>
 
     <DataTemplate DataType="{x:Type fields:TextFieldViewModel}">
         <ContentControl Style="{StaticResource FieldFrame}">
-            <ui:TextBox
-                AcceptsReturn="{Binding IsMultiline}"
-                AutomationProperties.HelpText="{Binding Help}"
-                AutomationProperties.Name="{Binding Label}"
-                MaxLines="{Binding MaxLines}"
-                MinLines="{Binding MinLines}"
-                Text="{Binding Value, UpdateSourceTrigger=PropertyChanged}"
-                TextWrapping="{Binding IsMultiline, Converter={StaticResource WrapIfTrue}}"
+            <!--
+                The text box of Wpf.Ui has a scroll viewer without a scroll bar. So the box grows with its text, and this scroll viewer limits
+                its height and shows the scroll bar.
+            -->
+            <ScrollViewer
+                MaxHeight="{Binding MaxLines, Converter={StaticResource LinesToHeight}}"
                 VerticalScrollBarVisibility="Auto"
-            />
+            >
+                <ui:TextBox
+                    AcceptsReturn="{Binding IsMultiline}"
+                    AutomationProperties.HelpText="{Binding Help}"
+                    AutomationProperties.Name="{Binding Label}"
+                    MinLines="{Binding MinLines}"
+                    Text="{Binding Value, UpdateSourceTrigger=PropertyChanged}"
+                    TextWrapping="{Binding IsMultiline, Converter={StaticResource WrapIfTrue}}"
+                />
+            </ScrollViewer>
         </ContentControl>
     </DataTemplate>
 
@@ -162,10 +176,10 @@
                     Margin="12,0,0,0"
                     VerticalAlignment="Center"
                     IsSnapToTickEnabled="True"
-                    Maximum="{Binding Max, TargetNullValue=1}"
-                    Minimum="{Binding Min, TargetNullValue=0}"
+                    Maximum="{Binding SliderMaximum}"
+                    Minimum="{Binding SliderMinimum}"
                     TickFrequency="{Binding SliderStep}"
-                    Value="{Binding Value, Mode=TwoWay, TargetNullValue=0}"
+                    Value="{Binding SliderValue, Mode=TwoWay}"
                     Visibility="{Binding HasSlider, Converter={StaticResource BoolToVisibility}}"
                 />
             </DockPanel>
@@ -184,13 +198,9 @@
                 <ColumnDefinition Width="Auto" />
             </Grid.ColumnDefinitions>
             <!-- A check box stands before the label, a toggle after it, at the right edge. -->
-            <CheckBox
-                Grid.Column="0"
-                AutomationProperties.Name="{Binding Label}"
-                IsChecked="{Binding Value}"
-            >
-                <CheckBox.Style>
-                    <Style TargetType="CheckBox">
+            <ContentControl Grid.Column="0" VerticalAlignment="Center">
+                <ContentControl.Style>
+                    <Style TargetType="ContentControl">
                         <Setter Property="Visibility" Value="Collapsed" />
                         <Style.Triggers>
                             <DataTrigger Binding="{Binding AsCheckbox}" Value="True">
@@ -198,8 +208,9 @@
                             </DataTrigger>
                         </Style.Triggers>
                     </Style>
-                </CheckBox.Style>
-            </CheckBox>
+                </ContentControl.Style>
+                <CheckBox AutomationProperties.Name="{Binding Label}" IsChecked="{Binding Value}" />
+            </ContentControl>
             <StackPanel Grid.Column="1" VerticalAlignment="Center">
                 <TextBlock FontWeight="SemiBold" Text="{Binding Label}" />
                 <TextBlock
@@ -286,33 +297,30 @@
 
     <DataTemplate DataType="{x:Type temporal:DateFieldViewModel}">
         <ContentControl Style="{StaticResource FieldFrame}">
-            <StackPanel Orientation="Horizontal">
-                <ui:CalendarDatePicker
-                    MinWidth="200"
-                    AutomationProperties.HelpText="{Binding Help}"
-                    AutomationProperties.Name="{Binding Label}"
-                    Date="{Binding Date, Mode=TwoWay}"
-                />
+            <DockPanel LastChildFill="True">
                 <ContentControl
                     Content="{Binding}"
                     ContentTemplate="{StaticResource ClearButton}"
+                    DockPanel.Dock="Right"
                 />
-            </StackPanel>
+                <inputs:DateDropDown Date="{Binding Date, Mode=TwoWay}" Text="{Binding DateText}" />
+            </DockPanel>
         </ContentControl>
     </DataTemplate>
 
     <DataTemplate DataType="{x:Type temporal:DateTimeFieldViewModel}">
         <ContentControl Style="{StaticResource FieldFrame}">
             <StackPanel Orientation="Horizontal">
-                <ui:CalendarDatePicker
-                    MinWidth="200"
+                <inputs:DateDropDown
+                    Width="160"
                     Margin="0,0,12,0"
-                    AutomationProperties.HelpText="{Binding Help}"
-                    AutomationProperties.Name="{Binding Label}"
+                    VerticalAlignment="Top"
                     Date="{Binding Date, Mode=TwoWay}"
+                    Text="{Binding DateText}"
                 />
                 <ContentControl Content="{Binding}" ContentTemplate="{StaticResource TimeParts}" />
                 <ContentControl
+                    VerticalAlignment="Top"
                     Content="{Binding}"
                     ContentTemplate="{StaticResource ClearButton}"
                 />
@@ -326,22 +334,26 @@
                 <inputs:NumberPart
                     Margin="0,0,8,0"
                     Caption="{Binding Units.Days}"
+                    Maximum="{Binding Units.DaysMaximum}"
                     Value="{Binding Input.Days}"
                     Visibility="{Binding AllowDays, Converter={StaticResource BoolToVisibility}}"
                 />
                 <inputs:NumberPart
                     Margin="0,0,8,0"
                     Caption="{Binding Units.Hours}"
+                    Maximum="{Binding Units.HoursMaximum}"
                     Value="{Binding Input.Hours}"
                 />
                 <inputs:NumberPart
                     Margin="0,0,8,0"
                     Caption="{Binding Units.Minutes}"
+                    Maximum="{Binding Units.MinutesMaximum}"
                     Value="{Binding Input.Minutes}"
                 />
                 <inputs:NumberPart
                     Margin="0,0,8,0"
                     Caption="{Binding Units.Seconds}"
+                    Maximum="{Binding Units.SecondsMaximum}"
                     Value="{Binding Input.Seconds}"
                 />
                 <ContentControl
