@@ -10,7 +10,7 @@ namespace ExtensionConfigUi.Tests.Text.Ui;
 public class UiTextTests
 {
     private static UiTextCatalog Catalog() =>
-        UiTextCatalog.FromTexts(
+        new UiTextCatalog(
             new Dictionary<string, IReadOnlyDictionary<string, string>>
             {
                 ["en"] = new Dictionary<string, string>

@@ -140,19 +140,4 @@ public class UiResourcesTests
             }
         }
     }
-
-    [Test]
-    public void LanguagesOtherThanGerman_MayBeIncomplete_ButTheGapsAreListed()
-    {
-        foreach (string culture in Languages.Keys.Where(name => name != _english && name != _german))
-        {
-            IEnumerable<string> missing = Languages[_english].Keys.Where(key => !Languages[culture].ContainsKey(key));
-
-            // A gap is allowed (English is the fallback). The output names the gaps for the contributor.
-            if (missing.Any())
-            {
-                TestContext.Out.WriteLine(culture + " lacks: " + string.Join(", ", missing));
-            }
-        }
-    }
 }

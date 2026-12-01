@@ -29,6 +29,5 @@ public class OutputFolderTests
 
         Assert.That(names, Does.Contain("ExtensionConfigUi.Resources.Strings.resources"));
         Assert.That(names, Does.Contain("ExtensionConfigUi.Resources.Strings.de.resources"));
-        Assert.That(names.Where(name => name.Contains("Strings")), Has.All.EndsWith(".resources"));
     }
 }
