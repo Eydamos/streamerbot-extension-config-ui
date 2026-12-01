@@ -22,12 +22,12 @@ internal sealed class UiTextCatalog
 
     private static readonly Lazy<UiTextCatalog> _default = new(() => FromAssembly(typeof(UiTextCatalog).Assembly));
 
-    private readonly Dictionary<string, IReadOnlyDictionary<string, string>> _languages;
     private readonly Dictionary<string, LocalizedText> _texts;
 
-    private UiTextCatalog(Dictionary<string, IReadOnlyDictionary<string, string>> languages)
+    /// <summary>Creates a catalog from the texts of each language by its culture name. Tests use it with texts in memory.</summary>
+    public UiTextCatalog(IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>> languages)
     {
-        _languages = languages;
+        Languages = Guard.NotNull(languages, nameof(languages));
         _texts = new Dictionary<string, LocalizedText>(StringComparer.Ordinal);
         foreach (string key in languages.Values.SelectMany(texts => texts.Keys).Distinct(StringComparer.Ordinal))
         {
@@ -42,26 +42,7 @@ internal sealed class UiTextCatalog
     public static UiTextCatalog Default => _default.Value;
 
     /// <summary>The texts of each language by its culture name (<c>en</c>, <c>de</c>), as they are in the files.</summary>
-    public IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>> Languages => _languages;
-
-    /// <summary>Creates a catalog from texts in memory. It is meant for tests.</summary>
-    public static UiTextCatalog FromTexts(
-        IEnumerable<KeyValuePair<string, IReadOnlyDictionary<string, string>>> languages
-    )
-    {
-        var copy = new Dictionary<string, IReadOnlyDictionary<string, string>>(StringComparer.Ordinal);
-        foreach (
-            KeyValuePair<string, IReadOnlyDictionary<string, string>> language in Guard.NotNull(
-                languages,
-                nameof(languages)
-            )
-        )
-        {
-            copy.Add(language.Key, language.Value);
-        }
-
-        return new UiTextCatalog(copy);
-    }
+    public IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>> Languages { get; }
 
     /// <summary>Reads the <c>Strings*.resources</c> files that are embedded in an assembly.</summary>
     public static UiTextCatalog FromAssembly(Assembly assembly)

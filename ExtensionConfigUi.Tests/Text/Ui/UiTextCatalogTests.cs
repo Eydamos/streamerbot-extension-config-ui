@@ -48,9 +48,9 @@ public class UiTextCatalogTests
     }
 
     [Test]
-    public void FromTexts_RejectsNull()
+    public void Constructor_RejectsNull()
     {
-        Assert.Throws<ArgumentNullException>(() => UiTextCatalog.FromTexts(null!));
+        Assert.Throws<ArgumentNullException>(() => new UiTextCatalog(null!));
     }
 
     [Test]
@@ -68,14 +68,14 @@ public class UiTextCatalogTests
     }
 
     [Test]
-    public void FromTexts_KeepsTheLanguagesAsTheyAre()
+    public void Constructor_KeepsTheLanguagesAsTheyAre()
     {
-        var languages = new List<KeyValuePair<string, IReadOnlyDictionary<string, string>>>
+        var languages = new Dictionary<string, IReadOnlyDictionary<string, string>>
         {
-            new("en", new Dictionary<string, string> { ["a"] = "A" }),
+            ["en"] = new Dictionary<string, string> { ["a"] = "A" },
         };
 
-        var catalog = UiTextCatalog.FromTexts(languages);
+        var catalog = new UiTextCatalog(languages);
 
         Assert.That(catalog.Languages["en"]["a"], Is.EqualTo("A"));
     }
