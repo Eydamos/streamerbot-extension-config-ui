@@ -32,7 +32,7 @@ internal sealed class ChoiceFieldViewModel : FieldViewModel
     }
 
     /// <summary>Empties the choice. Only an optional field has a button for it.</summary>
-    public void Clear() => SelectedValue = null;
+    public override void Clear() => SelectedValue = null;
 
     protected override string InputSignature => _selectedValue ?? string.Empty;
 

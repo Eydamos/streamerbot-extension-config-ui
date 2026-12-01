@@ -79,7 +79,7 @@ internal sealed class NumberFieldViewModel : FieldViewModel
         new(node, text, false, node.Min, node.Max, node.Step, node.NoSlider);
 
     /// <summary>Empties the input. Only an optional field has a button for it.</summary>
-    public void Clear() => InputText = string.Empty;
+    public override void Clear() => InputText = string.Empty;
 
     protected override InputError? FindInputProblem() =>
         Parse(out _)

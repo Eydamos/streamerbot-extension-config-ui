@@ -283,6 +283,41 @@ public class TemporalFieldViewModelTests
     }
 
     [Test]
+    public void TheNamesOfTheParts_AreInTheLanguageOfTheUser()
+    {
+        var german = new DurationFieldViewModel(
+            ExtensionConfigUi.Tests.Validation.Input.InputTestData.Duration(true, null, null, true),
+            German
+        );
+
+        Assert.That(german.Units.Days, Is.EqualTo("Tage"));
+        Assert.That(german.Units.Hours, Is.EqualTo("Stunden"));
+        Assert.That(german.Units.Minutes, Is.EqualTo("Minuten"));
+        Assert.That(german.Units.Seconds, Is.EqualTo("Sekunden"));
+        Assert.That(Time(null).Units.Hours, Is.EqualTo("Hours"));
+        Assert.That(DateTimeInput(null).Units.Minutes, Is.EqualTo("Minutes"));
+    }
+
+    [Test]
+    public void ClearCommand_EmptiesEveryTemporalField()
+    {
+        TimeFieldViewModel time = Time(new TimeSpan(1, 0, 0), required: false);
+        DateFieldViewModel date = Date(new DateTime(2026, 1, 1), required: false);
+        DateTimeFieldViewModel dateTime = DateTimeInput(new DateTime(2026, 1, 1, 5, 0, 0), required: false);
+        DurationFieldViewModel duration = Duration(TimeSpan.FromMinutes(1), required: false);
+
+        time.ClearCommand.Execute(null);
+        date.ClearCommand.Execute(null);
+        dateTime.ClearCommand.Execute(null);
+        duration.ClearCommand.Execute(null);
+
+        Assert.That(ValueOf(time), Is.Null);
+        Assert.That(ValueOf(date), Is.Null);
+        Assert.That(ValueOf(dateTime), Is.Null);
+        Assert.That(ValueOf(duration), Is.Null);
+    }
+
+    [Test]
     public void Duration_APartThatIsSetAgainToTheSameValueIsNoChange()
     {
         DurationFieldViewModel field = Duration(TimeSpan.FromMinutes(5));

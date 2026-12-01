@@ -11,14 +11,18 @@ internal sealed class TimeFieldViewModel : FieldViewModel
     public TimeFieldViewModel(TimeFieldNode node, UiText text)
         : base(node, text)
     {
+        Units = new UnitLabels(text);
         Time.PropertyChanged += (_, _) => Refresh();
     }
+
+    /// <summary>The names of the parts, for the labels next to the numbers.</summary>
+    public UnitLabels Units { get; }
 
     /// <summary>The hours and the minutes. The window binds to them.</summary>
     public TimeOfDayInput Time { get; } = new();
 
     /// <summary>Empties the time. Only an optional field has a button for it.</summary>
-    public void Clear() => Time.Clear();
+    public override void Clear() => Time.Clear();
 
     protected override string InputSignature => Time.Signature;
 

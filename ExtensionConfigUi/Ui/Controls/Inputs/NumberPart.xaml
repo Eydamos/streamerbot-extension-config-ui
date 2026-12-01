@@ -1,0 +1,20 @@
+<UserControl
+    x:Class="ExtensionConfigUi.Ui.Controls.Inputs.NumberPart"
+    x:ClassModifier="internal"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+>
+    <!-- One number of a time or a duration (hours, minutes, ...) with its name under the box. -->
+    <StackPanel>
+        <ui:TextBox
+            Width="72"
+            AutomationProperties.Name="{Binding Caption, RelativeSource={RelativeSource AncestorType=UserControl}}"
+            Text="{Binding Value, RelativeSource={RelativeSource AncestorType=UserControl}, UpdateSourceTrigger=PropertyChanged}"
+        />
+        <TextBlock
+            Foreground="{DynamicResource TextFillColorSecondaryBrush}"
+            Text="{Binding Caption, RelativeSource={RelativeSource AncestorType=UserControl}}"
+        />
+    </StackPanel>
+</UserControl>

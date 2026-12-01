@@ -27,7 +27,11 @@ internal sealed class DurationFieldViewModel : FieldViewModel
         : base(node, text)
     {
         _node = node;
+        Units = new UnitLabels(text);
     }
+
+    /// <summary>The names of the parts, for the labels next to the numbers.</summary>
+    public UnitLabels Units { get; }
 
     public bool AllowDays => _node.AllowDays;
 
@@ -58,7 +62,7 @@ internal sealed class DurationFieldViewModel : FieldViewModel
     private bool IsEmpty => _days is null && _hours is null && _minutes is null && _seconds is null;
 
     /// <summary>Empties the duration. Only an optional field has a button for it.</summary>
-    public void Clear()
+    public override void Clear()
     {
         _days = _hours = _minutes = _seconds = null;
         _original = null;

@@ -14,6 +14,7 @@ internal sealed class DateTimeFieldViewModel : FieldViewModel
     public DateTimeFieldViewModel(DateTimeFieldNode node, UiText text)
         : base(node, text)
     {
+        Units = new UnitLabels(text);
         Time.PropertyChanged += (_, _) => Refresh();
     }
 
@@ -29,11 +30,14 @@ internal sealed class DateTimeFieldViewModel : FieldViewModel
         }
     }
 
+    /// <summary>The names of the parts, for the labels next to the numbers.</summary>
+    public UnitLabels Units { get; }
+
     /// <summary>The hours and the minutes. The window binds to them.</summary>
     public TimeOfDayInput Time { get; } = new();
 
     /// <summary>Empties the day and the time. Only an optional field has a button for it.</summary>
-    public void Clear()
+    public override void Clear()
     {
         Time.Clear();
         Date = null;
