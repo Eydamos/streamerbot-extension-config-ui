@@ -37,8 +37,13 @@ public class ApiSurfaceTests
         "ExtensionConfigUi.Api.ConfigBuilder",
         "ExtensionConfigUi.Api.ConfigDefinition",
         "ExtensionConfigUi.Api.ConfigDefinitionException",
+        "ExtensionConfigUi.Api.ConfigEmptyValueException",
         "ExtensionConfigUi.Api.ConfigException",
+        "ExtensionConfigUi.Api.ConfigKeyException",
+        "ExtensionConfigUi.Api.ConfigNotFoundException",
         "ExtensionConfigUi.Api.ConfigProblem",
+        "ExtensionConfigUi.Api.ConfigTypeException",
+        "ExtensionConfigUi.Api.ConfigUnreadableException",
         "ExtensionConfigUi.Api.ConfigWarning",
         "ExtensionConfigUi.Api.ConfigWarningCode",
     };
