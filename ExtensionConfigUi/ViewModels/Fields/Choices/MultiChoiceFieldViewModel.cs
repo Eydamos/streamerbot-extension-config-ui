@@ -69,6 +69,18 @@ internal sealed class MultiChoiceFieldViewModel : FieldViewModel
         }
     }
 
+    /// <summary>Unchooses all options of an optional multiple choice.</summary>
+    public override void Clear()
+    {
+        if (!Required)
+        {
+            foreach (OptionViewModel option in Options)
+            {
+                option.IsSelected = false;
+            }
+        }
+    }
+
     protected override string InputSignature => string.Join("\n", ChosenValues());
 
     // Nothing chosen is an empty value (null), like in the stored values.

@@ -181,15 +181,20 @@ public class ChoiceFieldViewModelTests
     }
 
     [Test]
-    public void Clear_OfAMultipleChoiceDoesNothing_OfAChoiceItEmptiesIt()
+    public void Clear_UnchoosesAllOptionsOfAnOptionalMultipleChoice_AndEmptiesAChoice()
     {
-        MultiChoiceFieldViewModel multi = Multi(Strs("a"));
+        MultiChoiceFieldViewModel optional = Multi(Strs("a", "b"));
+        MultiChoiceFieldViewModel required = Multi(Strs("a"), required: true);
         ChoiceFieldViewModel choice = Choice(false, "a");
 
-        multi.ClearCommand.Execute(null);
+        optional.ClearCommand.Execute(null);
+        required.ClearCommand.Execute(null);
         choice.ClearCommand.Execute(null);
 
-        Assert.That(multi.Options[0].IsSelected, Is.True);
+        Assert.That(optional.Options.Any(option => option.IsSelected), Is.False);
+        Assert.That(optional.CanClear, Is.True);
+        Assert.That(required.Options[0].IsSelected, Is.True, "a required field keeps its choice");
+        Assert.That(required.CanClear, Is.False);
         Assert.That(choice.SelectedValue, Is.Null);
         Assert.That(choice.CanClear, Is.True);
     }
