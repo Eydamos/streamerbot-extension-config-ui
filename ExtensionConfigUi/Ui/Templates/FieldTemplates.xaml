@@ -19,6 +19,7 @@
     <BooleanToVisibilityConverter x:Key="BoolToVisibility" />
     <converters:BooleanToTextWrappingConverter x:Key="WrapIfTrue" />
     <converters:LinesToHeightConverter x:Key="LinesToHeight" />
+    <converters:MultilineToHeightConverter x:Key="OneLineHeight" />
 
     <!-- A text that is hidden while it is empty (the help text and the error of a field). -->
     <Style x:Key="HiddenIfEmpty" TargetType="TextBlock">
@@ -174,6 +175,7 @@
                         VerticalScrollBarVisibility="Auto"
                     >
                         <ui:TextBox
+                            Height="{Binding IsMultiline, Converter={StaticResource OneLineHeight}}"
                             AcceptsReturn="{Binding IsMultiline}"
                             AutomationProperties.HelpText="{Binding Help}"
                             AutomationProperties.Name="{Binding Label}"
@@ -211,6 +213,7 @@
             <DockPanel LastChildFill="True">
                 <ui:TextBox
                     Width="120"
+                    Height="32"
                     AutomationProperties.HelpText="{Binding Help}"
                     AutomationProperties.Name="{Binding Label}"
                     DockPanel.Dock="Left"
@@ -297,6 +300,7 @@
                     DockPanel.Dock="Right"
                 />
                 <ComboBox
+                    Height="32"
                     AutomationProperties.HelpText="{Binding Help}"
                     AutomationProperties.Name="{Binding Label}"
                     DisplayMemberPath="Label"
@@ -404,7 +408,6 @@
                     Value="{Binding Minutes}"
                 />
                 <inputs:NumberPart
-                    Margin="0,0,8,0"
                     Caption="{Binding Units.Seconds}"
                     Maximum="{Binding Units.SecondsMaximum}"
                     Value="{Binding Seconds}"

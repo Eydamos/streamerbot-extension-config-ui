@@ -1,5 +1,8 @@
+using System;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Input;
+using System.Windows.Media;
 using Wpf.Ui.Controls;
 
 namespace ExtensionConfigUi.Ui.Controls.Inputs;
@@ -18,7 +21,7 @@ internal sealed partial class DropDownBox : UserControl
         nameof(IsOpen),
         typeof(bool),
         typeof(DropDownBox),
-        new FrameworkPropertyMetadata(false, FrameworkPropertyMetadataOptions.BindsTwoWayByDefault)
+        new FrameworkPropertyMetadata(false, FrameworkPropertyMetadataOptions.BindsTwoWayByDefault, OnIsOpenChanged)
     );
 
     public static readonly DependencyProperty DropContentProperty = DependencyProperty.Register(
@@ -35,9 +38,12 @@ internal sealed partial class DropDownBox : UserControl
         new PropertyMetadata(SymbolRegular.ChevronDown24)
     );
 
+    private Window? _window;
+
     public DropDownBox()
     {
         InitializeComponent();
+        Unloaded += (_, _) => StopWatchingTheWindow();
     }
 
     /// <summary>The text of the closed field.</summary>
@@ -65,5 +71,59 @@ internal sealed partial class DropDownBox : UserControl
     {
         get => GetValue(DropContentProperty);
         set => SetValue(DropContentProperty, value);
+    }
+
+    private static void OnIsOpenChanged(DependencyObject box, DependencyPropertyChangedEventArgs e) =>
+        ((DropDownBox)box).WatchTheWindow((bool)e.NewValue);
+
+    // While the pop-up is open, a click in the window beside the pop-up closes it, and so does a window that is not active any more.
+    private void WatchTheWindow(bool isOpen)
+    {
+        StopWatchingTheWindow();
+        if (isOpen && Window.GetWindow(this) is { } window)
+        {
+            _window = window;
+            window.AddHandler(PreviewMouseDownEvent, new MouseButtonEventHandler(OnMouseDownInTheWindow), true);
+            window.Deactivated += OnWindowDeactivated;
+        }
+    }
+
+    private void StopWatchingTheWindow()
+    {
+        if (_window is null)
+        {
+            return;
+        }
+
+        _window.RemoveHandler(PreviewMouseDownEvent, new MouseButtonEventHandler(OnMouseDownInTheWindow));
+        _window.Deactivated -= OnWindowDeactivated;
+        _window = null;
+    }
+
+    private void OnMouseDownInTheWindow(object sender, MouseButtonEventArgs e)
+    {
+        if (!IsInPopup(e.OriginalSource as DependencyObject))
+        {
+            IsOpen = false;
+        }
+    }
+
+    private void OnWindowDeactivated(object? sender, EventArgs e) => IsOpen = false;
+
+    private bool IsInPopup(DependencyObject? element)
+    {
+        while (element is not null)
+        {
+            if (element == PopupFrame)
+            {
+                return true;
+            }
+
+            element = element is Visual or System.Windows.Media.Media3D.Visual3D
+                ? VisualTreeHelper.GetParent(element)
+                : LogicalTreeHelper.GetParent(element);
+        }
+
+        return false;
     }
 }

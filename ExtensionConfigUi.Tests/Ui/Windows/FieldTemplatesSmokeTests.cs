@@ -33,6 +33,8 @@ namespace ExtensionConfigUi.Tests.Ui.Windows;
 [TestFixture]
 public class FieldTemplatesSmokeTests
 {
+    private static readonly string[] _inputKinds = { "NumberBox", "ComboBox", "DropDownBox", "TextBox" };
+
     private sealed class BindingErrors : TraceListener
     {
         public List<string> Messages { get; } = new();
@@ -239,6 +241,109 @@ public class FieldTemplatesSmokeTests
             Assert.That(day.Date, Is.EqualTo(new DateTime(2027, 1, 2)), "the calendar writes the day to the field");
             Assert.That(box.IsOpen, Is.False, "the calendar closes when a day is chosen");
             Assert.That(ClosedText(box), Is.EqualTo("1/2/2027"));
+            window.Close();
+        });
+    }
+
+    [Test]
+    public void ADropDown_ClosesWhenTheUserClicksBesideIt_ButNotWhenTheUserClicksInIt()
+    {
+        OnWindowThread(() =>
+        {
+            (ConfigWindow window, _, _) = Open();
+            DropDownBox box = Descendants<DropDownBox>(window).First();
+            box.IsOpen = true;
+            window.UpdateLayout();
+
+            RaiseMouseDown(window, box.PopupFrame);
+            Assert.That(box.IsOpen, Is.True, "a click in the pop-up does not close it");
+
+            RaiseMouseDown(window, window);
+            Assert.That(box.IsOpen, Is.False, "a click beside the pop-up closes it");
+            window.Close();
+        });
+    }
+
+    [Test]
+    public void ADropDown_ClosesWhenTheWindowIsNotActiveAnyMore()
+    {
+        OnWindowThread(() =>
+        {
+            (ConfigWindow window, _, _) = Open();
+            DropDownBox box = Descendants<DropDownBox>(window).First();
+            box.IsOpen = true;
+
+            RaiseDeactivated(window);
+
+            Assert.That(box.IsOpen, Is.False);
+            window.Close();
+        });
+    }
+
+    // The window raises Deactivated from its protected method OnDeactivated. A test cannot ask the system to deactivate the window.
+    private static void RaiseDeactivated(Window window) =>
+        typeof(Window)
+            .GetMethod(
+                "OnDeactivated",
+                System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic
+            )!
+            .Invoke(window, new object[] { EventArgs.Empty });
+
+    private static void RaiseMouseDown(Window window, UIElement source) =>
+        window.RaiseEvent(
+            new MouseButtonEventArgs(Mouse.PrimaryDevice, Environment.TickCount, MouseButton.Left)
+            {
+                RoutedEvent = UIElement.PreviewMouseDownEvent,
+                Source = source,
+            }
+        );
+
+    [Test]
+    public void EveryOneLineInput_IsAsHighAsTheButtonForEmptyingAField()
+    {
+        OnWindowThread(() =>
+        {
+            (ConfigWindow window, _, _) = Open();
+
+            var heights = new List<(string Kind, double Height)>();
+            heights.AddRange(
+                Descendants<NumberBox>(window)
+                    .Where(box => box.IsVisible)
+                    .Select(box => ("NumberBox", box.ActualHeight))
+            );
+            heights.AddRange(
+                Descendants<System.Windows.Controls.ComboBox>(window)
+                    .Where(box => box.IsVisible)
+                    .Select(box => ("ComboBox", box.ActualHeight))
+            );
+            heights.AddRange(
+                Descendants<DropDownBox>(window)
+                    .Select(box => ("DropDownBox", Descendants<ToggleButton>(box).First().ActualHeight))
+            );
+            heights.AddRange(
+                Descendants<Wpf.Ui.Controls.TextBox>(window)
+                    .Where(box => box.IsVisible && box is not NumberBox && !box.AcceptsReturn)
+                    .Select(box => ("TextBox", box.ActualHeight))
+            );
+
+            Assert.That(heights.Select(entry => entry.Kind).Distinct(), Is.EquivalentTo(_inputKinds));
+            foreach ((string kind, double height) in heights)
+            {
+                Assert.That(height, Is.EqualTo(32).Within(0.5), kind + " is not 32 high");
+            }
+
+            window.Close();
+        });
+    }
+
+    [Test]
+    public void TheNumberBoxes_HaveNoClearButtonOfTheirOwn()
+    {
+        OnWindowThread(() =>
+        {
+            (ConfigWindow window, _, _) = Open();
+
+            Assert.That(Descendants<NumberBox>(window).All(box => !box.ClearButtonEnabled), Is.True);
             window.Close();
         });
     }

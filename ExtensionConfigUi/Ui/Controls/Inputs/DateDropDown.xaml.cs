@@ -1,8 +1,6 @@
 using System;
 using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Controls.Primitives;
-using System.Windows.Input;
 
 namespace ExtensionConfigUi.Ui.Controls.Inputs;
 
@@ -13,7 +11,7 @@ internal sealed partial class DateDropDown : UserControl
         nameof(Date),
         typeof(DateTime?),
         typeof(DateDropDown),
-        new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.BindsTwoWayByDefault)
+        new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.BindsTwoWayByDefault, OnDateChanged)
     );
 
     public static readonly DependencyProperty TextProperty = DependencyProperty.Register(
@@ -40,18 +38,23 @@ internal sealed partial class DateDropDown : UserControl
         set => SetValue(TextProperty, value);
     }
 
-    // A calendar takes the mouse when a day is pressed. In a pop-up that closes the pop-up before the day is chosen, so the first click
-    // does nothing. The capture is released, the pop-up closes when the day is chosen.
-    private void OnCalendarGotMouseCapture(object sender, MouseEventArgs e)
+    // The calendar is the content of the drop-down. It has no name of its own, because it is in the name scope of the drop-down.
+    private Calendar DayCalendar => (Calendar)Dropdown.DropContent!;
+
+    private static void OnDateChanged(DependencyObject box, DependencyPropertyChangedEventArgs e)
     {
-        if (e.OriginalSource is CalendarDayButton or CalendarItem)
-        {
-            ((UIElement)e.OriginalSource).ReleaseMouseCapture();
-        }
+        Calendar calendar = ((DateDropDown)box).DayCalendar;
+        calendar.SelectedDate = (DateTime?)e.NewValue;
+        calendar.DisplayDate = (DateTime?)e.NewValue ?? DateTime.Today;
     }
 
     private void OnDayChosen(object sender, SelectionChangedEventArgs e)
     {
+        if (DayCalendar.SelectedDate is { } day)
+        {
+            Date = day;
+        }
+
         Dropdown.IsOpen = false;
     }
 }
