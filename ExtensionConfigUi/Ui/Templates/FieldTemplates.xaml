@@ -21,6 +21,13 @@
     <converters:LinesToHeightConverter x:Key="LinesToHeight" />
     <converters:MultilineToHeightConverter x:Key="OneLineHeight" />
 
+    <!--
+        The padding of every input. The same padding puts the text of every input at the same height. 5 at the top and the bottom puts
+        one line of text in the middle of an input that is 32 high. The inputs in Controls/Inputs use it as DynamicResource, because a
+        user control does not see the resources of the window while it loads.
+    -->
+    <Thickness x:Key="InputPadding">10,5,10,5</Thickness>
+
     <!-- A text that is hidden while it is empty (the help text and the error of a field). -->
     <Style x:Key="HiddenIfEmpty" TargetType="TextBlock">
         <Style.Triggers>
@@ -28,6 +35,14 @@
                 <Setter Property="Visibility" Value="Collapsed" />
             </Trigger>
         </Style.Triggers>
+    </Style>
+
+    <!-- The help text of a field: smaller and in italics, so that it differs from the label and the input. -->
+    <Style x:Key="HelpText" TargetType="TextBlock" BasedOn="{StaticResource HiddenIfEmpty}">
+        <Setter Property="FontSize" Value="12" />
+        <Setter Property="FontStyle" Value="Italic" />
+        <Setter Property="Foreground" Value="{DynamicResource TextFillColorTertiaryBrush}" />
+        <Setter Property="TextWrapping" Value="Wrap" />
     </Style>
 
     <!-- The frame of a field: the label with the star, the input, the help text and the error. -->
@@ -51,10 +66,8 @@
                         <ContentPresenter Margin="0,4,0,0" />
                         <TextBlock
                             Margin="0,4,0,0"
-                            Foreground="{DynamicResource TextFillColorSecondaryBrush}"
                             Text="{Binding Help}"
-                            TextWrapping="Wrap"
-                            Style="{StaticResource HiddenIfEmpty}"
+                            Style="{StaticResource HelpText}"
                         />
                         <TextBlock
                             Margin="0,4,0,0"
@@ -112,6 +125,8 @@
             <ui:TextBox
                 Height="32"
                 Margin="0,0,0,8"
+                Padding="{StaticResource InputPadding}"
+                ClearButtonEnabled="False"
                 PlaceholderText="{Binding SearchPlaceholder}"
                 Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
                 Visibility="{Binding HasSearch, Converter={StaticResource BoolToVisibility}}"
@@ -149,62 +164,33 @@
     <DataTemplate DataType="{x:Type fields:TextFieldViewModel}">
         <ContentControl Style="{StaticResource FieldFrame}">
             <DockPanel LastChildFill="True">
-                <!-- Next to a text of one line. A multiline text has the button in its corner (below). -->
+                <!-- Next to the text box, also for a multiline text. Its top edge is at the top edge of the text box. -->
                 <ContentControl
                     Content="{Binding}"
                     ContentTemplate="{StaticResource ClearButton}"
                     DockPanel.Dock="Right"
-                >
-                    <ContentControl.Style>
-                        <Style TargetType="ContentControl">
-                            <Style.Triggers>
-                                <DataTrigger Binding="{Binding IsMultiline}" Value="True">
-                                    <Setter Property="Visibility" Value="Collapsed" />
-                                </DataTrigger>
-                            </Style.Triggers>
-                        </Style>
-                    </ContentControl.Style>
-                </ContentControl>
+                />
                 <!--
                     The text box of Wpf.Ui has a scroll viewer without a scroll bar. So the box grows with its text, and this scroll viewer limits
                     its height and shows the scroll bar.
                 -->
-                <Grid>
-                    <ScrollViewer
-                        MaxHeight="{Binding MaxLines, Converter={StaticResource LinesToHeight}}"
-                        behaviors:ForwardMouseWheel.Enabled="True"
-                        VerticalScrollBarVisibility="Auto"
-                    >
-                        <ui:TextBox
-                            Height="{Binding IsMultiline, Converter={StaticResource OneLineHeight}}"
-                            AcceptsReturn="{Binding IsMultiline}"
-                            AutomationProperties.HelpText="{Binding Help}"
-                            AutomationProperties.Name="{Binding Label}"
-                            MinLines="{Binding MinLines}"
-                            Text="{Binding Value, UpdateSourceTrigger=PropertyChanged}"
-                            TextWrapping="{Binding IsMultiline, Converter={StaticResource WrapIfTrue}}"
-                        />
-                    </ScrollViewer>
-                    <!-- In a long text the button would scroll away, so it stays in the corner of the box, left of the scroll bar. -->
-                    <ContentControl
-                        Margin="0,4,24,0"
-                        HorizontalAlignment="Right"
-                        VerticalAlignment="Top"
-                        Content="{Binding}"
-                        ContentTemplate="{StaticResource ClearButton}"
-                    >
-                        <ContentControl.Style>
-                            <Style TargetType="ContentControl">
-                                <Setter Property="Visibility" Value="Collapsed" />
-                                <Style.Triggers>
-                                    <DataTrigger Binding="{Binding IsMultiline}" Value="True">
-                                        <Setter Property="Visibility" Value="Visible" />
-                                    </DataTrigger>
-                                </Style.Triggers>
-                            </Style>
-                        </ContentControl.Style>
-                    </ContentControl>
-                </Grid>
+                <ScrollViewer
+                    MaxHeight="{Binding MaxLines, Converter={StaticResource LinesToHeight}}"
+                    behaviors:ForwardMouseWheel.Enabled="True"
+                    VerticalScrollBarVisibility="Auto"
+                >
+                    <ui:TextBox
+                        Height="{Binding IsMultiline, Converter={StaticResource OneLineHeight}}"
+                        Padding="{StaticResource InputPadding}"
+                        ClearButtonEnabled="False"
+                        AcceptsReturn="{Binding IsMultiline}"
+                        AutomationProperties.HelpText="{Binding Help}"
+                        AutomationProperties.Name="{Binding Label}"
+                        MinLines="{Binding MinLines}"
+                        Text="{Binding Value, UpdateSourceTrigger=PropertyChanged}"
+                        TextWrapping="{Binding IsMultiline, Converter={StaticResource WrapIfTrue}}"
+                    />
+                </ScrollViewer>
             </DockPanel>
         </ContentControl>
     </DataTemplate>
@@ -215,6 +201,8 @@
                 <ui:TextBox
                     Width="120"
                     Height="32"
+                    Padding="{StaticResource InputPadding}"
+                    ClearButtonEnabled="False"
                     AutomationProperties.HelpText="{Binding Help}"
                     AutomationProperties.Name="{Binding Label}"
                     DockPanel.Dock="Left"
@@ -266,12 +254,7 @@
             </ContentControl>
             <StackPanel Grid.Column="1" VerticalAlignment="Center">
                 <TextBlock FontWeight="SemiBold" Text="{Binding Label}" />
-                <TextBlock
-                    Foreground="{DynamicResource TextFillColorSecondaryBrush}"
-                    Text="{Binding Help}"
-                    TextWrapping="Wrap"
-                    Style="{StaticResource HiddenIfEmpty}"
-                />
+                <TextBlock Text="{Binding Help}" Style="{StaticResource HelpText}" />
             </StackPanel>
             <ContentControl Grid.Column="2">
                 <ContentControl.Style>
@@ -302,7 +285,8 @@
                 />
                 <ComboBox
                     Height="32"
-                    Padding="10,4,10,4"
+                    Padding="{StaticResource InputPadding}"
+                    behaviors:DropDownBoxArrow.Enabled="True"
                     AutomationProperties.HelpText="{Binding Help}"
                     AutomationProperties.Name="{Binding Label}"
                     DisplayMemberPath="Label"
