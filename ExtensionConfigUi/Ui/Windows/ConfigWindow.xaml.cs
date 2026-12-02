@@ -13,13 +13,17 @@ internal sealed partial class ConfigWindow : FluentWindow
     public ConfigWindow(ConfigFormViewModel form)
     {
         ThemeSetup.Apply(this);
-        Resources.MergedDictionaries.Add(
-            new ResourceDictionary
-            {
-                Source = new Uri("/ExtensionConfigUi;component/Ui/Templates/FieldTemplates.xaml", UriKind.Relative),
-            }
-        );
+        AddTemplates("FieldTemplates.xaml");
+        AddTemplates("StructureTemplates.xaml");
         InitializeComponent();
         DataContext = Guard.NotNull(form, nameof(form));
     }
+
+    private void AddTemplates(string fileName) =>
+        Resources.MergedDictionaries.Add(
+            new ResourceDictionary
+            {
+                Source = new Uri("/ExtensionConfigUi;component/Ui/Templates/" + fileName, UriKind.Relative),
+            }
+        );
 }
