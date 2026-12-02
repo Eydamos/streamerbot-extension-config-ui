@@ -21,6 +21,7 @@ using ExtensionConfigUi.ViewModels.Fields.Temporal;
 using ExtensionConfigUi.ViewModels.Form;
 using NUnit.Framework;
 using Wpf.Ui.Controls;
+using static ExtensionConfigUi.Tests.Ui.Windows.Support.WindowHarness;
 using static ExtensionConfigUi.Tests.ViewModels.ViewModelTestData;
 using TextBlock = System.Windows.Controls.TextBlock;
 
@@ -34,15 +35,6 @@ namespace ExtensionConfigUi.Tests.Ui.Windows;
 public class FieldTemplatesSmokeTests
 {
     private static readonly string[] _inputKinds = { "NumberBox", "ComboBox", "DropDownBox", "TextBox" };
-
-    private sealed class BindingErrors : TraceListener
-    {
-        public List<string> Messages { get; } = new();
-
-        public override void Write(string? message) => Messages.Add(message ?? string.Empty);
-
-        public override void WriteLine(string? message) => Messages.Add(message ?? string.Empty);
-    }
 
     private static ConfigDefinition AllFieldTypes() =>
         ConfigBuilder
@@ -75,63 +67,13 @@ public class FieldTemplatesSmokeTests
             .Duration("cooldown", f => f.Label("Duration").AllowDays().Default(TimeSpan.FromMinutes(5)))
             .Build();
 
-    private static void OnWindowThread(Action action)
-    {
-        Exception? failure = null;
-        var thread = new Thread(() =>
-        {
-            try
-            {
-                SynchronizationContext.SetSynchronizationContext(
-                    new DispatcherSynchronizationContext(Dispatcher.CurrentDispatcher)
-                );
-                action();
-            }
-            catch (Exception exception)
-            {
-                failure = exception;
-            }
-            finally
-            {
-                Dispatcher.CurrentDispatcher.InvokeShutdown();
-            }
-        });
-        thread.SetApartmentState(ApartmentState.STA);
-        thread.Start();
-        Assert.That(thread.Join(TimeSpan.FromSeconds(60)), Is.True, "the window thread did not finish");
-        if (failure is not null)
-        {
-            throw new AssertionException("The window failed: " + failure, failure);
-        }
-    }
-
-    private static IEnumerable<T> Descendants<T>(DependencyObject root)
-        where T : DependencyObject
-    {
-        for (int index = 0; index < VisualTreeHelper.GetChildrenCount(root); index++)
-        {
-            DependencyObject child = VisualTreeHelper.GetChild(root, index);
-            if (child is T match)
-            {
-                yield return match;
-            }
-
-            foreach (T inner in Descendants<T>(child))
-            {
-                yield return inner;
-            }
-        }
-    }
-
     // The text of the closed field: the text block next to the symbol in the button.
     private static string ClosedText(DropDownBox box) =>
         Descendants<TextBlock>(Descendants<ToggleButton>(box).First()).First().Text;
 
     private static (ConfigWindow Window, ConfigFormViewModel Form, List<string> Errors) Open()
     {
-        var errors = new BindingErrors();
-        PresentationTraceSources.DataBindingSource.Listeners.Add(errors);
-        PresentationTraceSources.DataBindingSource.Switch.Level = SourceLevels.Error;
+        List<string> errors = ListenForBindingErrors();
         ExtensionConfigUi.Model.Containers.ConfigDescription description = AllFieldTypes().Description;
         ConfigFormViewModel form = FormLoader.Load(
             description,
@@ -144,7 +86,7 @@ public class FieldTemplatesSmokeTests
         var window = new ConfigWindow(form);
         window.Show();
         window.UpdateLayout();
-        return (window, form, errors.Messages);
+        return (window, form, errors);
     }
 
     [Test]
