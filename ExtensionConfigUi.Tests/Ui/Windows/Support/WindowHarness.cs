@@ -1,8 +1,11 @@
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.Linq;
 using System.Threading;
 using System.Windows;
+using System.Windows.Automation.Peers;
+using System.Windows.Controls;
 using System.Windows.Media;
 using System.Windows.Threading;
 using NUnit.Framework;
@@ -85,6 +88,23 @@ internal static class WindowHarness
             }
         }
     }
+
+    /// <summary>The name that a screen reader reads for an element.</summary>
+    public static string SpokenName(UIElement element) =>
+        (
+            UIElementAutomationPeer.FromElement(element) ?? UIElementAutomationPeer.CreatePeerForElement(element)
+        )?.GetName() ?? string.Empty;
+
+    /// <summary>
+    /// The visible elements that the Tab key reaches but that have no name for a screen reader, as "type in view model". A
+    /// frame that takes the focus is in the list too, because it has no name either.
+    /// </summary>
+    public static string[] NamelessInputs(DependencyObject root) =>
+        Descendants<Control>(root)
+            .Where(control => control.IsVisible && control.Focusable && control.IsTabStop)
+            .Where(control => SpokenName(control).Length == 0)
+            .Select(control => control.GetType().Name + " in " + (control.DataContext?.GetType().Name ?? "-"))
+            .ToArray();
 
     /// <summary>
     /// Starts to collect the wrong bindings. A wrong binding does not throw, WPF writes it to the trace. The list fills while
