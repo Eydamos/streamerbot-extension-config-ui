@@ -56,7 +56,19 @@ public class FieldTemplatesSmokeTests
             .Bool("verbose", f => f.Label("Check box").AsCheckbox())
             .Choice("mode", f => f.Label("Choice").Option("a", "A").Option("b", "B").Optional())
             .MultiChoice("tags", f => f.Label("Multi").Option("a", "A").Option("b", "B").Default("a"))
-            .MultiChoice("days", f => f.Label("List").AsList().Option("x", "X").Option("y", "Y").Optional())
+            .MultiChoice("days", f =>
+                f.Label("List")
+                    .AsList()
+                    .Option("a", "A")
+                    .Option("b", "B")
+                    .Option("c", "C")
+                    .Option("d", "D")
+                    .Option("e", "E")
+                    .Option("f", "F")
+                    .Option("g", "G")
+                    .Option("h", "H")
+                    .Optional()
+            )
             .Time("start", f => f.Label("Time").Default(new TimeSpan(18, 30, 0)))
             .Date("day", f => f.Label("Date").Default(new DateTime(2026, 12, 24)))
             .DateTime("when", f => f.Label("Date and time").Default(new DateTime(2026, 12, 24, 18, 30, 0)))
@@ -330,6 +342,39 @@ public class FieldTemplatesSmokeTests
             foreach ((string kind, double height) in heights)
             {
                 Assert.That(height, Is.EqualTo(32).Within(0.5), kind + " is not 32 high");
+            }
+
+            window.Close();
+        });
+    }
+
+    [Test]
+    public void TheTextOfAnInput_IsNotCutOff()
+    {
+        OnWindowThread(() =>
+        {
+            (ConfigWindow window, _, _) = Open();
+            window.UpdateLayout();
+
+            foreach (NumberBox box in Descendants<NumberBox>(window).Where(box => box.IsVisible))
+            {
+                ScrollContentPresenter text = Descendants<ScrollContentPresenter>(box).First();
+                Assert.That(text.ActualWidth, Is.GreaterThanOrEqualTo(24), "room for two digits in a number box");
+            }
+
+            foreach (
+                System.Windows.Controls.ComboBox box in Descendants<System.Windows.Controls.ComboBox>(window)
+                    .Where(box => box.IsVisible)
+            )
+            {
+                ContentPresenter host = Descendants<ContentPresenter>(box)
+                    .First(presenter => Descendants<TextBlock>(presenter).Any());
+                TextBlock text = Descendants<TextBlock>(host).First();
+                Assert.That(
+                    host.ActualHeight,
+                    Is.GreaterThanOrEqualTo(text.ActualHeight),
+                    "the text of a choice fits in its box"
+                );
             }
 
             window.Close();
