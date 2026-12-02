@@ -1,0 +1,109 @@
+using System;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.Threading;
+using System.Windows;
+using System.Windows.Media;
+using System.Windows.Threading;
+using NUnit.Framework;
+
+namespace ExtensionConfigUi.Tests.Ui.Windows.Support;
+
+/// <summary>
+/// Helps the tests that open the window: they run it the way the library does in Streamer.bot, on a thread of its own and
+/// without a WPF application, look at what is shown and listen for wrong bindings.
+/// </summary>
+internal static class WindowHarness
+{
+    /// <summary>
+    /// Runs the action on a new STA thread and waits for it. The thread of a window has no synchronization context until its
+    /// first message loop. Waiting for a dialog needs one, so the thread sets it first.
+    /// </summary>
+    public static void OnWindowThread(Action action)
+    {
+        Exception? failure = null;
+        var thread = new Thread(() =>
+        {
+            try
+            {
+                SynchronizationContext.SetSynchronizationContext(
+                    new DispatcherSynchronizationContext(Dispatcher.CurrentDispatcher)
+                );
+                action();
+            }
+            catch (Exception exception)
+            {
+                failure = exception;
+            }
+            finally
+            {
+                Dispatcher.CurrentDispatcher.InvokeShutdown();
+            }
+        });
+        thread.SetApartmentState(ApartmentState.STA);
+        thread.Start();
+        Assert.That(thread.Join(TimeSpan.FromSeconds(60)), Is.True, "the window thread did not finish");
+        if (failure is not null)
+        {
+            throw new AssertionException("The window failed: " + failure, failure);
+        }
+    }
+
+    /// <summary>
+    /// Lets the window work for a time: animations run and the layout catches up. Some controls of Wpf.Ui show their content
+    /// only at the end of an animation, which <see cref="UIElement.UpdateLayout"/> alone does not run.
+    /// </summary>
+    public static void Pump(UIElement window, TimeSpan time)
+    {
+        var frame = new DispatcherFrame();
+        var timer = new DispatcherTimer { Interval = time };
+        timer.Tick += (_, _) =>
+        {
+            timer.Stop();
+            frame.Continue = false;
+        };
+        timer.Start();
+        Dispatcher.PushFrame(frame);
+        window.UpdateLayout();
+    }
+
+    /// <summary>All elements of the type below the root in the visual tree, in the order of the tree.</summary>
+    public static IEnumerable<T> Descendants<T>(DependencyObject root)
+        where T : DependencyObject
+    {
+        for (int index = 0; index < VisualTreeHelper.GetChildrenCount(root); index++)
+        {
+            DependencyObject child = VisualTreeHelper.GetChild(root, index);
+            if (child is T match)
+            {
+                yield return match;
+            }
+
+            foreach (T inner in Descendants<T>(child))
+            {
+                yield return inner;
+            }
+        }
+    }
+
+    /// <summary>
+    /// Starts to collect the wrong bindings. A wrong binding does not throw, WPF writes it to the trace. The list fills while
+    /// the window is built.
+    /// </summary>
+    public static List<string> ListenForBindingErrors()
+    {
+        var errors = new BindingErrors();
+        PresentationTraceSources.DataBindingSource.Listeners.Add(errors);
+        PresentationTraceSources.DataBindingSource.Switch.Level = SourceLevels.Error;
+        return errors.Messages;
+    }
+
+    private sealed class BindingErrors : TraceListener
+    {
+        public List<string> Messages { get; } = new();
+
+        public override void Write(string? message) => Messages.Add(message ?? string.Empty);
+
+        public override void WriteLine(string? message) => Messages.Add(message ?? string.Empty);
+    }
+}
