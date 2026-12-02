@@ -52,13 +52,14 @@ public class StructureTemplatesSmokeTests
             .Description;
 
     private static (ConfigWindow Window, ConfigFormViewModel Form, List<string> Errors) Open(
-        ConfigDescription description
+        ConfigDescription description,
+        FakeVariableStore? store = null
     )
     {
         List<string> errors = ListenForBindingErrors();
         ConfigFormViewModel form = FormLoader.Load(
             description,
-            new ConfigStorage(new FakeVariableStore()).Read(description),
+            new ConfigStorage(store ?? new FakeVariableStore()).Read(description),
             StartValues.Stored,
             English,
             () => { },
@@ -188,6 +189,49 @@ public class StructureTemplatesSmokeTests
 
             Assert.That(Descendants<TreeView>(window).Single().IsVisible, Is.False);
             Assert.That(Texts(window), Does.Contain("Name").And.Contain("More").And.Contain("On"));
+            Assert.That(errors, Is.Empty, "binding errors: " + string.Join("\n", errors));
+            window.Close();
+        });
+    }
+
+    [Test]
+    public void AFieldThatIsNotStoredYet_HasTheBadgeNew_AndSoHaveItsPageAndFolder()
+    {
+        OnWindowThread(() =>
+        {
+            var store = new FakeVariableStore();
+            ConfigDescription stored = ConfigBuilder
+                .Create("anna", "structure")
+                .Page("general", p => p.Title("General").Text("channel", f => f.Label("Channel").Default("anna")))
+                .Build()
+                .Description;
+            new ConfigStorage(store).Write(
+                stored,
+                ExtensionConfigUi.Json.Values.ConfigValues.Defaults(stored),
+                ExtensionConfigUi.Storage.Writing.ConflictResolution.None
+            );
+            ConfigDescription later = ConfigBuilder
+                .Create("anna", "structure")
+                .Page("general", p =>
+                    p.Title("General")
+                        .Text("channel", f => f.Label("Channel").Default("anna"))
+                        .Bool("greet", f => f.Label("Greet"))
+                )
+                .Page("platforms", p =>
+                    p.Title("Platforms")
+                        .Page("twitch", t => t.Title("Twitch").Text("bot", f => f.Label("Bot").Default("b")))
+                )
+                .Build()
+                .Description;
+
+            (ConfigWindow window, ConfigFormViewModel form, List<string> errors) = Open(later, store);
+
+            Assert.That(form.SelectedPage!.Key, Is.EqualTo("general"));
+            Assert.That(
+                Descendants<TextBlock>(window).Count(block => block.Text == "New" && block.IsVisible),
+                Is.EqualTo(3),
+                "the field Greet, and in the navigation the page General and the folder Platforms"
+            );
             Assert.That(errors, Is.Empty, "binding errors: " + string.Join("\n", errors));
             window.Close();
         });
