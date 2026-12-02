@@ -38,4 +38,7 @@
     <data name="control.unit.seconds" xml:space="preserve"><value>Seconds</value></data>
     <data name="control.clear" xml:space="preserve"><value>Clear</value></data>
     <data name="control.date.pick" xml:space="preserve"><value>Pick a date</value></data>
+    <data name="mark.new" xml:space="preserve"><value>New</value></data>
+    <data name="mark.error" xml:space="preserve"><value>Contains errors</value></data>
+    <data name="mark.changed" xml:space="preserve"><value>Changed</value></data>
 </root>
