@@ -7,6 +7,7 @@ using ExtensionConfigUi.Tests.Storage;
 using ExtensionConfigUi.Ui.Windows;
 using ExtensionConfigUi.ViewModels.Form;
 using NUnit.Framework;
+using static ExtensionConfigUi.Tests.Ui.Windows.Support.WindowHarness;
 using static ExtensionConfigUi.Tests.ViewModels.ViewModelTestData;
 
 namespace ExtensionConfigUi.Tests.Ui.Windows;
@@ -19,37 +20,6 @@ namespace ExtensionConfigUi.Tests.Ui.Windows;
 [Apartment(ApartmentState.STA)]
 public class ConfigWindowSmokeTests
 {
-    // The thread of a window has no synchronization context until its first message loop. Waiting for a dialog needs one.
-    private static void OnWindowThread(Action action)
-    {
-        Exception? failure = null;
-        var thread = new Thread(() =>
-        {
-            try
-            {
-                SynchronizationContext.SetSynchronizationContext(
-                    new DispatcherSynchronizationContext(Dispatcher.CurrentDispatcher)
-                );
-                action();
-            }
-            catch (Exception exception)
-            {
-                failure = exception;
-            }
-            finally
-            {
-                Dispatcher.CurrentDispatcher.InvokeShutdown();
-            }
-        });
-        thread.SetApartmentState(ApartmentState.STA);
-        thread.Start();
-        Assert.That(thread.Join(TimeSpan.FromSeconds(60)), Is.True, "the window thread did not finish");
-        if (failure is not null)
-        {
-            throw new AssertionException("The window failed: " + failure, failure);
-        }
-    }
-
     private static ConfigFormViewModel NewForm()
     {
         ExtensionConfigUi.Model.Containers.ConfigDescription description = ValuesTestData.Description;
