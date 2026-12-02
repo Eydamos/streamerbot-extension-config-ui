@@ -45,6 +45,27 @@
         <Setter Property="TextWrapping" Value="Wrap" />
     </Style>
 
+    <!--
+        The badge "New" of a field, a group or a page that is not in the stored values yet. The text comes from the form, which is the
+        data of the window. StructureTemplates.xaml uses this badge too.
+    -->
+    <DataTemplate x:Key="NewBadge">
+        <Border
+            Margin="8,0,0,0"
+            Padding="6,0,6,1"
+            VerticalAlignment="Center"
+            Background="{DynamicResource AccentFillColorDefaultBrush}"
+            CornerRadius="8"
+            Visibility="{Binding HasNew, Converter={StaticResource BoolToVisibility}}"
+        >
+            <TextBlock
+                FontSize="11"
+                Foreground="{DynamicResource TextOnAccentFillColorPrimaryBrush}"
+                Text="{Binding DataContext.Marks.New, RelativeSource={RelativeSource AncestorType=Window}}"
+            />
+        </Border>
+    </DataTemplate>
+
     <!-- The frame of a field: the label with the star, the input, the help text and the error. -->
     <Style x:Key="FieldFrame" TargetType="ContentControl">
         <Setter Property="Template">
@@ -61,6 +82,10 @@
                                 Foreground="{DynamicResource SystemFillColorCriticalBrush}"
                                 Text=" *"
                                 Visibility="{Binding Required, Converter={StaticResource BoolToVisibility}}"
+                            />
+                            <ContentPresenter
+                                Content="{Binding}"
+                                ContentTemplate="{StaticResource NewBadge}"
                             />
                         </StackPanel>
                         <ContentPresenter Margin="0,4,0,0" />
@@ -253,7 +278,13 @@
                 <CheckBox AutomationProperties.Name="{Binding Label}" IsChecked="{Binding Value}" />
             </ContentControl>
             <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                <TextBlock FontWeight="SemiBold" Text="{Binding Label}" />
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock FontWeight="SemiBold" Text="{Binding Label}" />
+                    <ContentPresenter
+                        Content="{Binding}"
+                        ContentTemplate="{StaticResource NewBadge}"
+                    />
+                </StackPanel>
                 <TextBlock Text="{Binding Help}" Style="{StaticResource HelpText}" />
             </StackPanel>
             <ContentControl Grid.Column="2">
