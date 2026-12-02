@@ -1,6 +1,9 @@
 using System.Windows;
 using System.Windows.Controls;
 using ExtensionConfigUi.Sandbox.Samples;
+using ExtensionConfigUi.Text.Ui;
+using ExtensionConfigUi.Ui.Windows;
+using ExtensionConfigUi.ViewModels.Library;
 using Wpf.Ui.Controls;
 
 namespace ExtensionConfigUi.Sandbox;
@@ -37,6 +40,18 @@ internal sealed class SandboxWindow : FluentWindow
             button.Click += (_, _) => _runner.Open(current);
             list.Children.Add(button);
         }
+
+        var tooOld = new Wpf.Ui.Controls.Button
+        {
+            Content = "Library too old",
+            Margin = new Thickness(0, 8, 0, 0),
+            HorizontalAlignment = HorizontalAlignment.Stretch,
+        };
+        tooOld.Click += (_, _) =>
+            new LibraryTooOldWindow(
+                new LibraryTooOldViewModel(UiText.ForWindowsUiCulture(), "0.4.0", "1.2.0")
+            ).ShowDialog();
+        list.Children.Add(tooOld);
 
         var root = new Grid();
         root.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });

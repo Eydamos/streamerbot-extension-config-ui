@@ -41,4 +41,10 @@
     <data name="mark.new" xml:space="preserve"><value>New</value></data>
     <data name="mark.error" xml:space="preserve"><value>Contains errors</value></data>
     <data name="mark.changed" xml:space="preserve"><value>Changed</value></data>
+    <data name="button.close" xml:space="preserve"><value>Close</value></data>
+    <data name="window.tooold.title" xml:space="preserve"><value>Update needed</value></data>
+    <data name="window.tooold.message" xml:space="preserve"><value>This configuration needs a newer version of the Streamer.bot Config UI library. Download the new version, put ExtensionConfigUi.dll in the folder "dlls" of Streamer.bot and start Streamer.bot again.</value></data>
+    <data name="window.tooold.installed" xml:space="preserve"><value>Installed version: {0}</value></data>
+    <data name="window.tooold.required" xml:space="preserve"><value>Required version: {0}</value></data>
+    <data name="window.tooold.download" xml:space="preserve"><value>Download the new version</value></data>
 </root>
