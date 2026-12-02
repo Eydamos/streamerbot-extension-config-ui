@@ -1,6 +1,7 @@
 using System;
+using System.Linq;
 using System.Threading;
-using System.Windows.Threading;
+using System.Windows.Media;
 using ExtensionConfigUi.Storage;
 using ExtensionConfigUi.Tests.Json;
 using ExtensionConfigUi.Tests.Storage;
@@ -48,6 +49,30 @@ public class ConfigWindowSmokeTests
             Assert.That(window.Title, Is.EqualTo("Demo"));
             Assert.That(window.DataContext, Is.SameAs(form));
             Assert.That(window.IsVisible, Is.True);
+            window.Close();
+        });
+    }
+
+    [Test]
+    public void TheSaveButton_HasTheAccentColor_AlsoWithoutAnApplication()
+    {
+        OnWindowThread(() =>
+        {
+            ConfigFormViewModel form = NewForm();
+            var window = new ConfigWindow(form);
+            window.Show();
+            window.UpdateLayout();
+
+            // Wpf.Ui adds the colors of the primary button to the application. Without them the button has no background.
+            Wpf.Ui.Controls.Button save = Descendants<Wpf.Ui.Controls.Button>(window)
+                .Single(button => Equals(button.Content, form.SaveText));
+            var background = (SolidColorBrush)save.Background;
+            Assert.That(background.Color.A, Is.EqualTo(255), "the button has a visible background");
+            Assert.That(
+                background.Color,
+                Is.EqualTo(window.TryFindResource("SystemAccentColorSecondary")),
+                "the background is the accent color of the theme"
+            );
             window.Close();
         });
     }
