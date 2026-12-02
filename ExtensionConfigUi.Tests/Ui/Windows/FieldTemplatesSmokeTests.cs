@@ -805,4 +805,33 @@ public class FieldTemplatesSmokeTests
             window.Close();
         });
     }
+
+    [Test]
+    public void EveryInputThatTheKeyboardReaches_HasANameForScreenReaders()
+    {
+        OnWindowThread(() =>
+        {
+            (ConfigWindow window, _, _) = Open();
+
+            Assert.That(NamelessInputs(window), Is.Empty);
+            window.Close();
+        });
+    }
+
+    [Test]
+    public void APartOfATime_IsNamedWithTheLabelOfTheFieldAndThePart()
+    {
+        OnWindowThread(() =>
+        {
+            (ConfigWindow window, _, _) = Open();
+
+            string[] names = Descendants<NumberPart>(window)
+                .SelectMany(part => Descendants<NumberBox>(part))
+                .Select(SpokenName)
+                .ToArray();
+
+            Assert.That(names, Does.Contain("Time, Hours").And.Contain("Time, Minutes").And.Contain("Duration, Days"));
+            window.Close();
+        });
+    }
 }

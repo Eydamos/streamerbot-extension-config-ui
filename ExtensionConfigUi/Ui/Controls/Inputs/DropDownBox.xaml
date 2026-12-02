@@ -17,6 +17,8 @@
         <ContentControl>
             <ContentControl.Style>
                 <Style TargetType="ContentControl">
+                    <!-- Only the button takes the focus, not this frame around it. -->
+                    <Setter Property="Focusable" Value="False" />
                     <Style.Triggers>
                         <DataTrigger Binding="{Binding IsOpen, ElementName=Root}" Value="True">
                             <Setter Property="IsHitTestVisible" Value="False" />
@@ -27,6 +29,8 @@
             <ToggleButton
                 x:Name="Toggle"
                 Height="32"
+                AutomationProperties.HelpText="{Binding (AutomationProperties.HelpText), ElementName=Root}"
+                AutomationProperties.Name="{Binding (AutomationProperties.Name), ElementName=Root}"
                 Padding="{DynamicResource InputPadding}"
                 HorizontalAlignment="Stretch"
                 HorizontalContentAlignment="Stretch"

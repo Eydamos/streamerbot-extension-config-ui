@@ -236,4 +236,21 @@ public class StructureTemplatesSmokeTests
             window.Close();
         });
     }
+
+    [Test]
+    public void TheNavigationTheCardsAndTheGroups_HaveNamesForScreenReaders()
+    {
+        OnWindowThread(() =>
+        {
+            (ConfigWindow window, ConfigFormViewModel form, _) = Open(PagesAndGroups());
+            form.Pages[0].Children.OfType<GroupViewModel>().First().IsExpanded = true;
+            Pump(window, TimeSpan.FromMilliseconds(500));
+
+            Assert.That(NamelessInputs(window), Is.Empty, "a page with groups");
+            form.SelectedPage = Page(form, "platforms");
+            window.UpdateLayout();
+            Assert.That(NamelessInputs(window), Is.Empty, "a folder with cards");
+            window.Close();
+        });
+    }
 }
