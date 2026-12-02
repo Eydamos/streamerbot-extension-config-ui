@@ -27,6 +27,7 @@
             <ToggleButton
                 x:Name="Toggle"
                 Height="32"
+                Padding="{DynamicResource InputPadding}"
                 HorizontalAlignment="Stretch"
                 HorizontalContentAlignment="Stretch"
                 IsChecked="{Binding IsOpen, ElementName=Root, Mode=TwoWay}"
