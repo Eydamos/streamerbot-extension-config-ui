@@ -182,6 +182,103 @@ public class ConfigFormViewModelTests
         Assert.That(changes, Is.EqualTo(new List<string> { "SelectedPage" }));
     }
 
+    private static ConfigDescription Folders() =>
+        Build(b =>
+            b.Page("general", p => p.Title("General").Text("a", f => f.Label("A").Default("x")))
+                .Page("platforms", p =>
+                    p.Title("Platforms")
+                        .Page("twitch", t => t.Title("Twitch").Text("b", f => f.Label("B").Default("y")))
+                        .Page("youtube", y => y.Title("YouTube").Text("c", f => f.Label("C").Default("z")))
+                )
+        );
+
+    private static PageViewModel Page(ConfigFormViewModel form, string key) =>
+        Pages(form.Roots).Single(page => page.Key == key);
+
+    private static IEnumerable<PageViewModel> Pages(IEnumerable<NodeViewModel> nodes) =>
+        nodes.OfType<PageViewModel>().SelectMany(page => Pages(page.Children).Prepend(page));
+
+    [Test]
+    public void Pages_HoldOnlyThePagesForTheNavigation()
+    {
+        ConfigFormViewModel form = Load(Folders());
+        ConfigFormViewModel flat = Load(Build(b => b.Text("a", f => f.Label("A").Default("x"))));
+
+        Assert.That(form.Pages.Select(page => page.Key), Is.EqualTo(new List<string> { "general", "platforms" }));
+        Assert.That(
+            Page(form, "platforms").Pages.Select(page => page.Key),
+            Is.EqualTo(new List<string> { "twitch", "youtube" })
+        );
+        Assert.That(Page(form, "general").Pages, Is.Empty);
+        Assert.That(flat.Pages, Is.Empty);
+        Assert.That(flat.HasPages, Is.False);
+    }
+
+    [Test]
+    public void SelectedPage_MarksThePageAndOpensItsFolder()
+    {
+        ConfigFormViewModel form = Load(Folders());
+        PageViewModel twitch = Page(form, "twitch");
+        PageViewModel general = Page(form, "general");
+
+        form.SelectedPage = twitch;
+
+        Assert.That(twitch.IsSelected, Is.True);
+        Assert.That(general.IsSelected, Is.False);
+        Assert.That(Page(form, "platforms").IsExpanded, Is.True);
+        form.SelectedPage = general;
+        Assert.That(twitch.IsSelected, Is.False);
+        Assert.That(general.IsSelected, Is.True);
+        form.SelectedPage = null;
+        Assert.That(general.IsSelected, Is.False);
+    }
+
+    [Test]
+    public void SelectedPage_ASelectedFolderIsOpen()
+    {
+        ConfigFormViewModel form = Load(Folders());
+        PageViewModel platforms = Page(form, "platforms");
+
+        form.SelectedPage = platforms;
+
+        Assert.That(platforms.IsSelected, Is.True);
+        Assert.That(platforms.IsExpanded, Is.True);
+    }
+
+    [Test]
+    public void SelectedPage_FollowsThePageThatTheNavigationOrACardSelects()
+    {
+        ConfigFormViewModel form = Load(Folders());
+        PageViewModel youtube = Page(form, "youtube");
+        PageViewModel general = Page(form, "general");
+
+        youtube.IsSelected = true;
+        Assert.That(form.SelectedPage, Is.SameAs(youtube));
+        Assert.That(Page(form, "platforms").IsExpanded, Is.True);
+
+        general.OpenCommand.Execute(null);
+        Assert.That(form.SelectedPage, Is.SameAs(general));
+        Assert.That(youtube.IsSelected, Is.False);
+
+        general.IsSelected = false;
+        Assert.That(form.SelectedPage, Is.SameAs(general), "a page that is no longer selected does not clear the form");
+    }
+
+    [Test]
+    public void SelectedPage_APageThatIsNotInTheFormIsSelectedWithoutAFolder()
+    {
+        ConfigFormViewModel form = Load(Folders());
+        var stranger = new PageViewModel(
+            ExtensionConfigUi.Tests.Model.ModelTestData.Page("x"),
+            English,
+            new List<NodeViewModel>()
+        );
+
+        form.SelectedPage = stranger;
+
+        Assert.That(stranger.IsSelected, Is.True);
+    }
+
     [Test]
     public void Reveal_AFieldThatIsNotInTheFormChangesNothing()
     {

@@ -25,6 +25,9 @@ internal sealed class ConfigFormViewModel : ObservableObject
 {
     private readonly ConfigDescription _description;
     private readonly Dictionary<FieldViewModel, (PageViewModel? Page, GroupViewModel? Group)> _places = new();
+
+    // The folder of each page, or null for a page at the top.
+    private readonly Dictionary<PageViewModel, PageViewModel?> _folders = new();
     private PageViewModel? _selectedPage;
 
     public ConfigFormViewModel(
@@ -38,6 +41,7 @@ internal sealed class ConfigFormViewModel : ObservableObject
     {
         _description = Guard.NotNull(description, nameof(description));
         Roots = Guard.NotNull(roots, nameof(roots));
+        Pages = roots.OfType<PageViewModel>().ToList();
         Fields = Guard.NotNull(fields, nameof(fields));
         Guard.NotNull(text, nameof(text));
         SaveText = text.Get(ButtonKeys.Save);
@@ -69,13 +73,36 @@ internal sealed class ConfigFormViewModel : ObservableObject
     /// <summary>All fields in the order they are defined in, also the switches of groups.</summary>
     public IReadOnlyList<FieldViewModel> Fields { get; }
 
-    public bool HasPages => Roots.OfType<PageViewModel>().Any();
+    /// <summary>The pages at the top of the navigation. Empty if the config has no pages.</summary>
+    public IReadOnlyList<PageViewModel> Pages { get; }
 
-    /// <summary>The page that the window shows. It is <c>null</c> if the config has no pages.</summary>
+    public bool HasPages => Pages.Count > 0;
+
+    /// <summary>
+    /// The page that the window shows. It is <c>null</c> if the config has no pages. The selected page is marked in the
+    /// navigation, and its folder is open. A selected folder is open too, so the navigation shows its pages.
+    /// </summary>
     public PageViewModel? SelectedPage
     {
         get => _selectedPage;
-        set => Set(ref _selectedPage, value);
+        set
+        {
+            PageViewModel? previous = _selectedPage;
+            if (!Set(ref _selectedPage, value))
+            {
+                return;
+            }
+
+            if (previous is not null)
+            {
+                previous.IsSelected = false;
+            }
+
+            if (value is not null)
+            {
+                Show(value);
+            }
+        }
     }
 
     /// <summary>The messages in the info bar: warnings of reading, notes about the version and errors of saving.</summary>
@@ -203,11 +230,30 @@ internal sealed class ConfigFormViewModel : ObservableObject
         return null;
     }
 
+    private void Show(PageViewModel page)
+    {
+        page.IsSelected = true;
+        if (page.IsFolder)
+        {
+            page.IsExpanded = true;
+        }
+
+        for (PageViewModel? folder = FolderOf(page); folder is not null; folder = FolderOf(folder))
+        {
+            folder.IsExpanded = true;
+        }
+    }
+
+    private PageViewModel? FolderOf(PageViewModel page) =>
+        _folders.TryGetValue(page, out PageViewModel? folder) ? folder : null;
+
     private void Index(NodeViewModel node, PageViewModel? page, GroupViewModel? group)
     {
         switch (node)
         {
             case PageViewModel pageNode:
+                _folders[pageNode] = page;
+                pageNode.PropertyChanged += OnPageChanged;
                 foreach (NodeViewModel child in pageNode.Children)
                 {
                     Index(child, pageNode, null);
@@ -229,6 +275,15 @@ internal sealed class ConfigFormViewModel : ObservableObject
             case FieldViewModel field:
                 _places[field] = (page, group);
                 break;
+        }
+    }
+
+    // The navigation or a card of a folder selected a page.
+    private void OnPageChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == nameof(PageViewModel.IsSelected) && sender is PageViewModel { IsSelected: true } page)
+        {
+            SelectedPage = page;
         }
     }
 
