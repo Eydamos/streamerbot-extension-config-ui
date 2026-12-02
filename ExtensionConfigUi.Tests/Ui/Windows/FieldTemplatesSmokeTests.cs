@@ -381,20 +381,151 @@ public class FieldTemplatesSmokeTests
         });
     }
 
+    // Where the line of text in an input starts and ends, measured from the top edge of the input.
+    private static (double Top, double Bottom) TextLine(TextBlock text, Visual input)
+    {
+        Rect bounds = text.TransformToAncestor(input).TransformBounds(new Rect(text.RenderSize));
+        return (bounds.Top, bounds.Bottom);
+    }
+
     [Test]
-    public void TheNumberBoxes_HaveNoClearButtonOfTheirOwn()
+    public void TheTextOfEveryOneLineInput_IsAtTheSameHeightInTheMiddleOfTheInput()
     {
         OnWindowThread(() =>
         {
             (ConfigWindow window, _, _) = Open();
+            foreach (
+                System.Windows.Controls.ComboBox box in Descendants<System.Windows.Controls.ComboBox>(window)
+                    .Where(box => box.IsVisible)
+            )
+            {
+                box.SelectedIndex = 0;
+            }
 
-            Assert.That(Descendants<NumberBox>(window).All(box => !box.ClearButtonEnabled), Is.True);
+            window.UpdateLayout();
+
+            var lines = new List<(string Kind, double Top, double Bottom)>();
+            foreach (
+                Wpf.Ui.Controls.TextBox box in Descendants<Wpf.Ui.Controls.TextBox>(window)
+                    .Where(box => box.IsVisible && !box.AcceptsReturn)
+            )
+            {
+                Rect line = box.GetRectFromCharacterIndex(0);
+                lines.Add((box is NumberBox ? "NumberBox" : "TextBox", line.Top, line.Bottom));
+            }
+
+            foreach (
+                System.Windows.Controls.ComboBox box in Descendants<System.Windows.Controls.ComboBox>(window)
+                    .Where(box => box.IsVisible)
+            )
+            {
+                (double top, double bottom) = TextLine(
+                    Descendants<TextBlock>(box).First(block => block.Text.Length > 0),
+                    box
+                );
+                lines.Add(("ComboBox", top, bottom));
+            }
+
+            foreach (DropDownBox box in Descendants<DropDownBox>(window))
+            {
+                ToggleButton toggle = Descendants<ToggleButton>(box).First();
+                (double top, double bottom) = TextLine(Descendants<TextBlock>(toggle).First(), toggle);
+                lines.Add(("DropDownBox", top, bottom));
+            }
+
+            Assert.That(lines.Select(line => line.Kind).Distinct(), Is.EquivalentTo(_inputKinds));
+            double firstTop = lines[0].Top;
+            foreach ((string kind, double top, double bottom) in lines)
+            {
+                Assert.That(
+                    top,
+                    Is.EqualTo(firstTop).Within(0.5),
+                    "the text of a " + kind + " starts at another height"
+                );
+                Assert.That(
+                    (top + bottom) / 2,
+                    Is.EqualTo(16).Within(1),
+                    "the text of a " + kind + " is not in the middle"
+                );
+            }
+
             window.Close();
         });
     }
 
     [Test]
-    public void EveryOptionalField_HasAButtonForEmptyingIt_AMultilineTextKeepsItInTheCorner()
+    public void TheButtonOfAMultilineText_IsNextToTheTextBox_WithItsTopEdgeAtTheTopOfTheBox()
+    {
+        OnWindowThread(() =>
+        {
+            (ConfigWindow window, ConfigFormViewModel form, _) = Open();
+            var notes = (TextFieldViewModel)form.Fields.Single(field => field.Key == "notes");
+            notes.Value = string.Join(Environment.NewLine, Enumerable.Repeat("line", 30));
+            window.UpdateLayout();
+
+            Wpf.Ui.Controls.TextBox box = Descendants<Wpf.Ui.Controls.TextBox>(window).Single(box => box.AcceptsReturn);
+            ScrollViewer scroller = Descendants<ScrollViewer>(window).Single(viewer => viewer.Content == box);
+            var panel = (DockPanel)VisualTreeHelper.GetParent(scroller);
+            Wpf.Ui.Controls.Button button = Descendants<Wpf.Ui.Controls.Button>(panel)
+                .Single(button => button.ToolTip as string == "Clear");
+            Rect buttonBounds = button.TransformToAncestor(panel).TransformBounds(new Rect(button.RenderSize));
+            Rect boxBounds = scroller.TransformToAncestor(panel).TransformBounds(new Rect(scroller.RenderSize));
+
+            Assert.That(button.IsVisible, Is.True);
+            Assert.That(
+                buttonBounds.Top,
+                Is.EqualTo(boxBounds.Top).Within(0.5),
+                "the top edges are at the same height"
+            );
+            Assert.That(buttonBounds.Left - boxBounds.Right, Is.EqualTo(8).Within(0.5), "the gap of the other fields");
+            window.Close();
+        });
+    }
+
+    [Test]
+    public void NoTextBox_HasAClearButtonOfItsOwn()
+    {
+        OnWindowThread(() =>
+        {
+            (ConfigWindow window, _, _) = Open();
+
+            // The text boxes and number boxes of Wpf.Ui show their own clear button while they have the focus. The optional fields have one button of their own.
+            var boxes = Descendants<Wpf.Ui.Controls.TextBox>(window).ToList();
+            Assert.That(boxes.OfType<NumberBox>(), Is.Not.Empty);
+            Assert.That(boxes.Where(box => box is not NumberBox), Is.Not.Empty);
+            Assert.That(boxes.Where(box => box.ClearButtonEnabled), Is.Empty);
+            window.Close();
+        });
+    }
+
+    [Test]
+    public void TheArrowOfAChoice_LooksLikeTheArrowOfAMultipleChoice()
+    {
+        OnWindowThread(() =>
+        {
+            (ConfigWindow window, _, _) = Open();
+            // The behavior changes the arrow when the combo box is loaded. WPF raises Loaded through the dispatcher.
+            window.Dispatcher.Invoke(() => { }, DispatcherPriority.Background);
+            SymbolIcon choiceArrow = Descendants<SymbolIcon>(
+                    Descendants<System.Windows.Controls.ComboBox>(window).First()
+                )
+                .Single(icon => icon.Name == "ChevronIcon");
+            SymbolIcon multiChoiceArrow = Descendants<DropDownBox>(window)
+                .Select(box => Descendants<SymbolIcon>(box).First())
+                .First(icon => icon.Symbol == SymbolRegular.ChevronDown24);
+
+            Assert.That(choiceArrow.Symbol, Is.EqualTo(multiChoiceArrow.Symbol));
+            Assert.That(choiceArrow.FontSize, Is.EqualTo(multiChoiceArrow.FontSize));
+            Assert.That(
+                ((SolidColorBrush)choiceArrow.Foreground).Color,
+                Is.EqualTo(((SolidColorBrush)multiChoiceArrow.Foreground).Color)
+            );
+            window.Close();
+        });
+    }
+
+    [Test]
+    public void EveryOptionalField_HasAButtonForEmptyingIt()
     {
         OnWindowThread(() =>
         {
@@ -411,7 +542,6 @@ public class FieldTemplatesSmokeTests
                 Is.True,
                 "the buttons are square"
             );
-            Assert.That(buttons.Any(button => button.HorizontalAlignment != HorizontalAlignment.Stretch), Is.True);
             window.Close();
         });
     }
