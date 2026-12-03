@@ -15,21 +15,14 @@ namespace ExtensionConfigUi.Sandbox;
 /// </summary>
 internal static class Program
 {
-    private const string _screenshotsOption = "--screenshots";
-
     /// <summary>
-    /// Without arguments it opens the window with the samples. <c>--culture &lt;name&gt;</c> and <c>--theme dark|light</c> set the
-    /// language and the theme of the windows (see <see cref="SandboxOptions"/>). With <c>--screenshots &lt;folder&gt;</c> it saves
-    /// the screenshots of the field types in the folder and stops.
+    /// Without arguments it opens the window with the samples. With <c>--screenshots &lt;folder&gt;</c> it saves the screenshots of
+    /// the wiki in the folder and stops. <c>--culture &lt;name&gt;</c> and <c>--theme dark|light</c> set the language and the theme
+    /// of the windows, also of the screenshots (see <see cref="SandboxOptions"/>).
     /// </summary>
     [STAThread]
     private static int Main(string[] args)
     {
-        if (args.Length == 2 && args[0] == _screenshotsOption)
-        {
-            return TakeScreenshots(args[1]);
-        }
-
         var options = SandboxOptions.Parse(args, out string? error);
         if (options is null)
         {
@@ -37,6 +30,11 @@ internal static class Program
             return 1;
         }
 
+        return options.ScreenshotFolder is { } folder ? TakeScreenshots(folder, options) : ShowSamples(options);
+    }
+
+    private static int ShowSamples(SandboxOptions options)
+    {
         if (options.Culture is { } culture)
         {
             UseCulture(culture);
@@ -59,11 +57,12 @@ internal static class Program
         Thread.CurrentThread.CurrentUICulture = culture;
     }
 
-    // The screenshots are in English on every system, so the texts in the wiki match the texts of the pages. The application has no
-    // resources of Wpf.Ui, like Streamer.bot: the window brings its own.
-    private static int TakeScreenshots(string folder)
+    // Without --culture the screenshots are in English on every system, so the texts in the wiki match the texts of the pages. The
+    // application has no resources of Wpf.Ui, like Streamer.bot: the window brings its own.
+    private static int TakeScreenshots(string folder, SandboxOptions options)
     {
-        UseCulture(ScreenshotRunner.English);
+        CultureInfo culture = options.Culture ?? ScreenshotRunner.English;
+        UseCulture(culture);
 
         int exitCode = 0;
         var application = new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown };
@@ -71,7 +70,7 @@ internal static class Program
         {
             try
             {
-                await new ScreenshotRunner(folder).RunAsync(Console.Out);
+                await new ScreenshotRunner(folder, culture, options.Dark).RunAsync(Console.Out);
             }
             catch (Exception exception)
             {
