@@ -30,7 +30,9 @@ internal static class Program
             return 1;
         }
 
-        return options.ScreenshotFolder is { } folder ? TakeScreenshots(folder, options) : ShowSamples(options);
+        return options.ScreenshotFolder is { } folder
+            ? TakeScreenshots(folder, options.Culture ?? ScreenshotRunner.English, options.Dark)
+            : ShowSamples(options);
     }
 
     private static int ShowSamples(SandboxOptions options)
@@ -59,9 +61,8 @@ internal static class Program
 
     // Without --culture the screenshots are in English on every system, so the texts in the wiki match the texts of the pages. The
     // application has no resources of Wpf.Ui, like Streamer.bot: the window brings its own.
-    private static int TakeScreenshots(string folder, SandboxOptions options)
+    private static int TakeScreenshots(string folder, CultureInfo culture, bool? dark)
     {
-        CultureInfo culture = options.Culture ?? ScreenshotRunner.English;
         UseCulture(culture);
 
         int exitCode = 0;
@@ -70,7 +71,7 @@ internal static class Program
         {
             try
             {
-                await new ScreenshotRunner(folder, culture, options.Dark).RunAsync(Console.Out);
+                await new ScreenshotRunner(folder, culture, dark).RunAsync(Console.Out);
             }
             catch (Exception exception)
             {

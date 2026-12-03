@@ -322,11 +322,7 @@
                     </Grid.ColumnDefinitions>
                     <StackPanel Grid.Column="0" VerticalAlignment="Center">
                         <TextBlock FontWeight="SemiBold" Text="{Binding Title}" />
-                        <TextBlock
-                            Text="{Binding Help}"
-                            Style="{StaticResource HelpText}"
-                            Visibility="{Binding Help, Converter={StaticResource HiddenIfEmpty}}"
-                        />
+                        <TextBlock Text="{Binding Help}" Style="{StaticResource HelpText}" />
                     </StackPanel>
                     <ContentPresenter
                         Grid.Column="1"
