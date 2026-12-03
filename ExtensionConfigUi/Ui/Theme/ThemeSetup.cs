@@ -13,16 +13,18 @@ namespace ExtensionConfigUi.Ui.Theme;
 /// </summary>
 internal static class ThemeSetup
 {
-    public static void Apply(FrameworkElement window) => Apply(window, HostSettings.UseDarkMode(HostFolder.Find()));
-
-    /// <summary>Gives a window the dark or the light look, whatever Streamer.bot uses. The sandbox uses it for the screenshots.</summary>
-    public static void Apply(FrameworkElement window, bool dark)
+    /// <summary>
+    /// Gives a window the dark or the light look. Without a value, the window uses the look of Streamer.bot. The sandbox gives a
+    /// value for the screenshots and the manual test.
+    /// </summary>
+    public static void Apply(FrameworkElement window, bool? dark)
     {
+        bool useDark = dark ?? HostSettings.UseDarkMode(HostFolder.Find());
         window.Resources.MergedDictionaries.Add(
-            new ThemesDictionary { Theme = dark ? ApplicationTheme.Dark : ApplicationTheme.Light }
+            new ThemesDictionary { Theme = useDark ? ApplicationTheme.Dark : ApplicationTheme.Light }
         );
         window.Resources.MergedDictionaries.Add(new ControlsDictionary());
-        ApplyAccent(window.Resources, dark);
+        ApplyAccent(window.Resources, useDark);
     }
 
     /// <summary>

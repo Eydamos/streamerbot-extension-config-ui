@@ -44,7 +44,7 @@ public class ConfigWindowSmokeTests
         {
             Assert.That(System.Windows.Application.Current, Is.Null, "the test must run without an application");
             ConfigFormViewModel form = NewForm();
-            var window = new ConfigWindow(form);
+            var window = new ConfigWindow(form, dark: null);
 
             window.Show();
             window.UpdateLayout();
@@ -62,7 +62,7 @@ public class ConfigWindowSmokeTests
         OnWindowThread(() =>
         {
             ConfigFormViewModel form = NewForm();
-            var window = new ConfigWindow(form);
+            var window = new ConfigWindow(form, dark: null);
             window.Show();
             window.UpdateLayout();
 
@@ -94,7 +94,7 @@ public class ConfigWindowSmokeTests
                 () => saved++,
                 () => { }
             );
-            var window = new ConfigWindow(form);
+            var window = new ConfigWindow(form, dark: null);
             window.Show();
 
             Assert.That(window.InputBindings, Has.Count.EqualTo(2), "Ctrl+S and Esc");
@@ -132,6 +132,6 @@ public class ConfigWindowSmokeTests
     [Test]
     public void TheWindow_RejectsNoForm()
     {
-        OnWindowThread(() => Assert.Throws<ArgumentNullException>(() => _ = new ConfigWindow(null!)));
+        OnWindowThread(() => Assert.Throws<ArgumentNullException>(() => _ = new ConfigWindow(null!, dark: null)));
     }
 }

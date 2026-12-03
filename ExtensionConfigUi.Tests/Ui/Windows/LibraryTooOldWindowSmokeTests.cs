@@ -21,7 +21,7 @@ public class LibraryTooOldWindowSmokeTests
         OnWindowThread(() =>
         {
             List<string> errors = ListenForBindingErrors();
-            var window = new LibraryTooOldWindow(new LibraryTooOldViewModel(English, "0.4.0", "1.2.0"));
+            var window = new LibraryTooOldWindow(new LibraryTooOldViewModel(English, "0.4.0", "1.2.0"), dark: null);
             window.Show();
             window.UpdateLayout();
 
