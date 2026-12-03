@@ -31,7 +31,7 @@ internal abstract class FieldViewModel : NodeViewModel
     private ICommand? _clearCommand;
 
     protected FieldViewModel(FieldNode node, UiText text)
-        : base(Guard.NotNull(node, nameof(node)).Key)
+        : base(Guard.NotNull(node, nameof(node)).Key, text)
     {
         Node = node;
         Texts = Guard.NotNull(text, nameof(text));
