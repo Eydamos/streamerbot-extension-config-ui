@@ -22,7 +22,7 @@ internal sealed class GroupViewModel : ContainerViewModel
         BoolFieldViewModel? groupSwitch,
         IReadOnlyList<FieldViewModel> fields
     )
-        : base(Guard.NotNull(node, nameof(node)).Key, MarkSourcesOf(groupSwitch, fields))
+        : base(Guard.NotNull(node, nameof(node)).Key, text, MarkSourcesOf(groupSwitch, fields))
     {
         Title = node.Title.Resolve(text.Culture);
         Help = node.Help?.Resolve(text.Culture);

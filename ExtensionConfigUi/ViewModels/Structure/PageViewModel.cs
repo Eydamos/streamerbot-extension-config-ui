@@ -18,7 +18,7 @@ internal sealed class PageViewModel : ContainerViewModel
     private bool _isExpanded;
 
     public PageViewModel(PageNode node, UiText text, IReadOnlyList<NodeViewModel> children)
-        : base(Guard.NotNull(node, nameof(node)).Key, children)
+        : base(Guard.NotNull(node, nameof(node)).Key, text, children)
     {
         Title = node.Title.Resolve(text.Culture);
         Subtitle = node.Subtitle?.Resolve(text.Culture);
