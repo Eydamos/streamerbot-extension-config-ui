@@ -24,7 +24,7 @@ Only a label. The field has a box for the hours and a box for the minutes.
 <!-- include: FieldTypes/Time.cs#plain -->
 ```
 
-![Minimal](images/time-plain.png)
+![Minimal](images/Field-Types/Time/plain.png)
 
 ### All options
 
@@ -34,7 +34,7 @@ A help text, `Min`, `Max`, a default and `Optional()`.
 <!-- include: FieldTypes/Time.cs#all-options -->
 ```
 
-![All options](images/time-all-options.png)
+![All options](images/Field-Types/Time/all-options.png)
 
 ## Error messages
 

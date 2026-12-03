@@ -24,7 +24,7 @@ Only a label. The field has a calendar for the day and boxes for the hours and t
 <!-- include: FieldTypes/DateTime.cs#plain -->
 ```
 
-![Minimal](images/date-time-plain.png)
+![Minimal](images/Field-Types/DateTime/plain.png)
 
 ### All options
 
@@ -34,7 +34,7 @@ A help text, `Min`, `Max`, a default and `Optional()`.
 <!-- include: FieldTypes/DateTime.cs#all-options -->
 ```
 
-![All options](images/date-time-all-options.png)
+![All options](images/Field-Types/DateTime/all-options.png)
 
 ### Open calendar
 
@@ -44,7 +44,7 @@ A click on the day opens the calendar.
 <!-- include: FieldTypes/DateTime.cs#opened -->
 ```
 
-![Open calendar](images/date-time-opened.png)
+![Open calendar](images/Field-Types/DateTime/opened.png)
 
 ## Error messages
 

@@ -11,7 +11,7 @@ the user works with it. The fields themselves are on the pages of the [Field Typ
 <!-- include: ConfigWindow.cs#overview -->
 ```
 
-![The config window with four fields](images/config-window-overview.png)
+![The config window with four fields](images/Config-Window/overview.png)
 
 - **Title:** The title bar shows `Title(...)` of the config. Without a title, it shows the name of the config, with each
   word starting with a capital letter.
@@ -33,7 +33,7 @@ also of fields that the user has not touched yet, and goes to the first one. The
 <!-- include: ConfigWindow.cs#with-errors -->
 ```
 
-![Three required fields with the message "This field is required."](images/config-window-with-errors.png)
+![Three required fields with the message "This field is required."](images/Config-Window/with-errors.png)
 
 ## Pages and groups
 
@@ -45,11 +45,11 @@ close. A group with a switch in its head turns its fields on and off. How to des
 <!-- include: ConfigWindow.cs#pages -->
 ```
 
-![The page "General" with an open group and a group with a switch](images/config-window-pages.png)
+![The page "General" with an open group and a group with a switch](images/Config-Window/pages.png)
 
 A page with pages below it shows a card for each of them. A click on a card opens that page.
 
-![The page "Platforms" with a card for "Twitch" and for "YouTube"](images/config-window-pages-folder.png)
+![The page "Platforms" with a card for "Twitch" and for "YouTube"](images/Config-Window/pages-folder.png)
 
 ### Marks
 
@@ -90,4 +90,4 @@ the theme of Windows. The accent color (for example of the **Save** button) is t
 
 The screenshots on this wiki show the dark theme. This is the same window in the light theme:
 
-![The config window in the light theme](images/config-window-overview-light.png)
+![The config window in the light theme](images/Config-Window/overview-light.png)
