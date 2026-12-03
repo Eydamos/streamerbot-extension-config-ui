@@ -61,9 +61,10 @@ dotnet build ExtensionConfigUi.Sandbox
 ExtensionConfigUi.Sandbox/bin/Debug/net481/ExtensionConfigUi.Sandbox.exe --screenshots docs/wiki/images
 ```
 
-Each method of a class `<Name>Examples` gives one image: `IntegerExamples.MinOnly` becomes `integer-min-only.png`. The
-images are in English and in the dark theme, also on a system in another language. The end of the method name changes
-the image:
+Each method of a class `<Name>Examples` gives one image, in the folder of the wiki page of the class:
+`IntegerExamples.MinOnly` becomes `Field-Types/Integer/min-only.png`, `ConfigWindowExamples.Pages` becomes
+`Config-Window/pages.png`. The images are in English and in the dark theme, also on a system in another language. The
+end of the method name changes the image:
 
 | End of the name | Image                                                   |
 | --------------- | ------------------------------------------------------- |

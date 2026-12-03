@@ -25,7 +25,7 @@ A label and two options. Without a default, no option is chosen.
 <!-- include: FieldTypes/Choice.cs#plain -->
 ```
 
-![Minimal](images/choice-plain.png)
+![Minimal](images/Field-Types/Choice/plain.png)
 
 ### All options
 
@@ -35,7 +35,7 @@ A help text, an option with a German label, a default and `Optional()`. The butt
 <!-- include: FieldTypes/Choice.cs#all-options -->
 ```
 
-![All options](images/choice-all-options.png)
+![All options](images/Field-Types/Choice/all-options.png)
 
 ### Open list
 
@@ -45,7 +45,7 @@ A click on the field opens the list of the options. The chosen option has a mark
 <!-- include: FieldTypes/Choice.cs#opened -->
 ```
 
-![Open list](images/choice-opened.png)
+![Open list](images/Field-Types/Choice/opened.png)
 
 ## Error messages
 

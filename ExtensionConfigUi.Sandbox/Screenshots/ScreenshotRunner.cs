@@ -53,7 +53,7 @@ internal sealed class ScreenshotRunner
         foreach (ScreenshotExample example in ScreenshotExample.All())
         {
             await TakeAsync(example);
-            log.WriteLine(example.FileName);
+            log.WriteLine(example.ImagePath);
         }
     }
 
@@ -105,7 +105,7 @@ internal sealed class ScreenshotRunner
             var background = (Brush)window.FindResource("ApplicationBackgroundBrush");
             Save(
                 example.WholeWindow ? RenderWindow(window, background) : Render(window, content, background),
-                example.FileName
+                example.ImagePath
             );
         }
         finally
@@ -240,11 +240,14 @@ internal sealed class ScreenshotRunner
         return new Point(offset.X, offset.Y);
     }
 
-    private void Save(BitmapSource bitmap, string fileName)
+    // The image path has folders with "/", like the links in the wiki.
+    private void Save(BitmapSource bitmap, string imagePath)
     {
+        string target = Path.Combine(_folder, imagePath.Replace('/', Path.DirectorySeparatorChar));
+        Directory.CreateDirectory(Path.GetDirectoryName(target)!);
         var encoder = new PngBitmapEncoder();
         encoder.Frames.Add(BitmapFrame.Create(bitmap));
-        using FileStream file = File.Create(Path.Combine(_folder, fileName));
+        using FileStream file = File.Create(target);
         encoder.Save(file);
     }
 

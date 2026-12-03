@@ -32,7 +32,7 @@ Only a label. Without limits, the field is a number box.
 <!-- include: FieldTypes/Integer.cs#plain -->
 ```
 
-![Minimal](images/integer-plain.png)
+![Minimal](images/Field-Types/Integer/plain.png)
 
 ### Only a minimum
 
@@ -42,7 +42,7 @@ Only a label. Without limits, the field is a number box.
 <!-- include: FieldTypes/Integer.cs#min-only -->
 ```
 
-![Only a minimum](images/integer-min-only.png)
+![Only a minimum](images/Field-Types/Integer/min-only.png)
 
 ### Only a maximum
 
@@ -52,7 +52,7 @@ Only a label. Without limits, the field is a number box.
 <!-- include: FieldTypes/Integer.cs#max-only -->
 ```
 
-![Only a maximum](images/integer-max-only.png)
+![Only a maximum](images/Field-Types/Integer/max-only.png)
 
 ### Only a step
 
@@ -62,7 +62,7 @@ Only a label. Without limits, the field is a number box.
 <!-- include: FieldTypes/Integer.cs#step-only -->
 ```
 
-![Only a step](images/integer-step-only.png)
+![Only a step](images/Field-Types/Integer/step-only.png)
 
 ### Minimum and step
 
@@ -72,7 +72,7 @@ The step is counted from the minimum.
 <!-- include: FieldTypes/Integer.cs#min-and-step -->
 ```
 
-![Minimum and step](images/integer-min-and-step.png)
+![Minimum and step](images/Field-Types/Integer/min-and-step.png)
 
 ### Minimum and maximum
 
@@ -82,7 +82,7 @@ With both limits, a slider shows next to the number box.
 <!-- include: FieldTypes/Integer.cs#min-and-max -->
 ```
 
-![Minimum and maximum](images/integer-min-and-max.png)
+![Minimum and maximum](images/Field-Types/Integer/min-and-max.png)
 
 ### Minimum, maximum and step
 
@@ -92,7 +92,7 @@ The slider moves in steps.
 <!-- include: FieldTypes/Integer.cs#min-max-and-step -->
 ```
 
-![Minimum, maximum and step](images/integer-min-max-and-step.png)
+![Minimum, maximum and step](images/Field-Types/Integer/min-max-and-step.png)
 
 ### Minimum and maximum without a slider
 
@@ -102,7 +102,7 @@ The slider moves in steps.
 <!-- include: FieldTypes/Integer.cs#min-max-no-slider -->
 ```
 
-![Minimum and maximum without a slider](images/integer-min-max-no-slider.png)
+![Minimum and maximum without a slider](images/Field-Types/Integer/min-max-no-slider.png)
 
 ### All options
 
@@ -112,7 +112,7 @@ A help text, a default, a step and `Optional()`. The button next to the number b
 <!-- include: FieldTypes/Integer.cs#all-options -->
 ```
 
-![All options](images/integer-all-options.png)
+![All options](images/Field-Types/Integer/all-options.png)
 
 ### All options without a slider
 
@@ -122,7 +122,7 @@ The same with `NoSlider()`.
 <!-- include: FieldTypes/Integer.cs#all-options-no-slider -->
 ```
 
-![All options without a slider](images/integer-all-options-no-slider.png)
+![All options without a slider](images/Field-Types/Integer/all-options-no-slider.png)
 
 ## Error messages
 
