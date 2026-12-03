@@ -51,6 +51,30 @@ The sandbox has a real WPF application. Streamer.bot has none for an action, so 
 there (for example the theme comes from the library, not from the application). Test a change in the window also in
 Streamer.bot before a release.
 
+### Screenshots for the wiki
+
+The screenshots in `docs/wiki/images` come from the examples in `ExtensionConfigUi.Examples`. After a change in the
+window or in an example, make them again and commit the changed images:
+
+```
+dotnet build ExtensionConfigUi.Sandbox
+ExtensionConfigUi.Sandbox/bin/Debug/net481/ExtensionConfigUi.Sandbox.exe --screenshots docs/wiki/images
+```
+
+Each method of a class `<Name>Examples` gives one image: `IntegerExamples.MinOnly` becomes `integer-min-only.png`. The
+images are in English and in the dark theme, also on a system in another language. The end of the method name changes
+the image:
+
+| End of the name | Image                                                   |
+| --------------- | ------------------------------------------------------- |
+| `Opened`        | The first pop-up (list, drop-down or calendar) is open. |
+| `Light`         | The light theme.                                        |
+| `WithErrors`    | All fields are checked first, so their errors show.     |
+| `Folder`        | The first page with pages below it is chosen.           |
+
+The images of `ConfigWindowExamples` show the whole window, all others only the fields. The window shows on the screen
+for a moment for each image. Do not move the mouse over it, because a control under the mouse looks different.
+
 ## Code style
 
 Formatting rules live in `.editorconfig` and are independent of any IDE:
