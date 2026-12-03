@@ -4,7 +4,7 @@ using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Data;
-using System.Windows.Media;
+using ExtensionConfigUi.Ui.Support;
 
 namespace ExtensionConfigUi.Ui.Behaviors;
 
@@ -43,27 +43,13 @@ internal static class NameTheHeader
     private static void OnLoaded(object sender, RoutedEventArgs e)
     {
         var expander = (FrameworkElement)sender;
-        ToggleButton? header = ButtonsOf(expander).FirstOrDefault(button => button.TemplatedParent == expander);
+        ToggleButton? header = VisualTree
+            .Descendants(expander)
+            .OfType<ToggleButton>()
+            .FirstOrDefault(button => button.TemplatedParent == expander);
         header?.SetBinding(
             AutomationProperties.NameProperty,
             new Binding { Source = expander, Path = new PropertyPath(AutomationProperties.NameProperty) }
         );
-    }
-
-    private static System.Collections.Generic.IEnumerable<ToggleButton> ButtonsOf(DependencyObject root)
-    {
-        for (int index = 0; index < VisualTreeHelper.GetChildrenCount(root); index++)
-        {
-            DependencyObject child = VisualTreeHelper.GetChild(root, index);
-            if (child is ToggleButton button)
-            {
-                yield return button;
-            }
-
-            foreach (ToggleButton inner in ButtonsOf(child))
-            {
-                yield return inner;
-            }
-        }
     }
 }

@@ -16,6 +16,7 @@ using ExtensionConfigUi.Storage;
 using ExtensionConfigUi.Storage.Reading;
 using ExtensionConfigUi.Text.Ui;
 using ExtensionConfigUi.Ui.Controls.Inputs;
+using ExtensionConfigUi.Ui.Support;
 using ExtensionConfigUi.Ui.Windows;
 using ExtensionConfigUi.ViewModels.Form;
 
@@ -123,13 +124,13 @@ internal sealed class ScreenshotRunner
     private static ContentControl FormContent(Window window)
     {
         object style = window.FindResource("FormContent");
-        return Descendants(window).OfType<ContentControl>().First(control => control.Style == style);
+        return VisualTree.Descendants(window).OfType<ContentControl>().First(control => control.Style == style);
     }
 
     // Opens the first pop-up of the fields: the list of a choice, or the drop-down of a multiple choice or of a date.
     private static void Open(FrameworkElement content)
     {
-        var elements = Descendants(content).ToList();
+        var elements = VisualTree.Descendants(content).ToList();
         if (elements.OfType<ComboBox>().FirstOrDefault() is { } choice)
         {
             choice.IsDropDownOpen = true;
@@ -155,7 +156,10 @@ internal sealed class ScreenshotRunner
         var parts = new List<(ImageSource Image, Rect Area)> { (Crop(Snapshot(window), inWindow), fields) };
         Rect bounds = fields;
         foreach (
-            Popup popup in Descendants(content).OfType<Popup>().Where(popup => popup.IsOpen && popup.Child is not null)
+            Popup popup in VisualTree
+                .Descendants(content)
+                .OfType<Popup>()
+                .Where(popup => popup.IsOpen && popup.Child is not null)
         )
         {
             // The root of the pop-up has a transparent edge for the shadow. Only the visible part of the pop-up sets the size of the
@@ -249,18 +253,5 @@ internal sealed class ScreenshotRunner
         encoder.Frames.Add(BitmapFrame.Create(bitmap));
         using FileStream file = File.Create(target);
         encoder.Save(file);
-    }
-
-    private static IEnumerable<DependencyObject> Descendants(DependencyObject parent)
-    {
-        for (int index = 0; index < VisualTreeHelper.GetChildrenCount(parent); index++)
-        {
-            DependencyObject child = VisualTreeHelper.GetChild(parent, index);
-            yield return child;
-            foreach (DependencyObject descendant in Descendants(child))
-            {
-                yield return descendant;
-            }
-        }
     }
 }
