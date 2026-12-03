@@ -15,21 +15,10 @@ internal sealed partial class LibraryTooOldWindow : FluentWindow
     /// <summary>The page with the releases of the library. It is the only place that holds this address.</summary>
     public const string DownloadAddress = "https://github.com/Eydamos/streamerbot-extension-config-ui/releases";
 
-    public LibraryTooOldWindow(LibraryTooOldViewModel texts)
-        : this(texts, null) { }
-
     /// <summary>Shows the texts in the dark or the light look. Without a value, the window uses the look of Streamer.bot.</summary>
     public LibraryTooOldWindow(LibraryTooOldViewModel texts, bool? dark)
     {
-        if (dark is { } useDark)
-        {
-            ThemeSetup.Apply(this, useDark);
-        }
-        else
-        {
-            ThemeSetup.Apply(this);
-        }
-
+        ThemeSetup.Apply(this, dark);
         InitializeComponent();
         DataContext = Guard.NotNull(texts, nameof(texts));
         Download.NavigateUri = DownloadAddress;
