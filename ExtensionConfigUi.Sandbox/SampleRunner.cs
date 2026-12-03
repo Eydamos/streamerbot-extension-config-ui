@@ -20,6 +20,10 @@ namespace ExtensionConfigUi.Sandbox;
 internal sealed class SampleRunner
 {
     private readonly Dictionary<string, InMemoryVariableStore> _stores = new();
+    private readonly bool? _dark;
+
+    /// <param name="dark">The theme of the config window, or <c>null</c> for the theme of Windows.</param>
+    public SampleRunner(bool? dark) => _dark = dark;
 
     public void Open(Sample sample)
     {
@@ -41,7 +45,7 @@ internal sealed class SampleRunner
             () => Save(description, store, form!, window!),
             () => window!.Close()
         );
-        window = new ConfigWindow(form);
+        window = new ConfigWindow(form, _dark);
         window.ShowDialog();
     }
 
