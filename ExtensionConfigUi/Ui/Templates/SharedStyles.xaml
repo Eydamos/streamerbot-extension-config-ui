@@ -11,8 +11,20 @@
     <BooleanToVisibilityConverter x:Key="BoolToVisibility" />
     <converters:EmptyToCollapsedConverter x:Key="HiddenIfEmpty" />
 
+    <!--
+        A text that is hidden while it is empty, so a field or a group without help text or error has no empty line. The
+        visibility follows the text itself. It changes while the text is set, so the text is visible before a screen reader
+        is told about it.
+    -->
+    <Style x:Key="HiddenIfEmptyText" TargetType="TextBlock">
+        <Setter
+            Property="Visibility"
+            Value="{Binding Text, RelativeSource={RelativeSource Self}, Converter={StaticResource HiddenIfEmpty}}"
+        />
+    </Style>
+
     <!-- A help text: smaller and in italics, so that it differs from the label and the input. -->
-    <Style x:Key="HelpText" TargetType="TextBlock">
+    <Style x:Key="HelpText" TargetType="TextBlock" BasedOn="{StaticResource HiddenIfEmptyText}">
         <Setter Property="FontSize" Value="12" />
         <Setter Property="FontStyle" Value="Italic" />
         <Setter Property="Foreground" Value="{DynamicResource TextFillColorTertiaryBrush}" />
