@@ -11,8 +11,20 @@ namespace ExtensionConfigUi.Ui.Windows;
 internal sealed partial class ConfigWindow : FluentWindow
 {
     public ConfigWindow(ConfigFormViewModel form)
+        : this(form, null) { }
+
+    /// <summary>Shows the form in the dark or the light look. Without a value, the window uses the look of Streamer.bot.</summary>
+    public ConfigWindow(ConfigFormViewModel form, bool? dark)
     {
-        ThemeSetup.Apply(this);
+        if (dark is { } useDark)
+        {
+            ThemeSetup.Apply(this, useDark);
+        }
+        else
+        {
+            ThemeSetup.Apply(this);
+        }
+
         AddTemplates("FieldTemplates.xaml");
         AddTemplates("StructureTemplates.xaml");
         InitializeComponent();
