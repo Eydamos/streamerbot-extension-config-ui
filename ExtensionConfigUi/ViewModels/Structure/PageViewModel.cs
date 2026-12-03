@@ -23,7 +23,7 @@ internal sealed class PageViewModel : ContainerViewModel
         IReadOnlyList<NodeViewModel> children,
         PageSelection? selection = null
     )
-        : base(Guard.NotNull(node, nameof(node)).Key, children)
+        : base(Guard.NotNull(node, nameof(node)).Key, text, children)
     {
         _selection = selection ?? new PageSelection();
         _selection.Changed += (_, _) => Raise(nameof(IsSelected));

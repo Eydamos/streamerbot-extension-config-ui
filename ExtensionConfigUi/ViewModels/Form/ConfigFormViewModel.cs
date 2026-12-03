@@ -49,7 +49,6 @@ internal sealed class ConfigFormViewModel : ObservableObject
         Guard.NotNull(text, nameof(text));
         SaveText = text.Get(ButtonKeys.Save);
         CancelText = text.Get(ButtonKeys.Cancel);
-        Marks = new MarkTexts(text);
         Title = description.Title?.Resolve(text.Culture) ?? TitleCase.FromName(description.Name);
         SaveCommand = new RelayCommand(Guard.NotNull(onSave, nameof(onSave)));
         CancelCommand = new RelayCommand(Guard.NotNull(onCancel, nameof(onCancel)));
@@ -70,9 +69,6 @@ internal sealed class ConfigFormViewModel : ObservableObject
     public string SaveText { get; }
 
     public string CancelText { get; }
-
-    /// <summary>The texts of the marks of the fields, groups and pages.</summary>
-    public MarkTexts Marks { get; }
 
     /// <summary>The pages of the navigation, or the fields and groups of the form if the config has no pages.</summary>
     public IReadOnlyList<NodeViewModel> Roots { get; }

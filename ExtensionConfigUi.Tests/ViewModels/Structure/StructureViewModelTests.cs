@@ -193,6 +193,21 @@ public class StructureViewModelTests
     }
 
     [Test]
+    public void EveryNode_CarriesTheTextsOfItsMarks_InTheLanguageOfTheUser()
+    {
+        var field = new TextFieldViewModel(TextField("a"), German);
+        var group = new GroupViewModel(ModelTestData_Group(false), German, null, new List<FieldViewModel> { field });
+        var page = new PageViewModel(Page("p"), German, new List<NodeViewModel> { group });
+
+        foreach (NodeViewModel node in new NodeViewModel[] { field, group, page })
+        {
+            Assert.That(node.Marks.New, Is.EqualTo("Neu"), node.Key);
+            Assert.That(node.Marks.Error, Is.EqualTo("Enthält Fehler"), node.Key);
+            Assert.That(node.Marks.Changed, Is.EqualTo("Geändert"), node.Key);
+        }
+    }
+
+    [Test]
     public void MarkTexts_AreInTheLanguageOfTheUser()
     {
         var english = new MarkTexts(English);

@@ -33,27 +33,27 @@
     <!--
         The marks of a page or a group: something new, an error and a change from the stored values inside it. A closed group or a page
         that is not shown tells this way where something needs attention. The badge "New" is in SharedStyles.xaml, the texts come
-        from the form, which is the data of the window.
+        from the node itself (Marks).
     -->
     <DataTemplate x:Key="Marks" DataType="{x:Type structure:NodeViewModel}">
         <StackPanel VerticalAlignment="Center" Orientation="Horizontal">
             <ContentPresenter Content="{Binding}" ContentTemplate="{StaticResource NewBadge}" />
             <ui:SymbolIcon
                 Margin="8,0,0,0"
-                AutomationProperties.Name="{Binding DataContext.Marks.Error, RelativeSource={RelativeSource AncestorType=Window}}"
+                AutomationProperties.Name="{Binding Marks.Error}"
                 FontSize="16"
                 Foreground="{DynamicResource SystemFillColorCriticalBrush}"
                 Symbol="ErrorCircle16"
-                ToolTip="{Binding DataContext.Marks.Error, RelativeSource={RelativeSource AncestorType=Window}}"
+                ToolTip="{Binding Marks.Error}"
                 Visibility="{Binding HasError, Converter={StaticResource BoolToVisibility}}"
             />
             <Ellipse
                 Width="8"
                 Height="8"
                 Margin="8,0,0,0"
-                AutomationProperties.Name="{Binding DataContext.Marks.Changed, RelativeSource={RelativeSource AncestorType=Window}}"
+                AutomationProperties.Name="{Binding Marks.Changed}"
                 Fill="{DynamicResource AccentFillColorDefaultBrush}"
-                ToolTip="{Binding DataContext.Marks.Changed, RelativeSource={RelativeSource AncestorType=Window}}"
+                ToolTip="{Binding Marks.Changed}"
                 Visibility="{Binding HasChanged, Converter={StaticResource BoolToVisibility}}"
             />
         </StackPanel>
