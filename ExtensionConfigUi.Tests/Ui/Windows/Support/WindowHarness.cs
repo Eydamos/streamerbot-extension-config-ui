@@ -6,8 +6,10 @@ using System.Threading;
 using System.Windows;
 using System.Windows.Automation.Peers;
 using System.Windows.Controls;
+using System.Windows.Data;
 using System.Windows.Media;
 using System.Windows.Threading;
+using ExtensionConfigUi.Ui.Converters;
 using ExtensionConfigUi.Ui.Support;
 using NUnit.Framework;
 
@@ -74,6 +76,10 @@ internal static class WindowHarness
     /// <summary>All elements of the type below the root in the visual tree, in the order of the tree.</summary>
     public static IEnumerable<T> Descendants<T>(DependencyObject root)
         where T : DependencyObject => VisualTree.Descendants(root).OfType<T>();
+
+    /// <summary>True if the element is hidden while the value of its visibility binding is missing (null or an empty text).</summary>
+    public static bool HidesIfEmpty(UIElement element) =>
+        BindingOperations.GetBinding(element, UIElement.VisibilityProperty)?.Converter is EmptyToCollapsedConverter;
 
     /// <summary>The name that a screen reader reads for an element.</summary>
     public static string SpokenName(UIElement element) =>

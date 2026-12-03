@@ -750,10 +750,8 @@ public class FieldTemplatesSmokeTests
         OnWindowThread(() =>
         {
             (ConfigWindow window, _, _) = Open();
-            object hidden = window.FindResource("HiddenIfEmpty");
-
             var empty = Descendants<TextBlock>(window)
-                .Where(block => block.Style == hidden && block.Text.Length == 0)
+                .Where(block => HidesIfEmpty(block) && block.Text.Length == 0)
                 .ToList();
 
             Assert.That(empty, Is.Not.Empty, "most fields have no help text and no error");

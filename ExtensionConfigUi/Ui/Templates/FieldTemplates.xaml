@@ -16,7 +16,10 @@
         DynamicResource and why there is no BasedOn: the controls get their style from the window when they are created.
     -->
 
-    <BooleanToVisibilityConverter x:Key="BoolToVisibility" />
+    <ResourceDictionary.MergedDictionaries>
+        <ResourceDictionary Source="/ExtensionConfigUi;component/Ui/Templates/SharedStyles.xaml" />
+    </ResourceDictionary.MergedDictionaries>
+
     <converters:BooleanToTextWrappingConverter x:Key="WrapIfTrue" />
     <converters:LinesToHeightConverter x:Key="LinesToHeight" />
     <converters:MultilineToHeightConverter x:Key="OneLineHeight" />
@@ -38,44 +41,6 @@
     <Style TargetType="ItemsControl">
         <Setter Property="Focusable" Value="False" />
     </Style>
-
-    <!-- A text that is hidden while it is empty (the help text and the error of a field). -->
-    <Style x:Key="HiddenIfEmpty" TargetType="TextBlock">
-        <Style.Triggers>
-            <Trigger Property="Text" Value="">
-                <Setter Property="Visibility" Value="Collapsed" />
-            </Trigger>
-        </Style.Triggers>
-    </Style>
-
-    <!-- The help text of a field: smaller and in italics, so that it differs from the label and the input. -->
-    <Style x:Key="HelpText" TargetType="TextBlock" BasedOn="{StaticResource HiddenIfEmpty}">
-        <Setter Property="FontSize" Value="12" />
-        <Setter Property="FontStyle" Value="Italic" />
-        <Setter Property="Foreground" Value="{DynamicResource TextFillColorTertiaryBrush}" />
-        <Setter Property="TextWrapping" Value="Wrap" />
-    </Style>
-
-    <!--
-        The badge "New" of a field, a group or a page that is not in the stored values yet. The text comes from the form, which is the
-        data of the window. StructureTemplates.xaml uses this badge too.
-    -->
-    <DataTemplate x:Key="NewBadge">
-        <Border
-            Margin="8,0,0,0"
-            Padding="6,0,6,1"
-            VerticalAlignment="Center"
-            Background="{DynamicResource AccentFillColorDefaultBrush}"
-            CornerRadius="8"
-            Visibility="{Binding HasNew, Converter={StaticResource BoolToVisibility}}"
-        >
-            <TextBlock
-                FontSize="11"
-                Foreground="{DynamicResource TextOnAccentFillColorPrimaryBrush}"
-                Text="{Binding DataContext.Marks.New, RelativeSource={RelativeSource AncestorType=Window}}"
-            />
-        </Border>
-    </DataTemplate>
 
     <!-- The frame of a field: the label with the star, the input, the help text and the error. -->
     <Style x:Key="FieldFrame" TargetType="ContentControl">
@@ -105,6 +70,7 @@
                             Margin="0,4,0,0"
                             Text="{Binding Help}"
                             Style="{StaticResource HelpText}"
+                            Visibility="{Binding Help, Converter={StaticResource HiddenIfEmpty}}"
                         />
                         <!-- A screen reader reads the error when it appears. -->
                         <TextBlock
@@ -114,7 +80,7 @@
                             Foreground="{DynamicResource SystemFillColorCriticalBrush}"
                             Text="{Binding ErrorText, NotifyOnTargetUpdated=True}"
                             TextWrapping="Wrap"
-                            Style="{StaticResource HiddenIfEmpty}"
+                            Visibility="{Binding ErrorText, Converter={StaticResource HiddenIfEmpty}}"
                         />
                     </StackPanel>
                 </ControlTemplate>
@@ -316,7 +282,11 @@
                         ContentTemplate="{StaticResource NewBadge}"
                     />
                 </StackPanel>
-                <TextBlock Text="{Binding Help}" Style="{StaticResource HelpText}" />
+                <TextBlock
+                    Text="{Binding Help}"
+                    Style="{StaticResource HelpText}"
+                    Visibility="{Binding Help, Converter={StaticResource HiddenIfEmpty}}"
+                />
             </StackPanel>
             <ContentControl Grid.Column="2">
                 <ContentControl.Style>
