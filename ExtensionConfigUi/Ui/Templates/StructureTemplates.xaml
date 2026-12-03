@@ -11,7 +11,10 @@
         file has no BasedOn and uses DynamicResource for the resources of Wpf.Ui, because they are in the window.
     -->
 
-    <BooleanToVisibilityConverter x:Key="BoolToVisibility" />
+    <ResourceDictionary.MergedDictionaries>
+        <ResourceDictionary Source="/ExtensionConfigUi;component/Ui/Templates/SharedStyles.xaml" />
+    </ResourceDictionary.MergedDictionaries>
+
     <converters:SymbolNameConverter x:Key="SymbolOfName" />
 
     <!-- The symbol of a page. It is hidden if the page has no symbol. -->
@@ -21,21 +24,20 @@
             Property="Symbol"
             Value="{Binding IconName, Converter={StaticResource SymbolOfName}}"
         />
-        <Style.Triggers>
-            <DataTrigger Binding="{Binding IconName}" Value="{x:Null}">
-                <Setter Property="Visibility" Value="Collapsed" />
-            </DataTrigger>
-        </Style.Triggers>
+        <Setter
+            Property="Visibility"
+            Value="{Binding IconName, Converter={StaticResource HiddenIfEmpty}}"
+        />
     </Style>
 
     <!--
         The marks of a page or a group: something new, an error and a change from the stored values inside it. A closed group or a page
-        that is not shown tells this way where something needs attention. The badge "New" is in FieldTemplates.xaml, the texts come
+        that is not shown tells this way where something needs attention. The badge "New" is in SharedStyles.xaml, the texts come
         from the form, which is the data of the window.
     -->
     <DataTemplate x:Key="Marks" DataType="{x:Type structure:NodeViewModel}">
         <StackPanel VerticalAlignment="Center" Orientation="Horizontal">
-            <ContentPresenter Content="{Binding}" ContentTemplate="{DynamicResource NewBadge}" />
+            <ContentPresenter Content="{Binding}" ContentTemplate="{StaticResource NewBadge}" />
             <ui:SymbolIcon
                 Margin="8,0,0,0"
                 AutomationProperties.Name="{Binding DataContext.Marks.Error, RelativeSource={RelativeSource AncestorType=Window}}"
@@ -234,23 +236,8 @@
                                     Foreground="{DynamicResource TextFillColorTertiaryBrush}"
                                     Text="{Binding Subtitle}"
                                     TextWrapping="Wrap"
-                                >
-                                    <TextBlock.Style>
-                                        <Style TargetType="TextBlock">
-                                            <Style.Triggers>
-                                                <DataTrigger
-                                                    Binding="{Binding Subtitle}"
-                                                    Value="{x:Null}"
-                                                >
-                                                    <Setter
-                                                        Property="Visibility"
-                                                        Value="Collapsed"
-                                                    />
-                                                </DataTrigger>
-                                            </Style.Triggers>
-                                        </Style>
-                                    </TextBlock.Style>
-                                </TextBlock>
+                                    Visibility="{Binding Subtitle, Converter={StaticResource HiddenIfEmpty}}"
+                                />
                             </StackPanel>
                         </ui:CardControl.Header>
                         <ContentPresenter
@@ -272,7 +259,7 @@
                 FontWeight="SemiBold"
                 Text="{Binding Title}"
             />
-            <ContentControl Focusable="False">
+            <ContentControl>
                 <ContentControl.Style>
                     <Style TargetType="ContentControl">
                         <Setter Property="Focusable" Value="False" />
@@ -336,22 +323,10 @@
                     <StackPanel Grid.Column="0" VerticalAlignment="Center">
                         <TextBlock FontWeight="SemiBold" Text="{Binding Title}" />
                         <TextBlock
-                            FontSize="12"
-                            FontStyle="Italic"
-                            Foreground="{DynamicResource TextFillColorTertiaryBrush}"
                             Text="{Binding Help}"
-                            TextWrapping="Wrap"
-                        >
-                            <TextBlock.Style>
-                                <Style TargetType="TextBlock">
-                                    <Style.Triggers>
-                                        <DataTrigger Binding="{Binding Help}" Value="{x:Null}">
-                                            <Setter Property="Visibility" Value="Collapsed" />
-                                        </DataTrigger>
-                                    </Style.Triggers>
-                                </Style>
-                            </TextBlock.Style>
-                        </TextBlock>
+                            Style="{StaticResource HelpText}"
+                            Visibility="{Binding Help, Converter={StaticResource HiddenIfEmpty}}"
+                        />
                     </StackPanel>
                     <ContentPresenter
                         Grid.Column="1"
@@ -364,18 +339,8 @@
                         VerticalAlignment="Center"
                         Content="{Binding Switch}"
                         Focusable="False"
+                        Visibility="{Binding Switch, Converter={StaticResource HiddenIfEmpty}}"
                     >
-                        <!-- The template is used also without content, so the switch is hidden if the group has none. -->
-                        <ContentControl.Style>
-                            <Style TargetType="ContentControl">
-                                <Setter Property="Focusable" Value="False" />
-                                <Style.Triggers>
-                                    <DataTrigger Binding="{Binding Switch}" Value="{x:Null}">
-                                        <Setter Property="Visibility" Value="Collapsed" />
-                                    </DataTrigger>
-                                </Style.Triggers>
-                            </Style>
-                        </ContentControl.Style>
                         <ContentControl.ContentTemplate>
                             <DataTemplate>
                                 <ui:ToggleSwitch
@@ -391,7 +356,7 @@
                 The content is set only while the group is open. Content="{Binding}" without the template would show the group again
                 with this template, without an end.
             -->
-            <ContentControl Focusable="False">
+            <ContentControl>
                 <ContentControl.Style>
                     <Style TargetType="ContentControl">
                         <Setter Property="Focusable" Value="False" />

@@ -175,6 +175,36 @@ public class StructureTemplatesSmokeTests
     }
 
     [Test]
+    public void AMissingHelpSubtitleOrSymbol_LeavesNoEmptySpace()
+    {
+        OnWindowThread(() =>
+        {
+            (ConfigWindow window, ConfigFormViewModel form, List<string> errors) = Open(PagesAndGroups());
+            TextBlock[] help = Descendants<TextBlock>(window).Where(HidesIfEmpty).ToArray();
+            Assert.That(help.Select(block => block.Text), Does.Contain("Which sounds play.").And.Contain(""));
+            Assert.That(help.Where(block => block.Text.Length == 0).All(block => !block.IsVisible), Is.True);
+
+            form.SelectedPage = Page(form, "platforms");
+            Pump(window, TimeSpan.FromMilliseconds(500));
+            CardControl twitch = Descendants<CardControl>(window).First();
+            CardControl youtube = Descendants<CardControl>(window).Last();
+            Assert.That(Descendants<TextBlock>(twitch).Any(block => block.Text == "Chat" && block.IsVisible), Is.True);
+            Assert.That(
+                Descendants<TextBlock>(youtube).Where(HidesIfEmpty).All(block => !block.IsVisible),
+                Is.True,
+                "YouTube has no subtitle"
+            );
+            Assert.That(
+                Descendants<SymbolIcon>(youtube).Where(HidesIfEmpty).All(icon => !icon.IsVisible),
+                Is.True,
+                "YouTube has no symbol"
+            );
+            Assert.That(errors, Is.Empty, "binding errors: " + string.Join("\n", errors));
+            window.Close();
+        });
+    }
+
+    [Test]
     public void WithoutPages_ThereIsNoNavigation_AndTheFieldsAreShown()
     {
         OnWindowThread(() =>
