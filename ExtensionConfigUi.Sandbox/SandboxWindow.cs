@@ -11,10 +11,12 @@ namespace ExtensionConfigUi.Sandbox;
 /// <summary>The start window of the sandbox: one button for each sample.</summary>
 internal sealed class SandboxWindow : FluentWindow
 {
-    private readonly SampleRunner _runner = new();
+    private readonly SampleRunner _runner;
 
-    public SandboxWindow()
+    /// <param name="dark">The theme of the windows that the buttons open, or <c>null</c> for the theme of Windows.</param>
+    public SandboxWindow(bool? dark)
     {
+        _runner = new SampleRunner(dark);
         Title = "Config UI sandbox";
         Width = 360;
         SizeToContent = SizeToContent.Height;
@@ -49,7 +51,8 @@ internal sealed class SandboxWindow : FluentWindow
         };
         tooOld.Click += (_, _) =>
             new LibraryTooOldWindow(
-                new LibraryTooOldViewModel(UiText.ForWindowsUiCulture(), "0.4.0", "1.2.0")
+                new LibraryTooOldViewModel(UiText.ForWindowsUiCulture(), "0.4.0", "1.2.0"),
+                dark
             ).ShowDialog();
         list.Children.Add(tooOld);
 
