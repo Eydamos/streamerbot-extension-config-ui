@@ -20,8 +20,8 @@
     </Style>
 
     <!--
-        The badge "New" of a field, a group or a page that is not in the stored values yet. The text comes from the form, which is the
-        data of the window.
+        The badge "New" of a field, a group or a page that is not in the stored values yet. The text comes from the node
+        itself (Marks).
     -->
     <DataTemplate x:Key="NewBadge">
         <Border
@@ -35,7 +35,7 @@
             <TextBlock
                 FontSize="11"
                 Foreground="{DynamicResource TextOnAccentFillColorPrimaryBrush}"
-                Text="{Binding DataContext.Marks.New, RelativeSource={RelativeSource AncestorType=Window}}"
+                Text="{Binding Marks.New}"
             />
         </Border>
     </DataTemplate>
