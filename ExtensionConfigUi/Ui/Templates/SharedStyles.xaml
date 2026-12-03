@@ -1,0 +1,42 @@
+<ResourceDictionary
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:converters="clr-namespace:ExtensionConfigUi.Ui.Converters"
+>
+    <!--
+        The resources that FieldTemplates.xaml and StructureTemplates.xaml both use. Each of them merges this file, because a
+        StaticResource does not find an entry in another dictionary of the window.
+    -->
+
+    <BooleanToVisibilityConverter x:Key="BoolToVisibility" />
+    <converters:EmptyToCollapsedConverter x:Key="HiddenIfEmpty" />
+
+    <!-- A help text: smaller and in italics, so that it differs from the label and the input. -->
+    <Style x:Key="HelpText" TargetType="TextBlock">
+        <Setter Property="FontSize" Value="12" />
+        <Setter Property="FontStyle" Value="Italic" />
+        <Setter Property="Foreground" Value="{DynamicResource TextFillColorTertiaryBrush}" />
+        <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
+
+    <!--
+        The badge "New" of a field, a group or a page that is not in the stored values yet. The text comes from the form, which is the
+        data of the window.
+    -->
+    <DataTemplate x:Key="NewBadge">
+        <Border
+            Margin="8,0,0,0"
+            Padding="6,0,6,1"
+            VerticalAlignment="Center"
+            Background="{DynamicResource AccentFillColorDefaultBrush}"
+            CornerRadius="8"
+            Visibility="{Binding HasNew, Converter={StaticResource BoolToVisibility}}"
+        >
+            <TextBlock
+                FontSize="11"
+                Foreground="{DynamicResource TextOnAccentFillColorPrimaryBrush}"
+                Text="{Binding DataContext.Marks.New, RelativeSource={RelativeSource AncestorType=Window}}"
+            />
+        </Border>
+    </DataTemplate>
+</ResourceDictionary>
