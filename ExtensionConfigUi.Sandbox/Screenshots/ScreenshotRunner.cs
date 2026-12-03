@@ -22,9 +22,9 @@ using ExtensionConfigUi.ViewModels.Form;
 namespace ExtensionConfigUi.Sandbox.Screenshots;
 
 /// <summary>
-/// Takes the screenshots of the field types for the wiki. For each <see cref="FieldExample"/> it opens the config window in the
-/// dark look and in English, and saves the fields (and an open pop-up) as a PNG file. The window shows on the screen for a
-/// short time, because a pop-up is only placed in a window that is shown.
+/// Takes the screenshots for the wiki. For each <see cref="ScreenshotExample"/> it opens the config window in English, and saves
+/// the fields (and an open pop-up) or the whole window as a PNG file. The window shows on the screen for a short time, because
+/// a pop-up is only placed in a window that is shown.
 /// </summary>
 internal sealed class ScreenshotRunner
 {
@@ -36,6 +36,10 @@ internal sealed class ScreenshotRunner
     // The time that the window and a pop-up need to show completely, including their animations.
     private static readonly TimeSpan _settleTime = TimeSpan.FromMilliseconds(500);
 
+    // The height of a screenshot of the whole window. It is lower than the height of the window in Streamer.bot, because the
+    // examples are small.
+    private const double _windowHeight = 560;
+
     private readonly string _folder;
 
     public ScreenshotRunner(string folder)
@@ -46,14 +50,14 @@ internal sealed class ScreenshotRunner
     public async Task RunAsync(TextWriter log)
     {
         Directory.CreateDirectory(_folder);
-        foreach (FieldExample example in FieldExample.All())
+        foreach (ScreenshotExample example in ScreenshotExample.All())
         {
             await TakeAsync(example);
             log.WriteLine(example.FileName);
         }
     }
 
-    private async Task TakeAsync(FieldExample example)
+    private async Task TakeAsync(ScreenshotExample example)
     {
         ConfigDescription description = example.Build().Description;
         ReadResult read = new ConfigStorage(new InMemoryVariableStore()).Read(description);
@@ -65,16 +69,32 @@ internal sealed class ScreenshotRunner
             () => { },
             () => { }
         );
-        var window = new ConfigWindow(form, dark: true)
+        if (example.Folder)
+        {
+            form.SelectedPage = form.Pages.First(page => page.IsFolder);
+        }
+
+        var window = new ConfigWindow(form, dark: !example.Light)
         {
             // Without the focus, no input shows the line of a focused input.
             ShowActivated = false,
             WindowStartupLocation = WindowStartupLocation.CenterScreen,
         };
+        if (example.WholeWindow)
+        {
+            window.Height = _windowHeight;
+        }
+
         window.Show();
         try
         {
             await SettleAsync();
+            if (example.WithErrors)
+            {
+                form.ValidateAll();
+                await SettleAsync();
+            }
+
             FrameworkElement content = FormContent(window);
             if (example.Opened)
             {
@@ -82,7 +102,11 @@ internal sealed class ScreenshotRunner
                 await SettleAsync();
             }
 
-            Save(Render(window, content, (Brush)window.FindResource("ApplicationBackgroundBrush")), example.FileName);
+            var background = (Brush)window.FindResource("ApplicationBackgroundBrush");
+            Save(
+                example.WholeWindow ? RenderWindow(window, background) : Render(window, content, background),
+                example.FileName
+            );
         }
         finally
         {
@@ -156,6 +180,19 @@ internal sealed class ScreenshotRunner
         }
 
         return Snapshot(drawing, bounds.Size);
+    }
+
+    private static RenderTargetBitmap RenderWindow(Window window, Brush background)
+    {
+        var size = new Size(window.ActualWidth, window.ActualHeight);
+        var drawing = new DrawingVisual();
+        using (DrawingContext context = drawing.RenderOpen())
+        {
+            context.DrawRectangle(background, null, new Rect(size));
+            context.DrawImage(Snapshot(window), new Rect(size));
+        }
+
+        return Snapshot(drawing, size);
     }
 
     private static RenderTargetBitmap Snapshot(FrameworkElement element) =>
