@@ -23,12 +23,13 @@ using ExtensionConfigUi.ViewModels.Form;
 namespace ExtensionConfigUi.Sandbox.Screenshots;
 
 /// <summary>
-/// Takes the screenshots for the wiki. For each <see cref="ScreenshotExample"/> it opens the config window in English, and saves
+/// Takes the screenshots for the wiki. For each <see cref="ScreenshotExample"/> it opens the config window in the culture, and saves
 /// the fields (and an open pop-up) or the whole window as a PNG file. The window shows on the screen for a short time, because
 /// a pop-up is only placed in a window that is shown.
 /// </summary>
 internal sealed class ScreenshotRunner
 {
+    /// <summary>The culture of the screenshots in the wiki, so the texts in the images match the texts of the pages.</summary>
     public static readonly CultureInfo English = CultureInfo.GetCultureInfo("en-US");
 
     // The space around the fields. The fields have a space of their own below them.
@@ -42,10 +43,17 @@ internal sealed class ScreenshotRunner
     private const double _windowHeight = 560;
 
     private readonly string _folder;
+    private readonly CultureInfo _culture;
+    private readonly bool? _dark;
 
-    public ScreenshotRunner(string folder)
+    /// <param name="folder">The folder for the images.</param>
+    /// <param name="culture">The language of the texts and the format of the numbers and dates.</param>
+    /// <param name="dark">The theme of all images, or <c>null</c> for the theme that the name of each example chooses.</param>
+    public ScreenshotRunner(string folder, CultureInfo culture, bool? dark)
     {
         _folder = folder;
+        _culture = culture;
+        _dark = dark;
     }
 
     public async Task RunAsync(TextWriter log)
@@ -66,7 +74,7 @@ internal sealed class ScreenshotRunner
             description,
             read,
             StartValues.Stored,
-            new UiText(English),
+            new UiText(_culture),
             () => { },
             () => { }
         );
@@ -75,7 +83,7 @@ internal sealed class ScreenshotRunner
             form.SelectedPage = form.Pages.First(page => page.IsFolder);
         }
 
-        var window = new ConfigWindow(form, dark: !example.Light)
+        var window = new ConfigWindow(form, dark: _dark ?? !example.Light)
         {
             // Without the focus, no input shows the line of a focused input.
             ShowActivated = false,

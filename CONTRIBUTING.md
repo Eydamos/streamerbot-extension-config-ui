@@ -117,6 +117,14 @@ end of the method name changes the image:
 The images of `ConfigWindowExamples` show the whole window, all others only the fields. The window shows on the screen
 for a moment for each image. Do not move the mouse over it, because a control under the mouse looks different.
 
+The options `--culture` and `--theme` of the [sandbox](#sandbox) also change the screenshots. `--theme` sets the theme
+of all images, also of the images with `Light` at the end of the name. The images in the wiki are made without these
+options. To make images in another language or theme, write them to another folder:
+
+```
+ExtensionConfigUi.Sandbox/bin/Debug/net481/ExtensionConfigUi.Sandbox.exe --screenshots images-de --culture de-DE
+```
+
 ## Code style
 
 Formatting rules live in `.editorconfig` and are independent of any IDE:
