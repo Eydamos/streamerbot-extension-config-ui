@@ -22,7 +22,7 @@ Only a label. The field is a toggle at the right edge.
 <!-- include: FieldTypes/Bool.cs#plain -->
 ```
 
-![Minimal](images/bool-plain.png)
+![Minimal](images/Field-Types/Bool/plain.png)
 
 ### All options
 
@@ -32,7 +32,7 @@ A help text and `Default(true)`.
 <!-- include: FieldTypes/Bool.cs#all-options -->
 ```
 
-![All options](images/bool-all-options.png)
+![All options](images/Field-Types/Bool/all-options.png)
 
 ### Check box
 
@@ -42,7 +42,7 @@ A help text and `Default(true)`.
 <!-- include: FieldTypes/Bool.cs#checkbox -->
 ```
 
-![Check box](images/bool-checkbox.png)
+![Check box](images/Field-Types/Bool/checkbox.png)
 
 ### Check box with all options
 
@@ -52,7 +52,7 @@ A check box with a help text and `Default(true)`.
 <!-- include: FieldTypes/Bool.cs#checkbox-all-options -->
 ```
 
-![Check box with all options](images/bool-checkbox-all-options.png)
+![Check box with all options](images/Field-Types/Bool/checkbox-all-options.png)
 
 ## Error messages
 

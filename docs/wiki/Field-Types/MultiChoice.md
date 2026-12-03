@@ -26,7 +26,7 @@ A label and two options. The closed field shows how many options are chosen.
 <!-- include: FieldTypes/MultiChoice.cs#plain -->
 ```
 
-![Minimal](images/multi-choice-plain.png)
+![Minimal](images/Field-Types/MultiChoice/plain.png)
 
 ### All options
 
@@ -36,7 +36,7 @@ A help text, a German label, two defaults, `MinSelected`, `MaxSelected` and `Opt
 <!-- include: FieldTypes/MultiChoice.cs#all-options -->
 ```
 
-![All options](images/multi-choice-all-options.png)
+![All options](images/Field-Types/MultiChoice/all-options.png)
 
 ### List
 
@@ -46,7 +46,7 @@ A help text, a German label, two defaults, `MinSelected`, `MaxSelected` and `Opt
 <!-- include: FieldTypes/MultiChoice.cs#list -->
 ```
 
-![List](images/multi-choice-list.png)
+![List](images/Field-Types/MultiChoice/list.png)
 
 ### List with all options
 
@@ -56,7 +56,7 @@ With 8 or more options, a search box shows above the options. The list scrolls w
 <!-- include: FieldTypes/MultiChoice.cs#list-all-options -->
 ```
 
-![List with all options](images/multi-choice-list-all-options.png)
+![List with all options](images/Field-Types/MultiChoice/list-all-options.png)
 
 ### Open drop-down
 
@@ -66,7 +66,7 @@ A click on the field opens the options. With 8 or more options, the drop-down ha
 <!-- include: FieldTypes/MultiChoice.cs#opened -->
 ```
 
-![Open drop-down](images/multi-choice-opened.png)
+![Open drop-down](images/Field-Types/MultiChoice/opened.png)
 
 ## Error messages
 

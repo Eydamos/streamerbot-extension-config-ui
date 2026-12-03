@@ -21,7 +21,7 @@ Only a label. The field is required, so the label has a red star.
 <!-- include: FieldTypes/Text.cs#plain -->
 ```
 
-![Minimal](images/text-plain.png)
+![Minimal](images/Field-Types/Text/plain.png)
 
 ### All options
 
@@ -31,7 +31,7 @@ A help text, a default and `Optional()`. An optional field has a button that emp
 <!-- include: FieldTypes/Text.cs#all-options -->
 ```
 
-![All options](images/text-all-options.png)
+![All options](images/Field-Types/Text/all-options.png)
 
 ### Several lines
 
@@ -41,7 +41,7 @@ A help text, a default and `Optional()`. An optional field has a button that emp
 <!-- include: FieldTypes/Text.cs#multiline -->
 ```
 
-![Several lines](images/text-multiline.png)
+![Several lines](images/Field-Types/Text/multiline.png)
 
 ## Error messages
 

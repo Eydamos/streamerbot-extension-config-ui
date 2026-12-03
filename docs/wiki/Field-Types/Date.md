@@ -24,7 +24,7 @@ Only a label. A click on the field opens a calendar.
 <!-- include: FieldTypes/Date.cs#plain -->
 ```
 
-![Minimal](images/date-plain.png)
+![Minimal](images/Field-Types/Date/plain.png)
 
 ### All options
 
@@ -34,7 +34,7 @@ A help text, `Min`, `Max`, a default and `Optional()`.
 <!-- include: FieldTypes/Date.cs#all-options -->
 ```
 
-![All options](images/date-all-options.png)
+![All options](images/Field-Types/Date/all-options.png)
 
 ### Open calendar
 
@@ -44,7 +44,7 @@ The calendar shows the month of the chosen day and marks that day.
 <!-- include: FieldTypes/Date.cs#opened -->
 ```
 
-![Open calendar](images/date-opened.png)
+![Open calendar](images/Field-Types/Date/opened.png)
 
 ## Error messages
 
