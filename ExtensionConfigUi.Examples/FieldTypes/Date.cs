@@ -3,13 +3,48 @@ using ExtensionConfigUi.Api;
 
 public static class DateExamples
 {
-    public static ConfigDefinition Basic()
+    public static ConfigDefinition Plain()
     {
-        // region wiki:basic
+        // region wiki:plain
         ConfigDefinition definition = ConfigBuilder
-            .Create("anna", "calendar")
+            .Create("anna", "dates")
+            .Date("event_day", f => f.Label("Event day"))
+            .Build();
+        // endregion
+
+        return definition;
+    }
+
+    public static ConfigDefinition AllOptions()
+    {
+        // region wiki:all-options
+        ConfigDefinition definition = ConfigBuilder
+            .Create("anna", "dates")
             .Date("event_day", f =>
-                f.Label("Event day").Min(new DateTime(2026, 1, 1)).Default(new DateTime(2026, 12, 24))
+                f.Label("Event day")
+                    .Help("The day of the charity stream.")
+                    .Min(new DateTime(2026, 12, 1))
+                    .Max(new DateTime(2026, 12, 31))
+                    .Default(new DateTime(2026, 12, 24))
+                    .Optional()
+            )
+            .Build();
+        // endregion
+
+        return definition;
+    }
+
+    public static ConfigDefinition Opened()
+    {
+        // region wiki:opened
+        ConfigDefinition definition = ConfigBuilder
+            .Create("anna", "dates")
+            .Date("event_day", f =>
+                f.Label("Event day")
+                    .Help("Only days in December can be chosen.")
+                    .Min(new DateTime(2026, 12, 1))
+                    .Max(new DateTime(2026, 12, 31))
+                    .Default(new DateTime(2026, 12, 24))
             )
             .Build();
         // endregion
