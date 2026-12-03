@@ -52,7 +52,7 @@ public class SampleCatalogTests
                     () => { },
                     () => { }
                 );
-                var window = new ConfigWindow(form);
+                var window = new ConfigWindow(form, dark: null);
                 window.Show();
                 window.UpdateLayout();
                 Assert.That(form.TryBuildValues(out _), Is.True, "a sample starts with values that are valid");

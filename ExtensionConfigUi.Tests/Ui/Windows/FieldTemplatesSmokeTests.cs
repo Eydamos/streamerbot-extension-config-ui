@@ -82,7 +82,7 @@ public class FieldTemplatesSmokeTests
             () => { },
             () => { }
         );
-        var window = new ConfigWindow(form);
+        var window = new ConfigWindow(form, dark: null);
         window.Show();
         window.UpdateLayout();
         return (window, form, errors);
