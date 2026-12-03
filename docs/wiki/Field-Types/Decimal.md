@@ -33,7 +33,7 @@ Only a label. Without limits, the field is a number box.
 <!-- include: FieldTypes/Decimal.cs#plain -->
 ```
 
-![Minimal](images/decimal-plain.png)
+![Minimal](images/Field-Types/Decimal/plain.png)
 
 ### Only a minimum
 
@@ -43,7 +43,7 @@ Only a label. Without limits, the field is a number box.
 <!-- include: FieldTypes/Decimal.cs#min-only -->
 ```
 
-![Only a minimum](images/decimal-min-only.png)
+![Only a minimum](images/Field-Types/Decimal/min-only.png)
 
 ### Only a maximum
 
@@ -53,7 +53,7 @@ Only a label. Without limits, the field is a number box.
 <!-- include: FieldTypes/Decimal.cs#max-only -->
 ```
 
-![Only a maximum](images/decimal-max-only.png)
+![Only a maximum](images/Field-Types/Decimal/max-only.png)
 
 ### Only a step
 
@@ -63,7 +63,7 @@ Only a label. Without limits, the field is a number box.
 <!-- include: FieldTypes/Decimal.cs#step-only -->
 ```
 
-![Only a step](images/decimal-step-only.png)
+![Only a step](images/Field-Types/Decimal/step-only.png)
 
 ### Minimum and step
 
@@ -73,7 +73,7 @@ The step is counted from the minimum.
 <!-- include: FieldTypes/Decimal.cs#min-and-step -->
 ```
 
-![Minimum and step](images/decimal-min-and-step.png)
+![Minimum and step](images/Field-Types/Decimal/min-and-step.png)
 
 ### Minimum and maximum
 
@@ -83,7 +83,7 @@ With both limits, a slider shows next to the number box.
 <!-- include: FieldTypes/Decimal.cs#min-and-max -->
 ```
 
-![Minimum and maximum](images/decimal-min-and-max.png)
+![Minimum and maximum](images/Field-Types/Decimal/min-and-max.png)
 
 ### Minimum, maximum and step
 
@@ -93,7 +93,7 @@ The slider moves in steps.
 <!-- include: FieldTypes/Decimal.cs#min-max-and-step -->
 ```
 
-![Minimum, maximum and step](images/decimal-min-max-and-step.png)
+![Minimum, maximum and step](images/Field-Types/Decimal/min-max-and-step.png)
 
 ### Minimum and maximum without a slider
 
@@ -103,7 +103,7 @@ The slider moves in steps.
 <!-- include: FieldTypes/Decimal.cs#min-max-no-slider -->
 ```
 
-![Minimum and maximum without a slider](images/decimal-min-max-no-slider.png)
+![Minimum and maximum without a slider](images/Field-Types/Decimal/min-max-no-slider.png)
 
 ### All options
 
@@ -113,7 +113,7 @@ A help text, a default, a step and `Optional()`. The button next to the number b
 <!-- include: FieldTypes/Decimal.cs#all-options -->
 ```
 
-![All options](images/decimal-all-options.png)
+![All options](images/Field-Types/Decimal/all-options.png)
 
 ### All options without a slider
 
@@ -123,7 +123,7 @@ The same with `NoSlider()`.
 <!-- include: FieldTypes/Decimal.cs#all-options-no-slider -->
 ```
 
-![All options without a slider](images/decimal-all-options-no-slider.png)
+![All options without a slider](images/Field-Types/Decimal/all-options-no-slider.png)
 
 ## Error messages
 

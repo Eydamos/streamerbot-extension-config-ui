@@ -25,7 +25,7 @@ Only a label. The field has boxes for the hours, the minutes and the seconds.
 <!-- include: FieldTypes/Duration.cs#plain -->
 ```
 
-![Minimal](images/duration-plain.png)
+![Minimal](images/Field-Types/Duration/plain.png)
 
 ### With days
 
@@ -35,7 +35,7 @@ Only a label. The field has boxes for the hours, the minutes and the seconds.
 <!-- include: FieldTypes/Duration.cs#with-days -->
 ```
 
-![With days](images/duration-with-days.png)
+![With days](images/Field-Types/Duration/with-days.png)
 
 ### All options
 
@@ -45,7 +45,7 @@ A help text, `Min`, `Max`, a default, `AllowDays()` and `Optional()`.
 <!-- include: FieldTypes/Duration.cs#all-options -->
 ```
 
-![All options](images/duration-all-options.png)
+![All options](images/Field-Types/Duration/all-options.png)
 
 ## Error messages
 
