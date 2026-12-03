@@ -24,6 +24,10 @@ The library needs **Streamer.bot 1.0.7 or newer**.
 5. [Config Errors](Config-Errors): the errors `Build()` reports and all rules it checks.
 6. [Validation](Validation): the rules that the config window applies to the input of the user.
 
+## The config window
+
+[Config Window](Config-Window): how the window looks, its errors, pages, marks, messages, keys and theme.
+
 ## Reading a config
 
 [Reading a Config](Reading-a-Config): read the saved values in any action with `ConfigReader`, with the errors and
