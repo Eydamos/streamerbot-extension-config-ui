@@ -63,15 +63,7 @@ internal sealed class SandboxOptions
                     break;
                 default:
                     error =
-                        "The option "
-                        + option
-                        + " is not known. Use "
-                        + ScreenshotsOption
-                        + ", "
-                        + CultureOption
-                        + " or "
-                        + ThemeOption
-                        + ".";
+                        $"The option {option} is not known. Use {ScreenshotsOption}, {CultureOption} or {ThemeOption}.";
                     break;
             }
 

@@ -199,11 +199,14 @@ public class StructureViewModelTests
         var group = new GroupViewModel(ModelTestData_Group(false), German, null, new List<FieldViewModel> { field });
         var page = new PageViewModel(Page("p"), German, new List<NodeViewModel> { group });
 
+        var expected = new MarkTexts(German);
         foreach (NodeViewModel node in new NodeViewModel[] { field, group, page })
         {
-            Assert.That(node.Marks.New, Is.EqualTo("Neu"), node.Key);
-            Assert.That(node.Marks.Error, Is.EqualTo("Enthält Fehler"), node.Key);
-            Assert.That(node.Marks.Changed, Is.EqualTo("Geändert"), node.Key);
+            Assert.That(
+                new[] { node.Marks.New, node.Marks.Error, node.Marks.Changed },
+                Is.EqualTo(new[] { expected.New, expected.Error, expected.Changed }),
+                node.Key
+            );
         }
     }
 

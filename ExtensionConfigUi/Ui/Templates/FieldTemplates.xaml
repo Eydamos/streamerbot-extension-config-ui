@@ -70,7 +70,6 @@
                             Margin="0,4,0,0"
                             Text="{Binding Help}"
                             Style="{StaticResource HelpText}"
-                            Visibility="{Binding Help, Converter={StaticResource HiddenIfEmpty}}"
                         />
                         <!-- A screen reader reads the error when it appears. -->
                         <TextBlock
@@ -80,7 +79,7 @@
                             Foreground="{DynamicResource SystemFillColorCriticalBrush}"
                             Text="{Binding ErrorText, NotifyOnTargetUpdated=True}"
                             TextWrapping="Wrap"
-                            Visibility="{Binding ErrorText, Converter={StaticResource HiddenIfEmpty}}"
+                            Style="{StaticResource HiddenIfEmptyText}"
                         />
                     </StackPanel>
                 </ControlTemplate>
@@ -282,11 +281,7 @@
                         ContentTemplate="{StaticResource NewBadge}"
                     />
                 </StackPanel>
-                <TextBlock
-                    Text="{Binding Help}"
-                    Style="{StaticResource HelpText}"
-                    Visibility="{Binding Help, Converter={StaticResource HiddenIfEmpty}}"
-                />
+                <TextBlock Text="{Binding Help}" Style="{StaticResource HelpText}" />
             </StackPanel>
             <ContentControl Grid.Column="2">
                 <ContentControl.Style>

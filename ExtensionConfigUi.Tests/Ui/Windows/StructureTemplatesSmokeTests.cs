@@ -186,8 +186,8 @@ public class StructureTemplatesSmokeTests
 
             form.SelectedPage = Page(form, "platforms");
             Pump(window, TimeSpan.FromMilliseconds(500));
-            CardControl twitch = Descendants<CardControl>(window).First();
-            CardControl youtube = Descendants<CardControl>(window).Last();
+            CardControl twitch = Card(window, "Twitch");
+            CardControl youtube = Card(window, "YouTube");
             Assert.That(Descendants<TextBlock>(twitch).Any(block => block.Text == "Chat" && block.IsVisible), Is.True);
             Assert.That(
                 Descendants<TextBlock>(youtube).Where(HidesIfEmpty).All(block => !block.IsVisible),
@@ -283,4 +283,7 @@ public class StructureTemplatesSmokeTests
             window.Close();
         });
     }
+
+    private static CardControl Card(DependencyObject root, string title) =>
+        Descendants<CardControl>(root).Single(card => Descendants<TextBlock>(card).Any(block => block.Text == title));
 }
