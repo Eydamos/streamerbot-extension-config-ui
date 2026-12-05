@@ -7,8 +7,8 @@
 *.cmd text eol=crlf
 *.ps1 text eol=crlf
 
-# Verbatim third-party text
-LICENSE -text
+# Verbatim third-party text: LF like all other files, so a copy with CRLF in the working tree is no change
+LICENSE text eol=lf
 
 # Binary files
 *.png binary
