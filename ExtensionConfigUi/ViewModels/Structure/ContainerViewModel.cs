@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.ComponentModel;
 using System.Linq;
 using ExtensionConfigUi.Internal;
+using ExtensionConfigUi.Text.Ui;
 
 namespace ExtensionConfigUi.ViewModels.Structure;
 
@@ -11,8 +12,8 @@ internal abstract class ContainerViewModel : NodeViewModel
     // The nodes that the marks of this container come from.
     private readonly IReadOnlyList<NodeViewModel> _markSources;
 
-    protected ContainerViewModel(string key, IReadOnlyList<NodeViewModel> markSources)
-        : base(key)
+    protected ContainerViewModel(string key, UiText text, IReadOnlyList<NodeViewModel> markSources)
+        : base(key, text)
     {
         _markSources = Guard.NotNull(markSources, nameof(markSources));
         foreach (NodeViewModel source in markSources)

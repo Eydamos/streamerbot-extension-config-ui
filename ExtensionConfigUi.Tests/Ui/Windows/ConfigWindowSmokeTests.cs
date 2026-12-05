@@ -1,12 +1,14 @@
 using System;
+using System.Linq;
 using System.Threading;
-using System.Windows.Threading;
+using System.Windows.Media;
 using ExtensionConfigUi.Storage;
 using ExtensionConfigUi.Tests.Json;
 using ExtensionConfigUi.Tests.Storage;
 using ExtensionConfigUi.Ui.Windows;
 using ExtensionConfigUi.ViewModels.Form;
 using NUnit.Framework;
+using static ExtensionConfigUi.Tests.Ui.Windows.Support.WindowHarness;
 using static ExtensionConfigUi.Tests.ViewModels.ViewModelTestData;
 
 namespace ExtensionConfigUi.Tests.Ui.Windows;
@@ -19,37 +21,6 @@ namespace ExtensionConfigUi.Tests.Ui.Windows;
 [Apartment(ApartmentState.STA)]
 public class ConfigWindowSmokeTests
 {
-    // The thread of a window has no synchronization context until its first message loop. Waiting for a dialog needs one.
-    private static void OnWindowThread(Action action)
-    {
-        Exception? failure = null;
-        var thread = new Thread(() =>
-        {
-            try
-            {
-                SynchronizationContext.SetSynchronizationContext(
-                    new DispatcherSynchronizationContext(Dispatcher.CurrentDispatcher)
-                );
-                action();
-            }
-            catch (Exception exception)
-            {
-                failure = exception;
-            }
-            finally
-            {
-                Dispatcher.CurrentDispatcher.InvokeShutdown();
-            }
-        });
-        thread.SetApartmentState(ApartmentState.STA);
-        thread.Start();
-        Assert.That(thread.Join(TimeSpan.FromSeconds(60)), Is.True, "the window thread did not finish");
-        if (failure is not null)
-        {
-            throw new AssertionException("The window failed: " + failure, failure);
-        }
-    }
-
     private static ConfigFormViewModel NewForm()
     {
         ExtensionConfigUi.Model.Containers.ConfigDescription description = ValuesTestData.Description;
@@ -70,7 +41,7 @@ public class ConfigWindowSmokeTests
         {
             Assert.That(System.Windows.Application.Current, Is.Null, "the test must run without an application");
             ConfigFormViewModel form = NewForm();
-            var window = new ConfigWindow(form);
+            var window = new ConfigWindow(form, dark: null);
 
             window.Show();
             window.UpdateLayout();
@@ -78,6 +49,30 @@ public class ConfigWindowSmokeTests
             Assert.That(window.Title, Is.EqualTo("Demo"));
             Assert.That(window.DataContext, Is.SameAs(form));
             Assert.That(window.IsVisible, Is.True);
+            window.Close();
+        });
+    }
+
+    [Test]
+    public void TheSaveButton_HasTheAccentColor_AlsoWithoutAnApplication()
+    {
+        OnWindowThread(() =>
+        {
+            ConfigFormViewModel form = NewForm();
+            var window = new ConfigWindow(form, dark: null);
+            window.Show();
+            window.UpdateLayout();
+
+            // Wpf.Ui adds the colors of the primary button to the application. Without them the button has no background.
+            Wpf.Ui.Controls.Button save = Descendants<Wpf.Ui.Controls.Button>(window)
+                .Single(button => Equals(button.Content, form.SaveText));
+            var background = (SolidColorBrush)save.Background;
+            Assert.That(background.Color.A, Is.EqualTo(255), "the button has a visible background");
+            Assert.That(
+                background.Color,
+                Is.EqualTo(window.TryFindResource("SystemAccentColorSecondary")),
+                "the background is the accent color of the theme"
+            );
             window.Close();
         });
     }
@@ -96,7 +91,7 @@ public class ConfigWindowSmokeTests
                 () => saved++,
                 () => { }
             );
-            var window = new ConfigWindow(form);
+            var window = new ConfigWindow(form, dark: null);
             window.Show();
 
             Assert.That(window.InputBindings, Has.Count.EqualTo(2), "Ctrl+S and Esc");
@@ -110,6 +105,6 @@ public class ConfigWindowSmokeTests
     [Test]
     public void TheWindow_RejectsNoForm()
     {
-        OnWindowThread(() => Assert.Throws<ArgumentNullException>(() => _ = new ConfigWindow(null!)));
+        OnWindowThread(() => Assert.Throws<ArgumentNullException>(() => _ = new ConfigWindow(null!, dark: null)));
     }
 }

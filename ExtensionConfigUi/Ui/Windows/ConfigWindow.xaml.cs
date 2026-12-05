@@ -10,16 +10,21 @@ namespace ExtensionConfigUi.Ui.Windows;
 /// <summary>The window of the config. It shows a <see cref="ConfigFormViewModel"/> and holds no logic of its own.</summary>
 internal sealed partial class ConfigWindow : FluentWindow
 {
-    public ConfigWindow(ConfigFormViewModel form)
+    /// <summary>Shows the form in the dark or the light look. Without a value, the window uses the look of Streamer.bot.</summary>
+    public ConfigWindow(ConfigFormViewModel form, bool? dark)
     {
-        ThemeSetup.Apply(this);
-        Resources.MergedDictionaries.Add(
-            new ResourceDictionary
-            {
-                Source = new Uri("/ExtensionConfigUi;component/Ui/Templates/FieldTemplates.xaml", UriKind.Relative),
-            }
-        );
+        ThemeSetup.Apply(this, dark);
+        AddTemplates("FieldTemplates.xaml");
+        AddTemplates("StructureTemplates.xaml");
         InitializeComponent();
         DataContext = Guard.NotNull(form, nameof(form));
     }
+
+    private void AddTemplates(string fileName) =>
+        Resources.MergedDictionaries.Add(
+            new ResourceDictionary
+            {
+                Source = new Uri("/ExtensionConfigUi;component/Ui/Templates/" + fileName, UriKind.Relative),
+            }
+        );
 }
