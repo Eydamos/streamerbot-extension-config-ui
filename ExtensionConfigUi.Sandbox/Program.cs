@@ -2,6 +2,7 @@ using System;
 using System.Globalization;
 using System.Threading;
 using System.Windows;
+using ExtensionConfigUi.Host;
 using ExtensionConfigUi.Sandbox.Screenshots;
 using Wpf.Ui.Appearance;
 using Wpf.Ui.Markup;
@@ -42,9 +43,11 @@ internal static class Program
             UseCulture(culture);
         }
 
+        // The start window follows the same rule as the windows of the library: without --theme, the theme of Windows.
+        bool dark = options.Dark ?? HostSettings.UseDarkMode(null);
         var application = new Application { ShutdownMode = ShutdownMode.OnMainWindowClose };
         application.Resources.MergedDictionaries.Add(
-            new ThemesDictionary { Theme = options.Dark == false ? ApplicationTheme.Light : ApplicationTheme.Dark }
+            new ThemesDictionary { Theme = dark ? ApplicationTheme.Dark : ApplicationTheme.Light }
         );
         application.Resources.MergedDictionaries.Add(new ControlsDictionary());
         application.Run(new SandboxWindow(options.Dark));
