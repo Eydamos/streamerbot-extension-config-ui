@@ -31,17 +31,6 @@
     -->
     <Thickness x:Key="InputPadding">10,5,10,5</Thickness>
 
-    <!--
-        The frames around the inputs take no focus, so the Tab key goes from input to input. These styles apply to the frames without a
-        style of their own. The styles of the other frames set the same.
-    -->
-    <Style TargetType="ContentControl">
-        <Setter Property="Focusable" Value="False" />
-    </Style>
-    <Style TargetType="ItemsControl">
-        <Setter Property="Focusable" Value="False" />
-    </Style>
-
     <!-- The frame of a field: the label with the star, the input, the help text and the error. -->
     <Style x:Key="FieldFrame" TargetType="ContentControl">
         <Setter Property="Focusable" Value="False" />
