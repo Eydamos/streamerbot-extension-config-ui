@@ -19,7 +19,8 @@ the user works with it. The fields themselves are on the pages of the [Field Typ
   field.
 - **Clear button:** An optional field has a button with a cross next to its input. The button empties the field. It
   shows only while the field has a value.
-- **Save and Cancel:** The buttons at the bottom. The window can be made larger and smaller. It does not remember its
+- **Save and Cancel:** The buttons at the bottom. What they do, and the dialogs they can show, is on
+  [Saving and Conflicts](Saving-and-Conflicts). The window can be made larger and smaller. It does not remember its
   size.
 
 ## Errors
