@@ -28,6 +28,15 @@
         <InternalsVisibleTo Include="ExtensionConfigUi.Tests" />
     </ItemGroup>
 
+    <!--
+    UI texts: Strings.resx is English (the reference language), Strings.<culture>.resx adds a language. WithCulture="false" keeps
+    every language in this one DLL (the SDK would build a satellite DLL per culture otherwise). UiTextCatalog finds the
+    languages by the names of the embedded resources, so a new language needs only a new file.
+    -->
+    <ItemGroup>
+        <EmbeddedResource Update="Resources\Strings.*.resx" WithCulture="false" />
+    </ItemGroup>
+
     <ItemGroup>
         <Reference Include="Newtonsoft.Json">
             <HintPath>$(StreamerBotDir)\Newtonsoft.Json.dll</HintPath><Private>False</Private>
