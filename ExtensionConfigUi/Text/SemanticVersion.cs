@@ -36,6 +36,9 @@ internal sealed class SemanticVersion : IComparable<SemanticVersion>
     /// <summary>The major part of the version.</summary>
     public int Major => (int)_version.Major;
 
+    /// <summary>The same version without the build metadata, for example <c>1.2.3</c> for <c>1.2.3+build.5</c>.</summary>
+    public SemanticVersion WithoutMetadata() => new(_version.WithoutMetadata());
+
     public int CompareTo(SemanticVersion? other) => other is null ? 1 : _version.ComparePrecedenceTo(other._version);
 
     public override string ToString() => _version.ToString();

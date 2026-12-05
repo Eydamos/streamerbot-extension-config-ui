@@ -35,22 +35,17 @@ internal sealed class SampleRunner
         }
 
         var localizer = UiLocalizer.ForWindowsUiCulture();
-        var window = new ConfigWindow(_dark);
-        var session = new ConfigSession(
-            description,
-            new ConfigStorage(store),
-            localizer,
-            window.CreateDialogs(localizer)
-        );
+        var session = new ConfigSession(description, new ConfigStorage(store), localizer, LibraryVersion.Installed);
         session.Prepare();
         if (session.Outcome is { } early)
         {
-            // Reading failed or the data are too new. The library shows no config window then.
+            // The library is too old, reading failed or the data are too new. The library shows no config window then.
             MessageBox.Show(early.Status + ": " + early.Message, sample.Name);
             return;
         }
 
-        window.Open(session);
+        var window = new ConfigWindow(_dark);
+        window.Open(session, localizer);
         window.ShowDialog();
 
         // Without an outcome the window closed in another way, for example when the sandbox shut down.

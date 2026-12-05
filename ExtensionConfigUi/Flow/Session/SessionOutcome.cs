@@ -18,6 +18,7 @@ internal sealed class SessionOutcome
         string? message,
         IEnumerable<ConfigWarning> warnings,
         IEnumerable<ConflictInfo>? conflicts = null,
+        string? installedVersion = null,
         string? requiredVersion = null
     )
     {
@@ -25,6 +26,7 @@ internal sealed class SessionOutcome
         Message = message;
         Warnings = ReadOnlyLists.Copy(warnings);
         Conflicts = ReadOnlyLists.Copy(conflicts ?? Array.Empty<ConflictInfo>());
+        InstalledVersion = installedVersion;
         RequiredVersion = requiredVersion;
     }
 
@@ -39,7 +41,13 @@ internal sealed class SessionOutcome
     /// <summary>The warnings of reading and of the last write.</summary>
     public IReadOnlyList<ConfigWarning> Warnings { get; }
 
-    /// <summary>The format that the stored data need, for example <c>format 2.0.0</c>. Only set for <see cref="SessionStatus.LibraryTooOld"/>.</summary>
+    /// <summary>The version of the installed library. Only set for <see cref="SessionStatus.LibraryTooOld"/>.</summary>
+    public string? InstalledVersion { get; }
+
+    /// <summary>
+    /// What the config needs: a library version such as <c>1.2.0</c>, or the format of the stored data such as
+    /// <c>format 2.0.0</c>. Only set for <see cref="SessionStatus.LibraryTooOld"/>.
+    /// </summary>
     public string? RequiredVersion { get; }
 
     public static SessionOutcome Saved(IEnumerable<ConfigWarning> warnings) => new(SessionStatus.Saved, null, warnings);
@@ -53,6 +61,12 @@ internal sealed class SessionOutcome
     public static SessionOutcome Failed(string message, IEnumerable<ConfigWarning> warnings) =>
         new(SessionStatus.Failed, message, warnings);
 
-    public static SessionOutcome LibraryTooOld(string message, string requiredVersion) =>
-        new(SessionStatus.LibraryTooOld, message, Array.Empty<ConfigWarning>(), requiredVersion: requiredVersion);
+    public static SessionOutcome LibraryTooOld(string message, string installedVersion, string requiredVersion) =>
+        new(
+            SessionStatus.LibraryTooOld,
+            message,
+            Array.Empty<ConfigWarning>(),
+            installedVersion: installedVersion,
+            requiredVersion: requiredVersion
+        );
 }
