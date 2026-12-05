@@ -98,9 +98,7 @@ public class FieldDropDownSmokeTests
                 () => { },
                 () => { }
             );
-            var window = new ConfigWindow(form, dark: null);
-            window.Show();
-            window.UpdateLayout();
+            ConfigWindow window = ShowWindow(form);
             DropDownBox box = Descendants<DropDownBox>(window).First();
             box.IsOpen = true;
             window.UpdateLayout();
