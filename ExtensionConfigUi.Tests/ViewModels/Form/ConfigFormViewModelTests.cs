@@ -35,9 +35,6 @@ public class ConfigFormViewModelTests
     private static ConfigDescription Build(Func<ConfigBuilder, ConfigBuilder> configure) =>
         configure(ConfigBuilder.Create("anna", "demo")).Build().Description;
 
-    private static T Field<T>(ConfigFormViewModel form, string key)
-        where T : FieldViewModel => (T)form.Fields.Single(field => field.Key == key);
-
     [Test]
     public void SaveAndCancel_RunTheActionsOfTheConstructor()
     {

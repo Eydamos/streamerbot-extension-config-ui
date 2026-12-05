@@ -23,6 +23,7 @@ internal sealed class WriteOperation
     private readonly ConfigValues _values;
     private readonly ConflictResolution _resolution;
     private readonly List<ConfigWarning> _warnings = new();
+    private (string VariableName, string BackupName)? _backup;
 
     public WriteOperation(
         IVariableStore store,
@@ -52,9 +53,7 @@ internal sealed class WriteOperation
 
         if (report.HasConflict && _resolution == ConflictResolution.None)
         {
-            return WriteResult.Conflicted(
-                report.Conflicting.Select(owner => new ConflictInfo(owner.VariableName, owner.Author, report.OwnerId))
-            );
+            return WriteResult.Conflicted(ConflictInfo.ListOf(report));
         }
 
         // Both texts exist before the first write, so a serialization error changes nothing.
@@ -79,7 +78,7 @@ internal sealed class WriteOperation
         }
 
         WarningLog.WriteAll(_store, _warnings);
-        return WriteResult.Written(_warnings);
+        return WriteResult.Written(_warnings, _backup);
     }
 
     /// <summary>
@@ -94,6 +93,7 @@ internal sealed class WriteOperation
     {
         string backupName = VariableNames.Backup(_description.Name);
         _store.Set(backupName, values.Text!);
+        _backup = (values.VariableName, backupName);
         _warnings.Add(
             new ConfigWarning(
                 ConfigWarningCode.BackupCreated,
