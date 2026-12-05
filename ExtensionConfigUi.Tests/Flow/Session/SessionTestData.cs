@@ -23,15 +23,15 @@ internal static class SessionTestData
     /// <summary>An empty store in which writing the values fails.</summary>
     public static FakeVariableStore FailingStore() => new FakeVariableStore().FailSet(StorageTestData.ValuesName);
 
-    public static ConfigSession NewSession(FakeVariableStore store, IConfigDialogs dialogs) =>
-        new(StorageTestData.Description, new ConfigStorage(store), English, dialogs);
+    public static ConfigSession NewSession(FakeVariableStore store) =>
+        new(StorageTestData.Description, new ConfigStorage(store), English, LibraryVersion.Installed);
 
     /// <summary>A session after <see cref="ConfigSession.Prepare"/> and <see cref="ConfigSession.Start"/>, with its form.</summary>
     public static (ConfigSession Session, ConfigFormViewModel Form) Opened(FakeVariableStore store, FakeDialogs dialogs)
     {
-        ConfigSession session = NewSession(store, dialogs);
+        ConfigSession session = NewSession(store);
         session.Prepare();
-        return (session, session.Start()!);
+        return (session, session.Start(dialogs)!);
     }
 
     /// <summary>Counts how often <see cref="ConfigSession.Finished"/> comes.</summary>
