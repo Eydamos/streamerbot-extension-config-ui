@@ -92,9 +92,9 @@ public class ConfigWindowSmokeTests
         {
             FakeVariableStore store = ForeignStore();
             var window = new ConfigWindow(dark: null);
-            ConfigSession session = NewSession(store, window.CreateDialogs(English));
+            ConfigSession session = NewSession(store);
             session.Prepare();
-            window.Open(session);
+            window.Open(session, English);
             Press(window, "Keep values");
 
             // The form shows after the answer. Closing the window then asks the session, which ends without a dialog.
