@@ -48,6 +48,9 @@ public class ApiSurfaceTests
         "ExtensionConfigUi.Api.Exceptions.ConfigNotFoundException",
         "ExtensionConfigUi.Api.Exceptions.ConfigTypeException",
         "ExtensionConfigUi.Api.Exceptions.ConfigUnreadableException",
+        "ExtensionConfigUi.Api.Results.ConfigConflict",
+        "ExtensionConfigUi.Api.Results.ConfigUiResult",
+        "ExtensionConfigUi.Api.Results.ConfigUiStatus",
     };
 
     private static Assembly Library => typeof(Guard).Assembly;
