@@ -72,10 +72,7 @@ internal static class FormLoader
             onCancel,
             selection
         );
-        foreach (FormNotice notice in NoticesOf(description, warnings, owners, baseline is not null, localizer))
-        {
-            form.Notices.Add(notice);
-        }
+        form.AddNotices(NoticesOf(description, warnings, owners, baseline is not null, localizer));
 
         form.SelectStartPage(
             warnings.Where(warning => warning.Key is not null).Select(warning => warning.Key!).ToList()

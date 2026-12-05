@@ -28,4 +28,7 @@ internal static class NoticeKeys
     public const string VersionUpdated = "notice.version.updated";
 
     public const string VersionChangedMajor = "notice.version.major";
+
+    /// <summary>Writing failed. The argument is the message of the storage, in English.</summary>
+    public const string SaveFailed = "notice.save.failed";
 }

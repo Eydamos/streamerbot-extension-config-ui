@@ -35,9 +35,6 @@ public class ConfigFormViewModelTests
     private static ConfigDescription Build(Func<ConfigBuilder, ConfigBuilder> configure) =>
         configure(ConfigBuilder.Create("anna", "demo")).Build().Description;
 
-    private static T Field<T>(ConfigFormViewModel form, string key)
-        where T : FieldViewModel => (T)form.Fields.Single(field => field.Key == key);
-
     [Test]
     public void SaveAndCancel_RunTheActionsOfTheConstructor()
     {
@@ -319,6 +316,27 @@ public class ConfigFormViewModelTests
 
         Assert.That(form.Notices.Single().Text, Is.EqualTo("Saving failed."));
     }
+
+    [Test]
+    public void AddNotices_PutsNewOnesOnTopAndErrorsBeforeWarnings()
+    {
+        ConfigFormViewModel form = Load(Build(b => b.Text("a", f => f.Label("A").Default("x"))));
+
+        form.AddNotices(new[] { Notice(NoticeSeverity.Warning, "w1"), Notice(NoticeSeverity.Information, "i1") });
+        form.AddNotices(new[] { Notice(NoticeSeverity.Warning, "w2"), Notice(NoticeSeverity.Error, "e1") });
+        form.AddNotices(
+            new[]
+            {
+                Notice(NoticeSeverity.Error, "e2"),
+                Notice(NoticeSeverity.Warning, "w3"),
+                Notice(NoticeSeverity.Warning, "w4"),
+            }
+        );
+
+        Assert.That(form.Notices.Select(notice => notice.Text), Is.EqualTo("e2 e1 w3 w4 w2 w1 i1".Split(' ')));
+    }
+
+    private static FormNotice Notice(NoticeSeverity severity, string text) => new(severity, text);
 
     [Test]
     public void Constructor_RejectsNull()
