@@ -1,0 +1,294 @@
+using System;
+using ExtensionConfigUi.Model.Fields;
+using ExtensionConfigUi.Validation.Input.Errors;
+using ExtensionConfigUi.ViewModels.Fields.Temporal;
+using NUnit.Framework;
+using static ExtensionConfigUi.Tests.Validation.Input.InputTestData;
+using static ExtensionConfigUi.Tests.ViewModels.ViewModelTestData;
+
+namespace ExtensionConfigUi.Tests.ViewModels.Fields.Temporal;
+
+[TestFixture]
+public class TemporalFieldViewModelTests
+{
+    private static TimeFieldViewModel Time(object? value, bool required = true)
+    {
+        var field = new TimeFieldViewModel(
+            ExtensionConfigUi.Tests.Validation.Input.InputTestData.Time(required),
+            English
+        );
+        field.Load(value);
+        return field;
+    }
+
+    private static DateFieldViewModel Date(object? value, bool required = true)
+    {
+        var field = new DateFieldViewModel(
+            ExtensionConfigUi.Tests.Validation.Input.InputTestData.Date(required),
+            English
+        );
+        field.Load(value);
+        return field;
+    }
+
+    private static DateTimeFieldViewModel DateTimeInput(object? value, bool required = true)
+    {
+        var field = new DateTimeFieldViewModel(DateTimeField(required), English);
+        field.Load(value);
+        return field;
+    }
+
+    private static DurationFieldViewModel Duration(object? value, bool allowDays = false, bool required = true)
+    {
+        var field = new DurationFieldViewModel(
+            ExtensionConfigUi.Tests.Validation.Input.InputTestData.Duration(required, null, null, allowDays),
+            English
+        );
+        field.Load(value);
+        return field;
+    }
+
+    private static object? ValueOf(ExtensionConfigUi.ViewModels.Fields.FieldViewModel field)
+    {
+        field.TryGetValue(out object? value);
+        return value;
+    }
+
+    [Test]
+    public void Time_ShowsHoursAndMinutes()
+    {
+        TimeFieldViewModel field = Time(new TimeSpan(18, 30, 0));
+
+        Assert.That(field.Time.Hours, Is.EqualTo(18L));
+        Assert.That(field.Time.Minutes, Is.EqualTo(30L));
+        Assert.That(ValueOf(field), Is.EqualTo(new TimeSpan(18, 30, 0)));
+    }
+
+    [Test]
+    public void Time_AMissingNumberCountsAsZero()
+    {
+        TimeFieldViewModel field = Time(null);
+
+        field.Time.Hours = 7;
+
+        Assert.That(ValueOf(field), Is.EqualTo(new TimeSpan(7, 0, 0)));
+    }
+
+    [Test]
+    public void Time_SecondsOfTheStoredValueStayUntilTheUserChangesTheTime()
+    {
+        TimeFieldViewModel field = Time(new TimeSpan(18, 30, 15));
+        Assert.That(ValueOf(field), Is.EqualTo(new TimeSpan(18, 30, 15)));
+        Assert.That(field.HasChangesSinceOpen, Is.False);
+
+        field.Time.Minutes = 31;
+
+        Assert.That(ValueOf(field), Is.EqualTo(new TimeSpan(18, 31, 0)));
+        Assert.That(field.HasChangesSinceOpen, Is.True);
+    }
+
+    [Test]
+    public void Time_BothNumbersEmptyIsNoValue_AndClearEmptiesTheTime()
+    {
+        TimeFieldViewModel field = Time(new TimeSpan(1, 0, 0), required: false);
+
+        field.Clear();
+
+        Assert.That(ValueOf(field), Is.Null);
+        Assert.That(field.Time.Hours, Is.Null);
+        Assert.That(field.Validate(), Is.Null);
+        Assert.That(Time(null).Validate()!.Code, Is.EqualTo(InputErrorCode.Required));
+    }
+
+    [Test]
+    public void Time_ANumberOutsideItsLimitIsNoValue()
+    {
+        TimeFieldViewModel field = Time(new TimeSpan(1, 0, 0));
+
+        field.Time.Hours = 25;
+        Assert.That(field.TryGetValue(out object? value), Is.False);
+        Assert.That(field.Validate()!.Code, Is.EqualTo(InputErrorCode.OutOfRange));
+        field.Time.Hours = 1;
+        field.Time.Minutes = 60;
+
+        Assert.That(field.TryGetValue(out value), Is.False);
+        Assert.That(field.HasChangesSinceOpen, Is.True);
+        field.Time.Minutes = 0;
+        Assert.That(field.HasChangesSinceOpen, Is.False);
+    }
+
+    [Test]
+    public void Date_KeepsOnlyTheDay()
+    {
+        DateFieldViewModel field = Date(new DateTime(2026, 12, 24, 18, 30, 0));
+
+        Assert.That(field.Date, Is.EqualTo(new DateTime(2026, 12, 24)));
+        field.Date = new DateTime(2026, 1, 2, 9, 0, 0);
+        Assert.That(ValueOf(field), Is.EqualTo(new DateTime(2026, 1, 2)));
+        Assert.That(field.HasChangesSinceOpen, Is.True);
+    }
+
+    [Test]
+    public void Date_RequiredNeedsADay_ClearEmptiesIt()
+    {
+        Assert.That(Date(null).Validate()!.Code, Is.EqualTo(InputErrorCode.Required));
+        DateFieldViewModel optional = Date(new DateTime(2026, 1, 1), required: false);
+
+        optional.Clear();
+
+        Assert.That(ValueOf(optional), Is.Null);
+        Assert.That(optional.Validate(), Is.Null);
+    }
+
+    [Test]
+    public void DateTime_JoinsTheDayAndTheTime()
+    {
+        DateTimeFieldViewModel field = DateTimeInput(new DateTime(2026, 12, 24, 18, 30, 0));
+
+        Assert.That(field.Date, Is.EqualTo(new DateTime(2026, 12, 24)));
+        Assert.That(field.Time.Hours, Is.EqualTo(18L));
+        Assert.That(field.Time.Minutes, Is.EqualTo(30L));
+        field.Time.Hours = 20;
+        Assert.That(ValueOf(field), Is.EqualTo(new DateTime(2026, 12, 24, 20, 30, 0)));
+    }
+
+    [Test]
+    public void DateTime_WithoutATimeTheDayStartsAtMidnight_WithoutADayTheFieldIsEmpty()
+    {
+        DateTimeFieldViewModel field = DateTimeInput(null);
+
+        field.Date = new DateTime(2026, 5, 5);
+        Assert.That(ValueOf(field), Is.EqualTo(new DateTime(2026, 5, 5)));
+        field.Date = null;
+
+        Assert.That(ValueOf(field), Is.Null);
+        field.Time.Minutes = 5;
+        Assert.That(ValueOf(field), Is.Null);
+        Assert.That(field.Validate()!.Code, Is.EqualTo(InputErrorCode.Required));
+    }
+
+    [Test]
+    public void DateTime_SecondsOfTheStoredValueStayUntilTheTimeIsChanged()
+    {
+        DateTimeFieldViewModel field = DateTimeInput(new DateTime(2026, 12, 24, 18, 30, 45));
+
+        Assert.That(ValueOf(field), Is.EqualTo(new DateTime(2026, 12, 24, 18, 30, 45)));
+        field.Time.Minutes = 31;
+        Assert.That(ValueOf(field), Is.EqualTo(new DateTime(2026, 12, 24, 18, 31, 0)));
+    }
+
+    [Test]
+    public void DateTime_ANumberOutsideItsLimitIsNoValue_AndClearEmptiesTheField()
+    {
+        DateTimeFieldViewModel field = DateTimeInput(new DateTime(2026, 12, 24, 18, 30, 0), required: false);
+
+        field.Time.Minutes = 99;
+        Assert.That(field.TryGetValue(out object? value), Is.False);
+        field.Clear();
+
+        Assert.That(field.TryGetValue(out value), Is.True);
+        Assert.That(value, Is.Null);
+        Assert.That(field.Time.Hours, Is.Null);
+    }
+
+    [Test]
+    public void Duration_WithDaysShowsDaysHoursMinutesAndSeconds()
+    {
+        DurationFieldViewModel field = Duration(new TimeSpan(1, 2, 3, 4), allowDays: true);
+
+        Assert.That(field.AllowDays, Is.True);
+        Assert.That(field.Days, Is.EqualTo(1L));
+        Assert.That(field.Hours, Is.EqualTo(2L));
+        Assert.That(field.Minutes, Is.EqualTo(3L));
+        Assert.That(field.Seconds, Is.EqualTo(4L));
+    }
+
+    [Test]
+    public void Duration_WithoutDaysTheHoursHaveNoLimit()
+    {
+        DurationFieldViewModel field = Duration(TimeSpan.FromHours(48));
+
+        Assert.That(field.Days, Is.Null);
+        Assert.That(field.Hours, Is.EqualTo(48L));
+        field.Hours = 100;
+        Assert.That(ValueOf(field), Is.EqualTo(TimeSpan.FromHours(100)));
+        Assert.That(field.Validate(), Is.Null);
+    }
+
+    [Test]
+    public void Duration_WithDaysTheHoursGoOnlyTo23()
+    {
+        DurationFieldViewModel field = Duration(new TimeSpan(1, 0, 0, 0), allowDays: true);
+
+        field.Hours = 24;
+
+        Assert.That(field.TryGetValue(out object? value), Is.False);
+        Assert.That(field.Validate()!.Code, Is.EqualTo(InputErrorCode.OutOfRange));
+        field.Hours = 23;
+        Assert.That(ValueOf(field), Is.EqualTo(new TimeSpan(1, 23, 0, 0)));
+    }
+
+    [Test]
+    public void Duration_MinutesAndSecondsGoOnlyTo59()
+    {
+        DurationFieldViewModel field = Duration(TimeSpan.FromMinutes(5));
+
+        field.Minutes = 60;
+        Assert.That(field.TryGetValue(out object? value), Is.False);
+        field.Minutes = 5;
+        field.Seconds = 60;
+        Assert.That(field.TryGetValue(out value), Is.False);
+        field.Seconds = -1;
+        Assert.That(field.TryGetValue(out value), Is.False);
+        field.Seconds = 30;
+        Assert.That(ValueOf(field), Is.EqualTo(new TimeSpan(0, 5, 30)));
+    }
+
+    [Test]
+    public void Duration_AValueThatIsTooLongIsLimited()
+    {
+        DurationFieldViewModel field = Duration(TimeSpan.FromMinutes(1), allowDays: true);
+
+        field.Days = TimeSpan.MaxValue.Days;
+        field.Hours = 23;
+        field.Minutes = 59;
+
+        Assert.That(ValueOf(field), Is.EqualTo(TimeSpan.MaxValue));
+    }
+
+    [Test]
+    public void Duration_ADurationThatIsStoredKeepsItsExactValueUntilAPartChanges()
+    {
+        TimeSpan stored = new TimeSpan(0, 1, 2, 3) + TimeSpan.FromMilliseconds(500);
+        DurationFieldViewModel field = Duration(stored, allowDays: true);
+
+        Assert.That(ValueOf(field), Is.EqualTo(stored));
+        Assert.That(field.HasChangesSinceOpen, Is.False);
+        field.Seconds = 4;
+        Assert.That(ValueOf(field), Is.EqualTo(new TimeSpan(0, 1, 2, 4)));
+    }
+
+    [Test]
+    public void Duration_RequiredNeedsAValue_ClearEmptiesIt()
+    {
+        Assert.That(Duration(null).Validate()!.Code, Is.EqualTo(InputErrorCode.Required));
+        DurationFieldViewModel optional = Duration(TimeSpan.FromMinutes(1), required: false);
+
+        optional.Clear();
+
+        Assert.That(ValueOf(optional), Is.Null);
+        Assert.That(optional.Days, Is.Null);
+        Assert.That(optional.Validate(), Is.Null);
+        Assert.That(optional.HasChangesSinceOpen, Is.True);
+    }
+
+    [Test]
+    public void Duration_APartThatIsSetAgainToTheSameValueIsNoChange()
+    {
+        DurationFieldViewModel field = Duration(TimeSpan.FromMinutes(5));
+
+        field.Minutes = 5;
+
+        Assert.That(field.HasChangesSinceOpen, Is.False);
+    }
+}

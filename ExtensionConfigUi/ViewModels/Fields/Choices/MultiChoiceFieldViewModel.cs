@@ -1,0 +1,85 @@
+using System.Collections.Generic;
+using System.ComponentModel;
+using System.Linq;
+using ExtensionConfigUi.Model.Fields;
+using ExtensionConfigUi.Text.Ui;
+using ExtensionConfigUi.Text.Ui.Keys;
+
+namespace ExtensionConfigUi.ViewModels.Fields.Choices;
+
+/// <summary>A choice of several options. The value lists the chosen options in the order of the options, not of the clicks.</summary>
+internal sealed class MultiChoiceFieldViewModel : FieldViewModel
+{
+    // From this number of options, the list of the options has a search box.
+    private const int _searchFromOptionCount = 8;
+
+    private readonly int? _maxSelected;
+
+    public MultiChoiceFieldViewModel(MultiChoiceFieldNode node, UiText text)
+        : base(node, text)
+    {
+        _maxSelected = node.MaxSelected;
+        AsList = node.AsList;
+        Options = OptionViewModel.ListOf(node.Options, text.Culture);
+        foreach (OptionViewModel option in Options)
+        {
+            option.PropertyChanged += OnOptionChanged;
+        }
+    }
+
+    public IReadOnlyList<OptionViewModel> Options { get; }
+
+    /// <summary>The window shows all options in a list instead of a drop-down.</summary>
+    public bool AsList { get; }
+
+    public bool HasSearch => Options.Count >= _searchFromOptionCount;
+
+    /// <summary>The text of the closed field, for example "2 selected".</summary>
+    public string SummaryText
+    {
+        get
+        {
+            int count = Options.Count(option => option.IsSelected);
+            return count == 0 ? Texts.Get(ControlKeys.NothingSelected) : Texts.Get(ControlKeys.SelectedCount, count);
+        }
+    }
+
+    protected override string InputSignature => string.Join("\n", ChosenValues());
+
+    // Nothing chosen is an empty value (null), like in the stored values.
+    protected override object? ReadValue()
+    {
+        List<string> chosen = ChosenValues();
+        return chosen.Count == 0 ? null : chosen;
+    }
+
+    protected override void LoadInput(object? value)
+    {
+        IReadOnlyList<string> chosen = (IReadOnlyList<string>?)value ?? new List<string>();
+        foreach (OptionViewModel option in Options)
+        {
+            option.IsSelected = chosen.Contains(option.Value);
+        }
+    }
+
+    private List<string> ChosenValues() =>
+        Options.Where(option => option.IsSelected).Select(option => option.Value).ToList();
+
+    private void OnOptionChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName != nameof(OptionViewModel.IsSelected))
+        {
+            return;
+        }
+
+        // At the maximum, the options that are not chosen cannot be chosen any more.
+        bool isFull = _maxSelected.HasValue && Options.Count(option => option.IsSelected) >= _maxSelected.Value;
+        foreach (OptionViewModel option in Options)
+        {
+            option.IsEnabled = !isFull || option.IsSelected;
+        }
+
+        Raise(nameof(SummaryText));
+        Refresh();
+    }
+}

@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Linq;
 using ExtensionConfigUi.Api;
 using ExtensionConfigUi.Json.Values;
@@ -103,6 +104,10 @@ public class ConfigStorageReadTests
 
         Assert.That(result.ValuesUnreadable, Is.True);
         Assert.That(result.Warnings.Select(warning => warning.Code), Does.Contain(ConfigWarningCode.UnreadableValues));
+        Assert.That(
+            result.Warnings.Single(warning => warning.Code == ConfigWarningCode.UnreadableValues).Args,
+            Is.EqualTo(new List<string> { "demo" })
+        );
     }
 
     [Test]
@@ -172,6 +177,8 @@ public class ConfigStorageReadTests
             Does.Contain(ConfigWarningCode.StoredVersionNewer)
         );
         Assert.That(store.Warnings.Count(line => line.Contains("1.9.0")), Is.EqualTo(1));
+        ConfigWarning newer = result.Warnings.Single(warning => warning.Code == ConfigWarningCode.StoredVersionNewer);
+        Assert.That(string.Join("|", newer.Args), Is.EqualTo("1.9.0|1.2.0"));
     }
 
     [Test]
@@ -198,6 +205,8 @@ public class ConfigStorageReadTests
         ReadResult result = Read(store);
 
         Assert.That(result.Warnings.Select(warning => warning.Code), Does.Contain(ConfigWarningCode.VersionMismatch));
+        ConfigWarning mismatch = result.Warnings.Single(warning => warning.Code == ConfigWarningCode.VersionMismatch);
+        Assert.That(mismatch.Args, Has.Count.EqualTo(2));
     }
 
     [Test]
