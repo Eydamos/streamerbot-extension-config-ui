@@ -1,23 +1,83 @@
 using System;
+using System.ComponentModel;
 using System.Windows;
+using ExtensionConfigUi.Flow.Dialogs;
+using ExtensionConfigUi.Flow.Session;
 using ExtensionConfigUi.Internal;
+using ExtensionConfigUi.Text.Ui;
+using ExtensionConfigUi.Ui.Dialogs;
 using ExtensionConfigUi.Ui.Theme;
 using ExtensionConfigUi.ViewModels.Form;
 using Wpf.Ui.Controls;
 
 namespace ExtensionConfigUi.Ui.Windows;
 
-/// <summary>The window of the config. It shows a <see cref="ConfigFormViewModel"/> and holds no logic of its own.</summary>
+/// <summary>
+/// The window of the config. It shows a <see cref="ConfigFormViewModel"/> and holds no logic of its own: the
+/// <see cref="ConfigSession"/> decides what happens.
+/// </summary>
 internal sealed partial class ConfigWindow : FluentWindow
 {
-    /// <summary>Shows the form in the dark or the light look. Without a value, the window uses the look of Streamer.bot.</summary>
-    public ConfigWindow(ConfigFormViewModel form, bool? dark)
+    /// <summary>
+    /// Builds the window in the dark or the light look. Without a value, the window uses the look of Streamer.bot. It is empty
+    /// until <see cref="ShowForm"/>.
+    /// </summary>
+    public ConfigWindow(bool? dark)
     {
         ThemeSetup.Apply(this, dark);
         AddTemplates("FieldTemplates.xaml");
         AddTemplates("StructureTemplates.xaml");
         InitializeComponent();
-        DataContext = Guard.NotNull(form, nameof(form));
+    }
+
+    /// <summary>The dialogs of a session, shown in this window.</summary>
+    public IConfigDialogs CreateDialogs(UiText text) => new WindowDialogs(DialogHost, text);
+
+    public void ShowForm(ConfigFormViewModel form) => DataContext = Guard.NotNull(form, nameof(form));
+
+    /// <summary>
+    /// Runs the session in this window: when the window shows, the session starts and the form appears. The window closes
+    /// when the session ends. If the user closes it before, the session decides, for example after it asked to discard
+    /// the changes.
+    /// </summary>
+    public void Open(ConfigSession session)
+    {
+        Guard.NotNull(session, nameof(session));
+        CancelEventHandler closing = (_, e) => OnClosing(session, e);
+        Closing += closing;
+        session.Finished += (_, _) => Close();
+        ContentRendered += (_, _) =>
+        {
+            ConfigFormViewModel? form;
+            try
+            {
+                form = session.Start();
+            }
+            catch
+            {
+                // Without a form the session cannot end, so the window closes on its own. The caller reports the error.
+                Closing -= closing;
+                Close();
+                throw;
+            }
+
+            if (form is not null)
+            {
+                ShowForm(form);
+            }
+        };
+    }
+
+    // A window cannot close itself while it closes, so the session runs after this event. It closes the window when it ends.
+    private void OnClosing(ConfigSession session, CancelEventArgs e)
+    {
+        if (session.IsFinished)
+        {
+            return;
+        }
+
+        e.Cancel = true;
+        Dispatcher.BeginInvoke(new Action(session.RequestClose));
     }
 
     private void AddTemplates(string fileName) =>

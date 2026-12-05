@@ -48,4 +48,23 @@
     <data name="window.too_old.installed" xml:space="preserve"><value>Installed version: {0}</value></data>
     <data name="window.too_old.required" xml:space="preserve"><value>Required version: {0}</value></data>
     <data name="window.too_old.download" xml:space="preserve"><value>Download the new version</value></data>
+    <data name="dialog.conflict.title" xml:space="preserve"><value>Data of another extension</value></data>
+    <data name="dialog.conflict.message" xml:space="preserve"><value>The stored data for "{0}" belong to another extension.</value></data>
+    <data name="dialog.conflict.variable" xml:space="preserve"><value>Variable</value></data>
+    <data name="dialog.conflict.owner" xml:space="preserve"><value>Owner</value></data>
+    <data name="dialog.conflict.owner.unknown" xml:space="preserve"><value>unknown</value></data>
+    <data name="dialog.conflict.writer" xml:space="preserve"><value>This extension: {0}</value></data>
+    <data name="dialog.conflict.keep" xml:space="preserve"><value>Keep values</value></data>
+    <data name="dialog.conflict.keep.hint" xml:space="preserve"><value>Keep values: the form shows the stored values. Check them, because the other extension can use the same keys with a different meaning.</value></data>
+    <data name="dialog.conflict.fresh" xml:space="preserve"><value>Start fresh</value></data>
+    <data name="dialog.conflict.fresh.hint" xml:space="preserve"><value>Start fresh: the form shows the default values. The stored values are replaced when you save.</value></data>
+    <data name="dialog.conflict.overwrite" xml:space="preserve"><value>Overwrite</value></data>
+    <data name="dialog.conflict.overwrite.hint" xml:space="preserve"><value>Overwrite: the stored data are replaced when you save.</value></data>
+    <data name="dialog.discard.title" xml:space="preserve"><value>Discard the changes?</value></data>
+    <data name="dialog.discard.message" xml:space="preserve"><value>You changed values that are not saved. If you discard them, they are lost.</value></data>
+    <data name="dialog.discard.confirm" xml:space="preserve"><value>Discard</value></data>
+    <data name="dialog.discard.keep_editing" xml:space="preserve"><value>Keep editing</value></data>
+    <data name="dialog.backup.title" xml:space="preserve"><value>Old data saved</value></data>
+    <data name="dialog.backup.message" xml:space="preserve"><value>The old content of "{0}" was saved to the variable "{1}".</value></data>
+    <data name="button.ok" xml:space="preserve"><value>OK</value></data>
 </root>
