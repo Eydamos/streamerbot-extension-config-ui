@@ -3,8 +3,10 @@ using System.Linq;
 using System.Threading;
 using System.Windows;
 using System.Windows.Media;
+using ExtensionConfigUi.Flow.Dialogs;
 using ExtensionConfigUi.Flow.Session;
 using ExtensionConfigUi.Storage;
+using ExtensionConfigUi.Tests.Flow.Dialogs;
 using ExtensionConfigUi.Tests.Json;
 using ExtensionConfigUi.Tests.Storage;
 using ExtensionConfigUi.Ui.Windows;
@@ -106,6 +108,24 @@ public class ConfigWindowSmokeTests
 
             Assert.That(window.DataContext, Is.InstanceOf<ConfigFormViewModel>());
             Assert.That(session.Outcome!.Status, Is.EqualTo(SessionStatus.Cancelled));
+        });
+    }
+
+    [Test]
+    public void Open_ShowsTheTitleWhileTheConflictDialogWaits()
+    {
+        OnWindowThread(() =>
+        {
+            var window = new ConfigWindow(dark: null);
+            string? title = null;
+            var dialogs = new FakeDialogs { WhileOpen = () => title = window.Title };
+            ConfigSession session = NewSession(ForeignStore(), dialogs.AnswerConflict(ConflictAnswer.Cancel));
+            session.Prepare();
+            window.Open(session);
+
+            window.ShowDialog();
+
+            Assert.That(title, Is.Not.Empty.And.EqualTo(session.Title));
         });
     }
 

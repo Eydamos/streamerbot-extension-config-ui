@@ -6,7 +6,6 @@
     xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
     xmlns:behaviors="clr-namespace:ExtensionConfigUi.Ui.Behaviors"
     xmlns:notices="clr-namespace:ExtensionConfigUi.ViewModels.Notices"
-    Title="{Binding Title}"
     Width="760"
     Height="640"
     MinWidth="480"
@@ -24,7 +23,10 @@
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
 
-        <ui:TitleBar Grid.Row="0" Title="{Binding Title}" />
+        <ui:TitleBar
+            Grid.Row="0"
+            Title="{Binding Title, RelativeSource={RelativeSource AncestorType=Window}}"
+        />
 
         <!-- The form shows only once it is there. Before it, the conflict dialog can show over the empty window. -->
         <Grid

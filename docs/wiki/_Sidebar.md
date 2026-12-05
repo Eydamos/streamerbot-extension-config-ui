@@ -14,6 +14,7 @@
 - [Pages and Groups](Pages-and-Groups)
 - [Localization](Localization)
 - [Config Window](Config-Window)
+- [Saving and Conflicts](Saving-and-Conflicts)
 - [Validation](Validation)
 - [Config Errors](Config-Errors)
 - [Reading a Config](Reading-a-Config)

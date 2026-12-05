@@ -33,7 +33,11 @@ internal sealed partial class ConfigWindow : FluentWindow
     /// <summary>The dialogs of a session, shown in this window.</summary>
     public IConfigDialogs CreateDialogs(UiLocalizer localizer) => new WindowDialogs(DialogHost, localizer);
 
-    public void ShowForm(ConfigFormViewModel form) => DataContext = Guard.NotNull(form, nameof(form));
+    public void ShowForm(ConfigFormViewModel form)
+    {
+        Title = Guard.NotNull(form, nameof(form)).Title;
+        DataContext = form;
+    }
 
     /// <summary>
     /// Runs the session in this window: when the window shows, the session starts and the form appears. The window closes
@@ -43,6 +47,7 @@ internal sealed partial class ConfigWindow : FluentWindow
     public void Open(ConfigSession session)
     {
         Guard.NotNull(session, nameof(session));
+        Title = session.Title;
         CancelEventHandler closing = (_, e) => OnClosing(session, e);
         Closing += closing;
         session.Finished += (_, _) => Close();

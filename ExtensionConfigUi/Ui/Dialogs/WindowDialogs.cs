@@ -1,6 +1,7 @@
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Input;
 using System.Windows.Threading;
 using ExtensionConfigUi.Flow.Dialogs;
 using ExtensionConfigUi.Internal;
@@ -78,7 +79,7 @@ internal sealed class WindowDialogs : IConfigDialogs
     )
     {
         content.MaxWidth = _contentWidth;
-        return new ContentDialog(_host)
+        var dialog = new ContentDialog(_host)
         {
             Title = title,
             Content = content,
@@ -91,6 +92,18 @@ internal sealed class WindowDialogs : IConfigDialogs
             PrimaryButtonAppearance = ControlAppearance.Secondary,
             CloseButtonAppearance = ControlAppearance.Primary,
         };
+        dialog.PreviewKeyDown += OnEscape;
+        return dialog;
+    }
+
+    // The dialog of Wpf.Ui does not react to Esc itself. Hiding it gives no result, which counts as the safe answer.
+    private static void OnEscape(object sender, KeyEventArgs e)
+    {
+        if (e.Key == Key.Escape)
+        {
+            e.Handled = true;
+            ((ContentDialog)sender).Hide();
+        }
     }
 
     // Waits for the answer in a nested message loop. The window keeps drawing and handling input meanwhile. The loop also

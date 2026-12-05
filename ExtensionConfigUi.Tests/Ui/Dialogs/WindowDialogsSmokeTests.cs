@@ -1,6 +1,9 @@
 using System;
 using System.Collections.Generic;
 using System.Threading;
+using System.Windows;
+using System.Windows.Input;
+using System.Windows.Threading;
 using ExtensionConfigUi.Flow.Dialogs;
 using ExtensionConfigUi.Storage;
 using ExtensionConfigUi.Storage.Writing;
@@ -91,6 +94,32 @@ public class WindowDialogsSmokeTests
             Press(window, button);
 
             Assert.That(window.CreateDialogs(English).ConfirmDiscard(), Is.EqualTo(discard));
+        });
+    }
+
+    [Test]
+    public void Escape_ClosesTheDialogWithTheSafeAnswer()
+    {
+        WithWindow(window =>
+        {
+            var timer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(500) };
+            timer.Tick += (_, _) =>
+            {
+                timer.Stop();
+                var focused = (UIElement)Keyboard.FocusedElement;
+                focused.RaiseEvent(
+                    new KeyEventArgs(Keyboard.PrimaryDevice, PresentationSource.FromVisual(focused)!, 0, Key.Escape)
+                    {
+                        RoutedEvent = Keyboard.PreviewKeyDownEvent,
+                    }
+                );
+                // If the dialog stays open, the other button ends the test, so it fails instead of waiting for good.
+                Press(window, "Discard");
+            };
+            window.Activate();
+            timer.Start();
+
+            Assert.That(window.CreateDialogs(English).ConfirmDiscard(), Is.False);
         });
     }
 
