@@ -1,0 +1,409 @@
+<ResourceDictionary
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+    xmlns:inputs="clr-namespace:ExtensionConfigUi.Ui.Controls.Inputs"
+    xmlns:behaviors="clr-namespace:ExtensionConfigUi.Ui.Behaviors"
+    xmlns:converters="clr-namespace:ExtensionConfigUi.Ui.Converters"
+    xmlns:fields="clr-namespace:ExtensionConfigUi.ViewModels.Fields"
+    xmlns:numbers="clr-namespace:ExtensionConfigUi.ViewModels.Fields.Numbers"
+    xmlns:choices="clr-namespace:ExtensionConfigUi.ViewModels.Fields.Choices"
+    xmlns:temporal="clr-namespace:ExtensionConfigUi.ViewModels.Fields.Temporal"
+>
+    <!--
+        The templates of the fields. A field is shown by the template of its view model, so there is no code that picks one.
+        The resources of Wpf.Ui (the styles and the colors) are in the window, not in this file. That is why the colors are
+        DynamicResource and why there is no BasedOn: the controls get their style from the window when they are created.
+    -->
+
+    <BooleanToVisibilityConverter x:Key="BoolToVisibility" />
+    <converters:BooleanToTextWrappingConverter x:Key="WrapIfTrue" />
+    <converters:LinesToHeightConverter x:Key="LinesToHeight" />
+    <converters:MultilineToHeightConverter x:Key="OneLineHeight" />
+
+    <!--
+        The padding of every input. The same padding puts the text of every input at the same height. 5 at the top and the bottom puts
+        one line of text in the middle of an input that is 32 high. The inputs in Controls/Inputs use it as DynamicResource, because a
+        user control does not see the resources of the window while it loads.
+    -->
+    <Thickness x:Key="InputPadding">10,5,10,5</Thickness>
+
+    <!-- A text that is hidden while it is empty (the help text and the error of a field). -->
+    <Style x:Key="HiddenIfEmpty" TargetType="TextBlock">
+        <Style.Triggers>
+            <Trigger Property="Text" Value="">
+                <Setter Property="Visibility" Value="Collapsed" />
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+
+    <!-- The help text of a field: smaller and in italics, so that it differs from the label and the input. -->
+    <Style x:Key="HelpText" TargetType="TextBlock" BasedOn="{StaticResource HiddenIfEmpty}">
+        <Setter Property="FontSize" Value="12" />
+        <Setter Property="FontStyle" Value="Italic" />
+        <Setter Property="Foreground" Value="{DynamicResource TextFillColorTertiaryBrush}" />
+        <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
+
+    <!-- The frame of a field: the label with the star, the input, the help text and the error. -->
+    <Style x:Key="FieldFrame" TargetType="ContentControl">
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ContentControl">
+                    <StackPanel
+                        Margin="0,0,0,16"
+                        behaviors:TouchOnLeave.Enabled="True"
+                        IsEnabled="{Binding IsActive}"
+                    >
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock FontWeight="SemiBold" Text="{Binding Label}" />
+                            <TextBlock
+                                Foreground="{DynamicResource SystemFillColorCriticalBrush}"
+                                Text=" *"
+                                Visibility="{Binding Required, Converter={StaticResource BoolToVisibility}}"
+                            />
+                        </StackPanel>
+                        <ContentPresenter Margin="0,4,0,0" />
+                        <TextBlock
+                            Margin="0,4,0,0"
+                            Text="{Binding Help}"
+                            Style="{StaticResource HelpText}"
+                        />
+                        <TextBlock
+                            Margin="0,4,0,0"
+                            Foreground="{DynamicResource SystemFillColorCriticalBrush}"
+                            Text="{Binding ErrorText}"
+                            TextWrapping="Wrap"
+                            Style="{StaticResource HiddenIfEmpty}"
+                        />
+                    </StackPanel>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- The button that empties an optional field. -->
+    <DataTemplate x:Key="ClearButton">
+        <ui:Button
+            Width="32"
+            Height="32"
+            Margin="8,0,0,0"
+            Padding="0"
+            VerticalAlignment="Top"
+            Appearance="Transparent"
+            AutomationProperties.Name="{Binding ClearText}"
+            Command="{Binding ClearCommand}"
+            ToolTip="{Binding ClearText}"
+            Visibility="{Binding CanClear, Converter={StaticResource BoolToVisibility}}"
+        >
+            <ui:Button.Icon>
+                <ui:SymbolIcon Symbol="Dismiss16" />
+            </ui:Button.Icon>
+        </ui:Button>
+    </DataTemplate>
+
+    <!-- Hours and minutes. Used by the time and by the date and time. -->
+    <DataTemplate x:Key="TimeParts">
+        <StackPanel Orientation="Horizontal">
+            <inputs:NumberPart
+                Caption="{Binding Units.Hours}"
+                Maximum="{Binding Units.HoursMaximum}"
+                Value="{Binding Time.Hours}"
+            />
+            <TextBlock Margin="8,6,8,0" VerticalAlignment="Top" Text=":" />
+            <inputs:NumberPart
+                Caption="{Binding Units.Minutes}"
+                Maximum="{Binding Units.MinutesMaximum}"
+                Value="{Binding Time.Minutes}"
+            />
+        </StackPanel>
+    </DataTemplate>
+
+    <!-- A multiple choice as a list of check boxes, with a search box if there are many. -->
+    <DataTemplate x:Key="OptionList" DataType="{x:Type choices:MultiChoiceFieldViewModel}">
+        <StackPanel>
+            <ui:TextBox
+                Height="32"
+                Margin="0,0,0,8"
+                Padding="{StaticResource InputPadding}"
+                ClearButtonEnabled="False"
+                PlaceholderText="{Binding SearchPlaceholder}"
+                Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
+                Visibility="{Binding HasSearch, Converter={StaticResource BoolToVisibility}}"
+            />
+            <ScrollViewer
+                MaxHeight="220"
+                behaviors:ForwardMouseWheel.Enabled="True"
+                VerticalScrollBarVisibility="Auto"
+            >
+                <ItemsControl ItemsSource="{Binding Options}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate DataType="{x:Type choices:OptionViewModel}">
+                            <CheckBox
+                                Content="{Binding Label}"
+                                IsChecked="{Binding IsSelected}"
+                                IsEnabled="{Binding IsEnabled}"
+                                Visibility="{Binding IsVisible, Converter={StaticResource BoolToVisibility}}"
+                            />
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </ScrollViewer>
+        </StackPanel>
+    </DataTemplate>
+
+    <!-- A multiple choice as a drop-down: the closed field shows how many options are chosen. -->
+    <DataTemplate x:Key="OptionDropDown" DataType="{x:Type choices:MultiChoiceFieldViewModel}">
+        <inputs:DropDownBox Text="{Binding SummaryText}">
+            <inputs:DropDownBox.DropContent>
+                <ContentControl Content="{Binding}" ContentTemplate="{StaticResource OptionList}" />
+            </inputs:DropDownBox.DropContent>
+        </inputs:DropDownBox>
+    </DataTemplate>
+
+    <DataTemplate DataType="{x:Type fields:TextFieldViewModel}">
+        <ContentControl Style="{StaticResource FieldFrame}">
+            <DockPanel LastChildFill="True">
+                <!-- Next to the text box, also for a multiline text. Its top edge is at the top edge of the text box. -->
+                <ContentControl
+                    Content="{Binding}"
+                    ContentTemplate="{StaticResource ClearButton}"
+                    DockPanel.Dock="Right"
+                />
+                <!--
+                    The text box of Wpf.Ui has a scroll viewer without a scroll bar. So the box grows with its text, and this scroll viewer limits
+                    its height and shows the scroll bar.
+                -->
+                <ScrollViewer
+                    MaxHeight="{Binding MaxLines, Converter={StaticResource LinesToHeight}}"
+                    behaviors:ForwardMouseWheel.Enabled="True"
+                    VerticalScrollBarVisibility="Auto"
+                >
+                    <ui:TextBox
+                        Height="{Binding IsMultiline, Converter={StaticResource OneLineHeight}}"
+                        Padding="{StaticResource InputPadding}"
+                        ClearButtonEnabled="False"
+                        AcceptsReturn="{Binding IsMultiline}"
+                        AutomationProperties.HelpText="{Binding Help}"
+                        AutomationProperties.Name="{Binding Label}"
+                        MinLines="{Binding MinLines}"
+                        Text="{Binding Value, UpdateSourceTrigger=PropertyChanged}"
+                        TextWrapping="{Binding IsMultiline, Converter={StaticResource WrapIfTrue}}"
+                    />
+                </ScrollViewer>
+            </DockPanel>
+        </ContentControl>
+    </DataTemplate>
+
+    <DataTemplate DataType="{x:Type numbers:NumberFieldViewModel}">
+        <ContentControl Style="{StaticResource FieldFrame}">
+            <DockPanel LastChildFill="True">
+                <ui:TextBox
+                    Width="120"
+                    Height="32"
+                    Padding="{StaticResource InputPadding}"
+                    ClearButtonEnabled="False"
+                    AutomationProperties.HelpText="{Binding Help}"
+                    AutomationProperties.Name="{Binding Label}"
+                    DockPanel.Dock="Left"
+                    Text="{Binding InputText, UpdateSourceTrigger=PropertyChanged}"
+                />
+                <ContentControl
+                    Content="{Binding}"
+                    ContentTemplate="{StaticResource ClearButton}"
+                    DockPanel.Dock="Left"
+                />
+                <Slider
+                    Margin="12,0,0,0"
+                    VerticalAlignment="Center"
+                    IsSnapToTickEnabled="True"
+                    Maximum="{Binding SliderMaximum}"
+                    Minimum="{Binding SliderMinimum}"
+                    TickFrequency="{Binding SliderStep}"
+                    Value="{Binding SliderValue, Mode=TwoWay}"
+                    Visibility="{Binding HasSlider, Converter={StaticResource BoolToVisibility}}"
+                />
+            </DockPanel>
+        </ContentControl>
+    </DataTemplate>
+
+    <DataTemplate DataType="{x:Type fields:BoolFieldViewModel}">
+        <Grid
+            Margin="0,0,0,16"
+            behaviors:TouchOnLeave.Enabled="True"
+            IsEnabled="{Binding IsActive}"
+        >
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <!-- A check box stands before the label, a toggle after it, at the right edge. -->
+            <ContentControl Grid.Column="0" VerticalAlignment="Center">
+                <ContentControl.Style>
+                    <Style TargetType="ContentControl">
+                        <Setter Property="Visibility" Value="Collapsed" />
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding AsCheckbox}" Value="True">
+                                <Setter Property="Visibility" Value="Visible" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </ContentControl.Style>
+                <CheckBox AutomationProperties.Name="{Binding Label}" IsChecked="{Binding Value}" />
+            </ContentControl>
+            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                <TextBlock FontWeight="SemiBold" Text="{Binding Label}" />
+                <TextBlock Text="{Binding Help}" Style="{StaticResource HelpText}" />
+            </StackPanel>
+            <ContentControl Grid.Column="2">
+                <ContentControl.Style>
+                    <Style TargetType="ContentControl">
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding AsCheckbox}" Value="True">
+                                <Setter Property="Visibility" Value="Collapsed" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </ContentControl.Style>
+                <ui:ToggleSwitch
+                    AutomationProperties.HelpText="{Binding Help}"
+                    AutomationProperties.Name="{Binding Label}"
+                    IsChecked="{Binding Value}"
+                />
+            </ContentControl>
+        </Grid>
+    </DataTemplate>
+
+    <DataTemplate DataType="{x:Type choices:ChoiceFieldViewModel}">
+        <ContentControl Style="{StaticResource FieldFrame}">
+            <DockPanel LastChildFill="True">
+                <ContentControl
+                    Content="{Binding}"
+                    ContentTemplate="{StaticResource ClearButton}"
+                    DockPanel.Dock="Right"
+                />
+                <ComboBox
+                    Height="32"
+                    Padding="{StaticResource InputPadding}"
+                    behaviors:DropDownBoxArrow.Enabled="True"
+                    AutomationProperties.HelpText="{Binding Help}"
+                    AutomationProperties.Name="{Binding Label}"
+                    DisplayMemberPath="Label"
+                    ItemsSource="{Binding Options}"
+                    SelectedValue="{Binding SelectedValue}"
+                    SelectedValuePath="Value"
+                />
+            </DockPanel>
+        </ContentControl>
+    </DataTemplate>
+
+    <DataTemplate DataType="{x:Type choices:MultiChoiceFieldViewModel}">
+        <ContentControl Style="{StaticResource FieldFrame}">
+            <DockPanel LastChildFill="True">
+                <ContentControl
+                    Content="{Binding}"
+                    ContentTemplate="{StaticResource ClearButton}"
+                    DockPanel.Dock="Right"
+                />
+                <ContentControl Content="{Binding}">
+                    <ContentControl.Style>
+                        <Style TargetType="ContentControl">
+                            <!-- The default is set here, not on the element: a value on the element would win over the trigger. -->
+                            <Setter
+                                Property="ContentTemplate"
+                                Value="{StaticResource OptionDropDown}"
+                            />
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding AsList}" Value="True">
+                                    <Setter
+                                        Property="ContentTemplate"
+                                        Value="{StaticResource OptionList}"
+                                    />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </ContentControl.Style>
+                </ContentControl>
+            </DockPanel>
+        </ContentControl>
+    </DataTemplate>
+
+    <DataTemplate DataType="{x:Type temporal:TimeFieldViewModel}">
+        <ContentControl Style="{StaticResource FieldFrame}">
+            <StackPanel Orientation="Horizontal">
+                <ContentControl Content="{Binding}" ContentTemplate="{StaticResource TimeParts}" />
+                <ContentControl
+                    Content="{Binding}"
+                    ContentTemplate="{StaticResource ClearButton}"
+                />
+            </StackPanel>
+        </ContentControl>
+    </DataTemplate>
+
+    <DataTemplate DataType="{x:Type temporal:DateFieldViewModel}">
+        <ContentControl Style="{StaticResource FieldFrame}">
+            <StackPanel Orientation="Horizontal">
+                <inputs:DateDropDown Date="{Binding Date, Mode=TwoWay}" Text="{Binding DateText}" />
+                <ContentControl
+                    Content="{Binding}"
+                    ContentTemplate="{StaticResource ClearButton}"
+                />
+            </StackPanel>
+        </ContentControl>
+    </DataTemplate>
+
+    <DataTemplate DataType="{x:Type temporal:DateTimeFieldViewModel}">
+        <ContentControl Style="{StaticResource FieldFrame}">
+            <StackPanel Orientation="Horizontal">
+                <inputs:DateDropDown
+                    Margin="0,0,16,0"
+                    VerticalAlignment="Top"
+                    Date="{Binding Date, Mode=TwoWay}"
+                    Text="{Binding DateText}"
+                />
+                <ContentControl Content="{Binding}" ContentTemplate="{StaticResource TimeParts}" />
+                <ContentControl
+                    Content="{Binding}"
+                    ContentTemplate="{StaticResource ClearButton}"
+                />
+            </StackPanel>
+        </ContentControl>
+    </DataTemplate>
+
+    <DataTemplate DataType="{x:Type temporal:DurationFieldViewModel}">
+        <ContentControl Style="{StaticResource FieldFrame}">
+            <StackPanel Orientation="Horizontal">
+                <inputs:NumberPart
+                    Margin="0,0,8,0"
+                    Caption="{Binding Units.Days}"
+                    Maximum="{Binding Units.DaysMaximum}"
+                    Value="{Binding Days}"
+                    Visibility="{Binding AllowDays, Converter={StaticResource BoolToVisibility}}"
+                />
+                <inputs:NumberPart
+                    Margin="0,0,8,0"
+                    Caption="{Binding Units.Hours}"
+                    Maximum="{Binding Units.HoursMaximum}"
+                    Value="{Binding Hours}"
+                />
+                <inputs:NumberPart
+                    Margin="0,0,8,0"
+                    Caption="{Binding Units.Minutes}"
+                    Maximum="{Binding Units.MinutesMaximum}"
+                    Value="{Binding Minutes}"
+                />
+                <inputs:NumberPart
+                    Caption="{Binding Units.Seconds}"
+                    Maximum="{Binding Units.SecondsMaximum}"
+                    Value="{Binding Seconds}"
+                />
+                <ContentControl
+                    VerticalAlignment="Top"
+                    Content="{Binding}"
+                    ContentTemplate="{StaticResource ClearButton}"
+                />
+            </StackPanel>
+        </ContentControl>
+    </DataTemplate>
+</ResourceDictionary>

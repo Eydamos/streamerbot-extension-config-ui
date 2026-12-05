@@ -1,0 +1,20 @@
+<UserControl
+    x:Class="ExtensionConfigUi.Ui.Controls.Inputs.DateDropDown"
+    x:ClassModifier="internal"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:inputs="clr-namespace:ExtensionConfigUi.Ui.Controls.Inputs"
+>
+    <!-- A closed field that shows the day as text and opens a calendar. The calendar closes when a day is chosen. -->
+    <inputs:DropDownBox
+        x:Name="Dropdown"
+        Width="160"
+        Symbol="CalendarLtr24"
+        Text="{Binding Text, RelativeSource={RelativeSource AncestorType={x:Type inputs:DateDropDown}}}"
+    >
+        <inputs:DropDownBox.DropContent>
+            <!-- The calendar is not in the tree of this control while it is in the pop-up, so a binding to Date finds no source. The code sets both. -->
+            <Calendar SelectedDatesChanged="OnDayChosen" />
+        </inputs:DropDownBox.DropContent>
+    </inputs:DropDownBox>
+</UserControl>

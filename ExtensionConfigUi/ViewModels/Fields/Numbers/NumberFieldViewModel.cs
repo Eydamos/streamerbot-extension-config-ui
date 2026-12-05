@@ -49,6 +49,21 @@ internal sealed class NumberFieldViewModel : FieldViewModel
 
     public decimal SliderStep => Step ?? (_isWhole ? 1m : _defaultDecimalSliderStep);
 
+    /// <summary>The lower end of the slider. It is only used if <see cref="HasSlider"/>.</summary>
+    public double SliderMinimum => (double)(Min ?? 0m);
+
+    public double SliderMaximum => (double)(Max ?? 1m);
+
+    /// <summary>
+    /// The position of the slider. An empty input puts it on the minimum. The slider is a double, never null, because a binding with a
+    /// null value would write null into the field when the slider is moved to 0.
+    /// </summary>
+    public double SliderValue
+    {
+        get => (double)(Value ?? (Min ?? 0m));
+        set => Value = (decimal)value;
+    }
+
     /// <summary>The text of the input, as the user typed it.</summary>
     public string InputText
     {
@@ -57,7 +72,7 @@ internal sealed class NumberFieldViewModel : FieldViewModel
         {
             if (Set(ref _inputText, value ?? string.Empty))
             {
-                Raise(nameof(Value));
+                Raise(nameof(Value), nameof(SliderValue));
                 Refresh();
             }
         }
@@ -79,7 +94,7 @@ internal sealed class NumberFieldViewModel : FieldViewModel
         new(node, text, false, node.Min, node.Max, node.Step, node.NoSlider);
 
     /// <summary>Empties the input. Only an optional field has a button for it.</summary>
-    public void Clear() => InputText = string.Empty;
+    public override void Clear() => InputText = string.Empty;
 
     protected override InputError? FindInputProblem() =>
         Parse(out _)
