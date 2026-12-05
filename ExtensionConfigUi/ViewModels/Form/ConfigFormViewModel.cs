@@ -4,6 +4,7 @@ using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Linq;
 using System.Windows.Input;
+using ExtensionConfigUi.Api;
 using ExtensionConfigUi.Internal;
 using ExtensionConfigUi.Json.Values;
 using ExtensionConfigUi.Model.Containers;
@@ -24,6 +25,10 @@ namespace ExtensionConfigUi.ViewModels.Form;
 internal sealed class ConfigFormViewModel : ObservableObject
 {
     private readonly ConfigDescription _description;
+    private readonly UiText _text;
+
+    // The notices of the last failed save. A new failure replaces them, so the info bar does not repeat itself.
+    private readonly List<FormNotice> _saveFailureNotices = new();
     private readonly Dictionary<FieldViewModel, (PageViewModel? Page, GroupViewModel? Group)> _places = new();
 
     // The folder of each page, or null for a page at the top.
@@ -43,10 +48,10 @@ internal sealed class ConfigFormViewModel : ObservableObject
         Roots = Guard.NotNull(roots, nameof(roots));
         Pages = roots.OfType<PageViewModel>().ToList();
         Fields = Guard.NotNull(fields, nameof(fields));
-        Guard.NotNull(text, nameof(text));
+        _text = Guard.NotNull(text, nameof(text));
         SaveText = text.Get(ButtonKeys.Save);
         CancelText = text.Get(ButtonKeys.Cancel);
-        Title = description.Title?.Resolve(text.Culture) ?? TitleCase.FromName(description.Name);
+        Title = TitleCase.Of(description, text.Culture);
         SaveCommand = new RelayCommand(Guard.NotNull(onSave, nameof(onSave)));
         CancelCommand = new RelayCommand(Guard.NotNull(onCancel, nameof(onCancel)));
         foreach (NodeViewModel root in roots)
@@ -139,6 +144,28 @@ internal sealed class ConfigFormViewModel : ObservableObject
         }
 
         return first;
+    }
+
+    /// <summary>
+    /// Shows why saving failed and the warnings of the write in the info bar. They replace the notices of an earlier failed
+    /// save.
+    /// </summary>
+    public void ShowSaveFailure(string message, IEnumerable<ConfigWarning> warnings)
+    {
+        foreach (FormNotice old in _saveFailureNotices)
+        {
+            Notices.Remove(old);
+        }
+
+        _saveFailureNotices.Clear();
+        _saveFailureNotices.Add(new FormNotice(NoticeSeverity.Error, _text.Get(NoticeKeys.SaveFailed, message)));
+        _saveFailureNotices.AddRange(
+            warnings.Select(warning => NoticeBuilder.FromWarning(warning, _description, _text))
+        );
+        foreach (FormNotice notice in _saveFailureNotices)
+        {
+            Notices.Add(notice);
+        }
     }
 
     /// <summary>
