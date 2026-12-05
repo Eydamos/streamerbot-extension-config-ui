@@ -1,0 +1,81 @@
+<ui:FluentWindow
+    x:Class="ExtensionConfigUi.Ui.Windows.ConfigWindow"
+    x:ClassModifier="internal"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+    xmlns:notices="clr-namespace:ExtensionConfigUi.ViewModels.Notices"
+    Title="{Binding Title}"
+    Width="760"
+    Height="640"
+    MinWidth="480"
+    MinHeight="360"
+    WindowStartupLocation="CenterScreen"
+    ShowInTaskbar="True"
+>
+    <Window.InputBindings>
+        <KeyBinding Key="S" Modifiers="Control" Command="{Binding SaveCommand}" />
+        <KeyBinding Key="Escape" Command="{Binding CancelCommand}" />
+    </Window.InputBindings>
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <ui:TitleBar Grid.Row="0" Title="{Binding Title}" />
+
+        <!-- The messages: warnings of reading, notes about the version, errors of saving. -->
+        <ItemsControl Grid.Row="1" Margin="16,0,16,0" ItemsSource="{Binding Notices}">
+            <ItemsControl.ItemTemplate>
+                <DataTemplate DataType="{x:Type notices:FormNotice}">
+                    <ui:InfoBar
+                        Margin="0,0,0,8"
+                        IsOpen="True"
+                        IsClosable="False"
+                        Message="{Binding Text}"
+                    >
+                        <ui:InfoBar.Style>
+                            <Style
+                                TargetType="ui:InfoBar"
+                                BasedOn="{StaticResource {x:Type ui:InfoBar}}"
+                            >
+                                <Setter Property="Severity" Value="Informational" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding Severity}" Value="Warning">
+                                        <Setter Property="Severity" Value="Warning" />
+                                    </DataTrigger>
+                                    <DataTrigger Binding="{Binding Severity}" Value="Error">
+                                        <Setter Property="Severity" Value="Error" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </ui:InfoBar.Style>
+                    </ui:InfoBar>
+                </DataTemplate>
+            </ItemsControl.ItemTemplate>
+        </ItemsControl>
+
+        <!-- The pages and fields. The templates for them are in FieldTemplates.xaml and StructureTemplates.xaml. -->
+        <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto">
+            <ItemsControl Margin="16" ItemsSource="{Binding Roots}" />
+        </ScrollViewer>
+
+        <StackPanel Grid.Row="3" Margin="16" HorizontalAlignment="Right" Orientation="Horizontal">
+            <ui:Button
+                MinWidth="96"
+                Appearance="Primary"
+                Command="{Binding SaveCommand}"
+                Content="{Binding SaveText}"
+            />
+            <ui:Button
+                MinWidth="96"
+                Margin="8,0,0,0"
+                Command="{Binding CancelCommand}"
+                Content="{Binding CancelText}"
+            />
+        </StackPanel>
+    </Grid>
+</ui:FluentWindow>

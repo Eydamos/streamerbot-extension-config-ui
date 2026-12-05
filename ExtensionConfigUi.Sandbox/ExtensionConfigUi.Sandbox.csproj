@@ -1,0 +1,35 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <PropertyGroup>
+        <AssemblyName>ExtensionConfigUi.Sandbox</AssemblyName>
+        <RootNamespace>ExtensionConfigUi.Sandbox</RootNamespace>
+        <OutputType>WinExe</OutputType>
+        <TargetFramework>net481</TargetFramework>
+        <LangVersion>latest</LangVersion>
+        <UseWPF>True</UseWPF>
+        <Nullable>enable</Nullable>
+        <IsPackable>false</IsPackable>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <ProjectReference Include="..\ExtensionConfigUi\ExtensionConfigUi.csproj" />
+    </ItemGroup>
+
+    <!--
+    The library does not copy the DLLs of Streamer.bot (Streamer.bot has them). The sandbox runs without Streamer.bot, so it
+    copies the ones that the window needs into its own folder.
+  -->
+    <ItemGroup>
+        <Reference Include="Wpf.Ui">
+            <HintPath>$(StreamerBotDir)\Wpf.Ui.dll</HintPath><Private>True</Private>
+        </Reference>
+        <Reference Include="Wpf.Ui.Abstractions">
+            <HintPath>$(StreamerBotDir)\Wpf.Ui.Abstractions.dll</HintPath><Private>True</Private>
+        </Reference>
+        <Reference Include="Newtonsoft.Json">
+            <HintPath>$(StreamerBotDir)\Newtonsoft.Json.dll</HintPath><Private>True</Private>
+        </Reference>
+        <Reference Include="Semver">
+            <HintPath>$(StreamerBotDir)\Semver.dll</HintPath><Private>True</Private>
+        </Reference>
+    </ItemGroup>
+</Project>
