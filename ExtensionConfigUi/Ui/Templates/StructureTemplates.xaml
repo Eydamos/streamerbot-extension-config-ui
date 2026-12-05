@@ -212,12 +212,12 @@
 
     <!-- The fields and groups of a page, or of the whole form if it has no pages. -->
     <DataTemplate x:Key="Nodes">
-        <ItemsControl ItemsSource="{Binding}" Focusable="False" />
+        <ItemsControl ItemsSource="{Binding}" />
     </DataTemplate>
 
     <!-- The overview of a folder: a card for each of its pages. A click on a card opens the page. -->
     <DataTemplate x:Key="FolderOverview" DataType="{x:Type structure:PageViewModel}">
-        <ItemsControl ItemsSource="{Binding Pages}" Focusable="False">
+        <ItemsControl ItemsSource="{Binding Pages}">
             <ItemsControl.ItemTemplate>
                 <DataTemplate DataType="{x:Type structure:PageViewModel}">
                     <ui:CardControl
@@ -236,7 +236,7 @@
                                     Foreground="{DynamicResource TextFillColorTertiaryBrush}"
                                     Text="{Binding Subtitle}"
                                     TextWrapping="Wrap"
-                                    Visibility="{Binding Subtitle, Converter={StaticResource HiddenIfEmpty}}"
+                                    Style="{StaticResource HiddenIfEmptyText}"
                                 />
                             </StackPanel>
                         </ui:CardControl.Header>
@@ -298,7 +298,7 @@
 
     <!-- The fields of a group. They are built only while the group is open. -->
     <DataTemplate x:Key="GroupFields" DataType="{x:Type structure:GroupViewModel}">
-        <ItemsControl ItemsSource="{Binding Fields}" Focusable="False" />
+        <ItemsControl ItemsSource="{Binding Fields}" />
     </DataTemplate>
 
     <!--
@@ -334,7 +334,6 @@
                         Margin="16,0,8,0"
                         VerticalAlignment="Center"
                         Content="{Binding Switch}"
-                        Focusable="False"
                         Visibility="{Binding Switch, Converter={StaticResource HiddenIfEmpty}}"
                     >
                         <ContentControl.ContentTemplate>
