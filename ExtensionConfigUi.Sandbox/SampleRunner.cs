@@ -1,21 +1,20 @@
 using System.Collections.Generic;
-using ExtensionConfigUi.Json.Values;
+using System.Diagnostics;
+using System.Windows;
+using ExtensionConfigUi.Flow.Session;
 using ExtensionConfigUi.Model.Containers;
 using ExtensionConfigUi.Sandbox.Hosting;
 using ExtensionConfigUi.Sandbox.Samples;
 using ExtensionConfigUi.Storage;
-using ExtensionConfigUi.Storage.Reading;
-using ExtensionConfigUi.Storage.Writing;
 using ExtensionConfigUi.Text.Ui;
 using ExtensionConfigUi.Ui.Windows;
-using ExtensionConfigUi.ViewModels.Form;
-using ExtensionConfigUi.ViewModels.Notices;
 
 namespace ExtensionConfigUi.Sandbox;
 
 /// <summary>
-/// Opens a sample in the config window the way the library does: read the stored values, build the form, show the window and
-/// write the values on save. The variables stay in memory, so a second start of the same sample shows what was saved.
+/// Opens a sample in the config window the way the library does: a <see cref="ConfigSession"/> reads the stored values, asks
+/// about a conflict, shows the form and saves. The variables stay in memory, so a second start of the same sample shows what
+/// was saved.
 /// </summary>
 internal sealed class SampleRunner
 {
@@ -31,43 +30,27 @@ internal sealed class SampleRunner
         if (!_stores.TryGetValue(sample.Name, out InMemoryVariableStore? store))
         {
             store = new InMemoryVariableStore();
+            sample.Stored(store);
             _stores[sample.Name] = store;
         }
 
-        ReadResult read = new ConfigStorage(store).Read(description);
-        ConfigWindow? window = null;
-        ConfigFormViewModel? form = null;
-        form = FormLoader.Load(
-            description,
-            read,
-            StartValues.Stored,
-            UiText.ForWindowsUiCulture(),
-            () => Save(description, store, form!, window!),
-            () => window!.Close()
-        );
-        window = new ConfigWindow(form, _dark);
+        var text = UiText.ForWindowsUiCulture();
+        var window = new ConfigWindow(_dark);
+        var session = new ConfigSession(description, new ConfigStorage(store), text, window.CreateDialogs(text));
+        session.Prepare();
+        if (session.Outcome is { } early)
+        {
+            // Reading failed or the data are too new. The library shows no config window then.
+            MessageBox.Show(early.Status + ": " + early.Message, sample.Name);
+            return;
+        }
+
+        window.Open(session);
         window.ShowDialog();
-    }
 
-    private static void Save(
-        ConfigDescription description,
-        InMemoryVariableStore store,
-        ConfigFormViewModel form,
-        ConfigWindow window
-    )
-    {
-        if (!form.TryBuildValues(out ConfigValues values))
-        {
-            return;
-        }
-
-        WriteResult result = new ConfigStorage(store).Write(description, values, ConflictResolution.None);
-        if (result.Status == WriteStatus.Written)
-        {
-            window.Close();
-            return;
-        }
-
-        form.Notices.Add(new FormNotice(NoticeSeverity.Error, result.Message ?? "Saving failed."));
+        // Without an outcome the window closed in another way, for example when the sandbox shut down.
+        Debug.WriteLine(
+            "Session of " + sample.Name + " ended: " + (session.Outcome?.Status.ToString() ?? "no outcome")
+        );
     }
 }

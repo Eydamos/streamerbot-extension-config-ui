@@ -65,9 +65,7 @@ public class StructureTemplatesSmokeTests
             () => { },
             () => { }
         );
-        var window = new ConfigWindow(form, dark: null);
-        window.Show();
-        window.UpdateLayout();
+        ConfigWindow window = ShowWindow(form);
         return (window, form, errors);
     }
 

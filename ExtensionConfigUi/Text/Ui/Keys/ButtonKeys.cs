@@ -8,4 +8,6 @@ internal static class ButtonKeys
     public const string Cancel = "button.cancel";
 
     public const string Close = "button.close";
+
+    public const string Ok = "button.ok";
 }
