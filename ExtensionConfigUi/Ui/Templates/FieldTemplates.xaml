@@ -344,7 +344,12 @@
     <DataTemplate DataType="{x:Type temporal:DateFieldViewModel}">
         <ContentControl Style="{StaticResource FieldFrame}">
             <StackPanel Orientation="Horizontal">
-                <inputs:DateDropDown Date="{Binding Date, Mode=TwoWay}" Text="{Binding DateText}" />
+                <inputs:DateDropDown
+                    Date="{Binding Date, Mode=TwoWay}"
+                    Max="{Binding Max}"
+                    Min="{Binding Min}"
+                    Text="{Binding DateText}"
+                />
                 <ContentControl
                     Content="{Binding}"
                     ContentTemplate="{StaticResource ClearButton}"
@@ -360,6 +365,8 @@
                     Margin="0,0,16,0"
                     VerticalAlignment="Top"
                     Date="{Binding Date, Mode=TwoWay}"
+                    Max="{Binding Max}"
+                    Min="{Binding Min}"
                     Text="{Binding DateText}"
                 />
                 <ContentControl Content="{Binding}" ContentTemplate="{StaticResource TimeParts}" />

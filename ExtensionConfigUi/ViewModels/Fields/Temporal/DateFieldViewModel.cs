@@ -11,7 +11,17 @@ internal sealed class DateFieldViewModel : FieldViewModel
     private DateTime? _date;
 
     public DateFieldViewModel(DateFieldNode node, UiText text)
-        : base(node, text) { }
+        : base(node, text)
+    {
+        Min = node.Min?.Date;
+        Max = node.Max?.Date;
+    }
+
+    /// <summary>The first day the calendar allows, or null without a minimum.</summary>
+    public DateTime? Min { get; }
+
+    /// <summary>The last day the calendar allows, or null without a maximum.</summary>
+    public DateTime? Max { get; }
 
     public DateTime? Date
     {
