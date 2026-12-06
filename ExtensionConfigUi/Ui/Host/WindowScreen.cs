@@ -58,10 +58,10 @@ internal sealed class WindowScreen : IConfigScreen
                 InstalledVersion: { } installed,
                 RequiredVersion: { } required
             }:
-                ShowOwned(new LibraryTooOldWindow(new LibraryTooOldViewModel(text, installed, required), _dark));
+                ShowOwned(new MessageWindow(MessageViewModel.LibraryTooOld(text, installed, required), _dark));
                 break;
             case { Status: ConfigUiStatus.Failed, Message: { } message }:
-                ShowOwned(new ConfigErrorWindow(new ConfigErrorViewModel(text, message), _dark));
+                ShowOwned(new MessageWindow(MessageViewModel.Failed(text, message), _dark));
                 break;
         }
     }

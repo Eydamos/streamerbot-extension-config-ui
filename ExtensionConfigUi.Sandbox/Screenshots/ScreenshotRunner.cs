@@ -93,13 +93,13 @@ internal sealed class ScreenshotRunner
         }
 
         await TakeMessageWindowAsync(
-            new LibraryTooOldWindow(new LibraryTooOldViewModel(new UiText(_culture), "0.5.0", "1.2.0"), _dark ?? true),
+            new MessageWindow(MessageViewModel.LibraryTooOld(new UiText(_culture), "0.5.0", "1.2.0"), _dark ?? true),
             _libraryTooOldImage
         );
         log.WriteLine(_libraryTooOldImage);
         await TakeMessageWindowAsync(
-            new ConfigErrorWindow(
-                new ConfigErrorViewModel(
+            new MessageWindow(
+                MessageViewModel.Failed(
                     new UiText(_culture),
                     "Reading the stored config failed: The variable could not be read."
                 ),
