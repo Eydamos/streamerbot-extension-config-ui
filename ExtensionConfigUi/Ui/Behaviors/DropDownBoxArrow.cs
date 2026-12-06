@@ -18,18 +18,16 @@ internal static class DropDownBoxArrow
     // The name of the arrow in the template of the combo box of Wpf.Ui.
     private const string _arrowName = "ChevronIcon";
 
-    public static readonly DependencyProperty EnabledProperty = DependencyProperty.RegisterAttached(
-        "Enabled",
-        typeof(bool),
+    public static readonly DependencyProperty EnabledProperty = AttachedEnabled.Register(
         typeof(DropDownBoxArrow),
-        new PropertyMetadata(false, OnEnabledChanged)
+        OnEnabledChanged
     );
 
     public static bool GetEnabled(DependencyObject element) => (bool)element.GetValue(EnabledProperty);
 
     public static void SetEnabled(DependencyObject element, bool value) => element.SetValue(EnabledProperty, value);
 
-    private static void OnEnabledChanged(DependencyObject element, DependencyPropertyChangedEventArgs e)
+    private static void OnEnabledChanged(DependencyObject element, bool enabled)
     {
         if (element is not ComboBox box)
         {
@@ -37,7 +35,7 @@ internal static class DropDownBoxArrow
         }
 
         box.Loaded -= OnLoaded;
-        if (e.NewValue is true)
+        if (enabled)
         {
             box.Loaded += OnLoaded;
         }

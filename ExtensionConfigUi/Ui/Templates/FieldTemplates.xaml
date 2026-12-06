@@ -100,18 +100,16 @@
     <DataTemplate x:Key="TimeParts">
         <StackPanel Orientation="Horizontal">
             <inputs:NumberPart
-                AutomationProperties.HelpText="{Binding Help}"
-                AutomationProperties.Name="{Binding Label}"
+                behaviors:FieldAutomation.Enabled="True"
                 Caption="{Binding Units.Hours}"
-                Maximum="{Binding Units.HoursMaximum}"
+                Maximum="{Binding Time.MaxHours}"
                 Value="{Binding Time.Hours}"
             />
             <TextBlock Margin="8,6,8,0" VerticalAlignment="Top" Text=":" />
             <inputs:NumberPart
-                AutomationProperties.HelpText="{Binding Help}"
-                AutomationProperties.Name="{Binding Label}"
+                behaviors:FieldAutomation.Enabled="True"
                 Caption="{Binding Units.Minutes}"
-                Maximum="{Binding Units.MinutesMaximum}"
+                Maximum="{Binding Time.MaxMinutes}"
                 Value="{Binding Time.Minutes}"
             />
         </StackPanel>
@@ -153,11 +151,7 @@
 
     <!-- A multiple choice as a drop-down: the closed field shows how many options are chosen. -->
     <DataTemplate x:Key="OptionDropDown" DataType="{x:Type choices:MultiChoiceFieldViewModel}">
-        <inputs:DropDownBox
-            AutomationProperties.HelpText="{Binding Help}"
-            AutomationProperties.Name="{Binding Label}"
-            Text="{Binding SummaryText}"
-        >
+        <inputs:DropDownBox behaviors:FieldAutomation.Enabled="True" Text="{Binding SummaryText}">
             <inputs:DropDownBox.DropContent>
                 <ContentControl Content="{Binding}" ContentTemplate="{StaticResource OptionList}" />
             </inputs:DropDownBox.DropContent>
@@ -187,8 +181,7 @@
                         Padding="{StaticResource InputPadding}"
                         ClearButtonEnabled="False"
                         AcceptsReturn="{Binding IsMultiline}"
-                        AutomationProperties.HelpText="{Binding Help}"
-                        AutomationProperties.Name="{Binding Label}"
+                        behaviors:FieldAutomation.Enabled="True"
                         MinLines="{Binding MinLines}"
                         Text="{Binding Value, UpdateSourceTrigger=PropertyChanged}"
                         TextWrapping="{Binding IsMultiline, Converter={StaticResource WrapIfTrue}}"
@@ -206,8 +199,7 @@
                     Height="32"
                     Padding="{StaticResource InputPadding}"
                     ClearButtonEnabled="False"
-                    AutomationProperties.HelpText="{Binding Help}"
-                    AutomationProperties.Name="{Binding Label}"
+                    behaviors:FieldAutomation.Enabled="True"
                     DockPanel.Dock="Left"
                     Text="{Binding InputText, UpdateSourceTrigger=PropertyChanged}"
                 />
@@ -218,8 +210,7 @@
                 />
                 <Slider
                     Margin="12,0,0,0"
-                    AutomationProperties.HelpText="{Binding Help}"
-                    AutomationProperties.Name="{Binding Label}"
+                    behaviors:FieldAutomation.Enabled="True"
                     VerticalAlignment="Center"
                     IsSnapToTickEnabled="True"
                     Maximum="{Binding SliderMaximum}"
@@ -256,11 +247,7 @@
                         </Style.Triggers>
                     </Style>
                 </ContentControl.Style>
-                <CheckBox
-                    AutomationProperties.HelpText="{Binding Help}"
-                    AutomationProperties.Name="{Binding Label}"
-                    IsChecked="{Binding Value}"
-                />
+                <CheckBox behaviors:FieldAutomation.Enabled="True" IsChecked="{Binding Value}" />
             </ContentControl>
             <StackPanel Grid.Column="1" VerticalAlignment="Center">
                 <StackPanel Orientation="Horizontal">
@@ -284,8 +271,7 @@
                     </Style>
                 </ContentControl.Style>
                 <ui:ToggleSwitch
-                    AutomationProperties.HelpText="{Binding Help}"
-                    AutomationProperties.Name="{Binding Label}"
+                    behaviors:FieldAutomation.Enabled="True"
                     IsChecked="{Binding Value}"
                 />
             </ContentControl>
@@ -304,8 +290,7 @@
                     Height="32"
                     Padding="{StaticResource InputPadding}"
                     behaviors:DropDownBoxArrow.Enabled="True"
-                    AutomationProperties.HelpText="{Binding Help}"
-                    AutomationProperties.Name="{Binding Label}"
+                    behaviors:FieldAutomation.Enabled="True"
                     DisplayMemberPath="Label"
                     ItemsSource="{Binding Options}"
                     SelectedValue="{Binding SelectedValue}"
@@ -363,8 +348,7 @@
         <ContentControl Style="{StaticResource FieldFrame}">
             <StackPanel Orientation="Horizontal">
                 <inputs:DateDropDown
-                    AutomationProperties.HelpText="{Binding Help}"
-                    AutomationProperties.Name="{Binding Label}"
+                    behaviors:FieldAutomation.Enabled="True"
                     Date="{Binding Date, Mode=TwoWay}"
                     Max="{Binding Max}"
                     Min="{Binding Min}"
@@ -383,8 +367,7 @@
             <StackPanel Orientation="Horizontal">
                 <inputs:DateDropDown
                     Margin="0,0,16,0"
-                    AutomationProperties.HelpText="{Binding Help}"
-                    AutomationProperties.Name="{Binding Label}"
+                    behaviors:FieldAutomation.Enabled="True"
                     VerticalAlignment="Top"
                     Date="{Binding Date, Mode=TwoWay}"
                     Max="{Binding Max}"
@@ -404,35 +387,31 @@
         <ContentControl Style="{StaticResource FieldFrame}">
             <StackPanel Orientation="Horizontal">
                 <inputs:NumberPart
-                    AutomationProperties.HelpText="{Binding Help}"
-                    AutomationProperties.Name="{Binding Label}"
+                    behaviors:FieldAutomation.Enabled="True"
                     Margin="0,0,8,0"
                     Caption="{Binding Units.Days}"
-                    Maximum="{Binding Units.DaysMaximum}"
+                    Maximum="{Binding Input.MaxDays}"
                     Value="{Binding Input.Days}"
                     Visibility="{Binding AllowDays, Converter={StaticResource BoolToVisibility}}"
                 />
                 <inputs:NumberPart
-                    AutomationProperties.HelpText="{Binding Help}"
-                    AutomationProperties.Name="{Binding Label}"
+                    behaviors:FieldAutomation.Enabled="True"
                     Margin="0,0,8,0"
                     Caption="{Binding Units.Hours}"
-                    Maximum="{Binding Units.HoursMaximum}"
+                    Maximum="{Binding Input.MaxHours}"
                     Value="{Binding Input.Hours}"
                 />
                 <inputs:NumberPart
-                    AutomationProperties.HelpText="{Binding Help}"
-                    AutomationProperties.Name="{Binding Label}"
+                    behaviors:FieldAutomation.Enabled="True"
                     Margin="0,0,8,0"
                     Caption="{Binding Units.Minutes}"
-                    Maximum="{Binding Units.MinutesMaximum}"
+                    Maximum="{Binding Input.MaxMinutes}"
                     Value="{Binding Input.Minutes}"
                 />
                 <inputs:NumberPart
-                    AutomationProperties.HelpText="{Binding Help}"
-                    AutomationProperties.Name="{Binding Label}"
+                    behaviors:FieldAutomation.Enabled="True"
                     Caption="{Binding Units.Seconds}"
-                    Maximum="{Binding Units.SecondsMaximum}"
+                    Maximum="{Binding Input.MaxSeconds}"
                     Value="{Binding Input.Seconds}"
                 />
                 <ContentControl

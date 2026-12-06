@@ -16,7 +16,7 @@ internal sealed class DateTimeFieldViewModel : FieldViewModel
     public DateTimeFieldViewModel(DateTimeFieldNode node, UiText text)
         : base(node, text)
     {
-        Units = new UnitLabels(text, TimePartRules.MaxHoursOfTime);
+        Units = new UnitLabels(text);
         Time.PropertyChanged += (_, _) => Refresh();
         Min = node.Min?.Date;
         Max = node.Max?.Date;
