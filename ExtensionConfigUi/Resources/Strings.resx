@@ -61,9 +61,9 @@
     <data name="dialog.conflict.keep" xml:space="preserve"><value>Keep values</value></data>
     <data name="dialog.conflict.keep.hint" xml:space="preserve"><value>Keep values: the form shows the stored values. Check them, because the other extension can use the same keys with a different meaning.</value></data>
     <data name="dialog.conflict.fresh" xml:space="preserve"><value>Start fresh</value></data>
-    <data name="dialog.conflict.fresh.hint" xml:space="preserve"><value>Start fresh: the form shows the default values. The stored values are replaced when you save.</value></data>
+    <data name="dialog.conflict.fresh.hint" xml:space="preserve"><value>Start fresh: the form shows the default values. The stored values are replaced when you save. The old data will be backed up.</value></data>
     <data name="dialog.conflict.overwrite" xml:space="preserve"><value>Overwrite</value></data>
-    <data name="dialog.conflict.overwrite.hint" xml:space="preserve"><value>Overwrite: the stored data are replaced when you save.</value></data>
+    <data name="dialog.conflict.overwrite.hint" xml:space="preserve"><value>Overwrite: the stored data is replaced when you save. The old data will be backed up.</value></data>
     <data name="dialog.discard.title" xml:space="preserve"><value>Discard the changes?</value></data>
     <data name="dialog.discard.message" xml:space="preserve"><value>You changed values that are not saved. If you discard them, they are lost.</value></data>
     <data name="dialog.discard.confirm" xml:space="preserve"><value>Discard</value></data>

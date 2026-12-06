@@ -61,9 +61,9 @@
     <data name="dialog.conflict.keep" xml:space="preserve"><value>Werte behalten</value></data>
     <data name="dialog.conflict.keep.hint" xml:space="preserve"><value>Werte behalten: Das Formular zeigt die gespeicherten Werte. Prüfen Sie sie, denn die andere Extension kann dieselben Schlüssel mit einer anderen Bedeutung verwenden.</value></data>
     <data name="dialog.conflict.fresh" xml:space="preserve"><value>Neu beginnen</value></data>
-    <data name="dialog.conflict.fresh.hint" xml:space="preserve"><value>Neu beginnen: Das Formular zeigt die Standardwerte. Die gespeicherten Werte werden beim Speichern ersetzt.</value></data>
+    <data name="dialog.conflict.fresh.hint" xml:space="preserve"><value>Neu beginnen: Das Formular zeigt die Standardwerte. Die gespeicherten Werte werden beim Speichern ersetzt. Die alten Daten werden gesichert.</value></data>
     <data name="dialog.conflict.overwrite" xml:space="preserve"><value>Überschreiben</value></data>
-    <data name="dialog.conflict.overwrite.hint" xml:space="preserve"><value>Überschreiben: Die gespeicherten Daten werden beim Speichern ersetzt.</value></data>
+    <data name="dialog.conflict.overwrite.hint" xml:space="preserve"><value>Überschreiben: Die gespeicherten Daten werden beim Speichern ersetzt. Die alten Daten werden gesichert.</value></data>
     <data name="dialog.discard.title" xml:space="preserve"><value>Änderungen verwerfen?</value></data>
     <data name="dialog.discard.message" xml:space="preserve"><value>Sie haben Werte geändert, die nicht gespeichert sind. Wenn Sie sie verwerfen, gehen sie verloren.</value></data>
     <data name="dialog.discard.confirm" xml:space="preserve"><value>Verwerfen</value></data>
