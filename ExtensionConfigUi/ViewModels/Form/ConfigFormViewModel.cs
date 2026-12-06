@@ -137,7 +137,7 @@ internal sealed class ConfigFormViewModel : ObservableObject
     /// Shows why saving failed and the warnings of the write in the info bar. They replace the notices of an earlier failed
     /// save.
     /// </summary>
-    public void ShowSaveFailure(string message, IEnumerable<ConfigWarning> warnings)
+    public void ShowSaveFailure(string reason, IEnumerable<ConfigWarning> warnings)
     {
         foreach (FormNotice old in _saveFailureNotices)
         {
@@ -145,7 +145,7 @@ internal sealed class ConfigFormViewModel : ObservableObject
         }
 
         _saveFailureNotices.Clear();
-        _saveFailureNotices.Add(new FormNotice(NoticeSeverity.Error, _localizer.Get(NoticeKeys.SaveFailed, message)));
+        _saveFailureNotices.Add(new FormNotice(NoticeSeverity.Error, _localizer.Get(NoticeKeys.SaveFailed, reason)));
         _saveFailureNotices.AddRange(
             warnings.Select(warning => NoticeBuilder.FromWarning(warning, _description, _localizer))
         );

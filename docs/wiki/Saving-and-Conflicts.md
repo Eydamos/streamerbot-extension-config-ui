@@ -21,7 +21,8 @@ fails, the window puts the old schema back, so the two variables stay in step.
 ### When saving fails
 
 If the host refuses to write a variable, the window stays open and shows the error at the top. The input of the user
-stays, so the user can try again.
+stays, so the user can try again. The text of the message is in the language of the user. After "Details:" it shows the
+text of the error as Streamer.bot gave it, so that text can be in another language.
 
 ![The message "Saving failed. The window stays open, so you can try again." at the top of the window](images/Saving-and-Conflicts/save-failed.png)
 

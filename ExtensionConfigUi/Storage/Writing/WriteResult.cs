@@ -49,11 +49,13 @@ internal sealed class WriteResult
         string? message,
         IEnumerable<ConflictInfo> conflicts,
         IEnumerable<ConfigWarning> warnings,
-        (string VariableName, string BackupName)? backup = null
+        (string VariableName, string BackupName)? backup = null,
+        string? hostError = null
     )
     {
         Status = status;
         Message = message;
+        HostError = hostError;
         Conflicts = ReadOnlyLists.Copy(conflicts);
         Warnings = ReadOnlyLists.Copy(warnings);
         Backup = backup;
@@ -65,6 +67,12 @@ internal sealed class WriteResult
     public string? Message { get; }
 
     /// <summary>The variables that belong to someone else. Empty unless the status is <see cref="WriteStatus.Conflict"/>.</summary>
+    /// <summary>
+    /// The text of the error that Streamer.bot or .NET gave, without the words of the library. It is in the language of the host, so
+    /// it cannot be translated. <c>null</c> if the library found the problem itself.
+    /// </summary>
+    public string? HostError { get; }
+
     public IReadOnlyList<ConflictInfo> Conflicts { get; }
 
     /// <summary>Warnings such as <see cref="ConfigWarningCode.BackupCreated"/>, already written to the log.</summary>
@@ -84,6 +92,6 @@ internal sealed class WriteResult
     public static WriteResult Conflicted(IEnumerable<ConflictInfo> conflicts) =>
         new(WriteStatus.Conflict, StorageMessages.Conflict, conflicts, new List<ConfigWarning>());
 
-    public static WriteResult Failure(string message, IEnumerable<ConfigWarning> warnings) =>
-        new(WriteStatus.Failed, message, new List<ConflictInfo>(), warnings);
+    public static WriteResult Failure(string message, IEnumerable<ConfigWarning> warnings, string? hostError = null) =>
+        new(WriteStatus.Failed, message, new List<ConflictInfo>(), warnings, hostError: hostError);
 }
