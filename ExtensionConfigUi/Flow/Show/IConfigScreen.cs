@@ -1,6 +1,6 @@
-using ExtensionConfigUi.Api.Results;
 using ExtensionConfigUi.Flow.Session;
 using ExtensionConfigUi.Text.Ui;
+using ExtensionConfigUi.ViewModels.Library;
 
 namespace ExtensionConfigUi.Flow.Show;
 
@@ -13,9 +13,6 @@ internal interface IConfigScreen
     /// </summary>
     void Show(ConfigSession session, UiLocalizer localizer);
 
-    /// <summary>
-    /// Shows a config that ended before a window: a message for <see cref="ConfigUiStatus.LibraryTooOld"/> or
-    /// <see cref="ConfigUiStatus.Failed"/>. Any other result gets nothing.
-    /// </summary>
-    void ShowEnded(ConfigUiResult result, UiLocalizer localizer);
+    /// <summary>Shows a message instead of the config window and waits until the user closes it.</summary>
+    void ShowMessage(MessageViewModel message);
 }

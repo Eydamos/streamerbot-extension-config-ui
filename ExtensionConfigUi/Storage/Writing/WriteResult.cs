@@ -4,6 +4,7 @@ using ExtensionConfigUi.Api;
 using ExtensionConfigUi.Api.Results;
 using ExtensionConfigUi.Internal;
 using ExtensionConfigUi.Storage.Ownership;
+using ExtensionConfigUi.Text;
 
 namespace ExtensionConfigUi.Storage.Writing;
 
@@ -28,12 +29,12 @@ internal sealed class WriteResult
         IEnumerable<ConfigConflict> conflicts,
         IEnumerable<ConfigWarning> warnings,
         (string VariableName, string BackupName)? backup = null,
-        string? hostError = null
+        LocalizableText? reason = null
     )
     {
         Status = status;
         Message = message;
-        HostError = hostError;
+        Reason = reason;
         Conflicts = ReadOnlyLists.Copy(conflicts);
         Warnings = ReadOnlyLists.Copy(warnings);
         Backup = backup;
@@ -44,13 +45,10 @@ internal sealed class WriteResult
     /// <summary>The reason for <see cref="WriteStatus.Conflict"/> and <see cref="WriteStatus.Failed"/>, in English.</summary>
     public string? Message { get; }
 
-    /// <summary>The variables that belong to someone else. Empty unless the status is <see cref="WriteStatus.Conflict"/>.</summary>
-    /// <summary>
-    /// The text of the error that Streamer.bot or .NET gave, without the words of the library. It is in the language of the host, so
-    /// it cannot be translated. <c>null</c> if the library found the problem itself.
-    /// </summary>
-    public string? HostError { get; }
+    /// <summary>Why nothing was written, as the window shows it. <c>null</c> if the write worked.</summary>
+    public LocalizableText? Reason { get; }
 
+    /// <summary>The variables that belong to someone else. Empty unless the status is <see cref="WriteStatus.Conflict"/>.</summary>
     public IReadOnlyList<ConfigConflict> Conflicts { get; }
 
     /// <summary>Warnings such as <see cref="ConfigWarningCode.BackupCreated"/>, already written to the log.</summary>
@@ -68,8 +66,14 @@ internal sealed class WriteResult
     ) => new(WriteStatus.Written, null, new List<ConfigConflict>(), warnings, backup);
 
     public static WriteResult Conflicted(IEnumerable<ConfigConflict> conflicts) =>
-        new(WriteStatus.Conflict, StorageMessages.Conflict, conflicts, new List<ConfigWarning>());
+        new(
+            WriteStatus.Conflict,
+            StorageMessages.Conflict,
+            conflicts,
+            new List<ConfigWarning>(),
+            reason: LocalizableText.Verbatim(StorageMessages.Conflict)
+        );
 
-    public static WriteResult Failure(string message, IEnumerable<ConfigWarning> warnings, string? hostError = null) =>
-        new(WriteStatus.Failed, message, new List<ConfigConflict>(), warnings, hostError: hostError);
+    public static WriteResult Failure(string message, IEnumerable<ConfigWarning> warnings, LocalizableText reason) =>
+        new(WriteStatus.Failed, message, new List<ConfigConflict>(), warnings, reason: reason);
 }

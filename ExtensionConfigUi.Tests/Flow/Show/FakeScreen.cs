@@ -1,10 +1,11 @@
 using System;
 using System.Collections.Generic;
-using ExtensionConfigUi.Api.Results;
+using System.Linq;
 using ExtensionConfigUi.Flow.Session;
 using ExtensionConfigUi.Flow.Show;
 using ExtensionConfigUi.Tests.Flow.Dialogs;
 using ExtensionConfigUi.Text.Ui;
+using ExtensionConfigUi.ViewModels.Library;
 
 namespace ExtensionConfigUi.Tests.Flow.Show;
 
@@ -27,10 +28,15 @@ internal sealed class FakeScreen : IConfigScreen
 
     public int ShownWindows { get; private set; }
 
-    /// <summary>The versions of each message that the library is too old, as <c>installed -> required</c>.</summary>
-    public List<string> TooOld { get; } = new();
+    /// <summary>The lines of each warning that the library is too old.</summary>
+    public IEnumerable<string> TooOld =>
+        Messages.Where(message => !message.IsCritical).Select(message => string.Join(" | ", message.Lines));
 
-    public List<string> Errors { get; } = new();
+    /// <summary>The details of each error window.</summary>
+    public IEnumerable<string> Errors =>
+        Messages.Where(message => message.IsCritical).Select(message => message.Details!);
+
+    private List<MessageViewModel> Messages { get; } = new();
 
     public void Show(ConfigSession session, UiLocalizer localizer)
     {
@@ -46,26 +52,13 @@ internal sealed class FakeScreen : IConfigScreen
         }
     }
 
-    public void ShowEnded(ConfigUiResult result, UiLocalizer localizer)
+    public void ShowMessage(MessageViewModel message)
     {
-        switch (result.Status)
+        Messages.Add(message);
+        Exception? failure = message.IsCritical ? FailOnError : FailOnTooOld;
+        if (failure is not null)
         {
-            case ConfigUiStatus.LibraryTooOld:
-                TooOld.Add(result.InstalledVersion + " -> " + result.RequiredVersion);
-                if (FailOnTooOld is not null)
-                {
-                    throw FailOnTooOld;
-                }
-
-                break;
-            case ConfigUiStatus.Failed:
-                Errors.Add(result.Message!);
-                if (FailOnError is not null)
-                {
-                    throw FailOnError;
-                }
-
-                break;
+            throw failure;
         }
     }
 }

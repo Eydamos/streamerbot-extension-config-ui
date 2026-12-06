@@ -25,6 +25,9 @@ internal sealed class UiLocalizer
     /// <summary>The culture of the texts. It also formats the numbers and dates in the arguments of <see cref="Get(string, object[])"/>.</summary>
     public CultureInfo Culture { get; }
 
+    /// <summary>The English texts, for the log and for the messages of the results.</summary>
+    public static UiLocalizer English => new(CultureInfo.GetCultureInfo("en"));
+
     /// <summary>The texts in the Windows UI language of the current thread.</summary>
     public static UiLocalizer ForWindowsUiCulture() => new(CultureInfo.CurrentUICulture);
 

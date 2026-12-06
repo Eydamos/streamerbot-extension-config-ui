@@ -9,6 +9,7 @@ using ExtensionConfigUi.Storage;
 using ExtensionConfigUi.Storage.Reading;
 using ExtensionConfigUi.Storage.Writing;
 using NUnit.Framework;
+using static ExtensionConfigUi.Tests.ViewModels.ViewModelTestData;
 
 namespace ExtensionConfigUi.Tests.Storage;
 
@@ -318,8 +319,9 @@ public class ConfigStorageWriteTests
         WriteResult result = Write(store);
 
         Assert.That(result.Message, Does.StartWith("Saving the values failed: "));
-        Assert.That(result.HostError, Is.Not.Empty.And.Not.Contain("Saving the values failed"));
-        Assert.That(result.Message, Does.EndWith(result.HostError!));
+        string shown = result.Reason!.In(German);
+        Assert.That(shown, Is.Not.Empty.And.Not.Contain("Saving the values failed"));
+        Assert.That(result.Message, Does.EndWith(shown));
     }
 
     [Test]
@@ -341,7 +343,11 @@ public class ConfigStorageWriteTests
 
         Assert.That(result.Status, Is.EqualTo(WriteStatus.Failed));
         Assert.That(result.Message, Does.Contain("newer version of the library"));
-        Assert.That(result.HostError, Is.Null, "the library found this problem itself");
+        Assert.That(
+            result.Reason!.In(German),
+            Does.StartWith("Die gespeicherten Daten"),
+            "the library translates its own reason"
+        );
         Assert.That(store.Writes(), Is.Empty);
     }
 

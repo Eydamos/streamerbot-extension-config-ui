@@ -33,7 +33,7 @@
     <data name="notice.version.updated" xml:space="preserve"><value>The configuration was updated to version {0}. Please check new fields.</value></data>
     <data name="notice.version.major" xml:space="preserve"><value>The configuration has changed fundamentally (version {0}). Please check all values carefully.</value></data>
     <data name="notice.save.failed" xml:space="preserve"><value>Saving failed. The window stays open, so you can try again. Details: {0}</value></data>
-    <data name="notice.save.too_old" xml:space="preserve"><value>The stored data needs a newer version of the library.</value></data>
+    <data name="failure.too_old" xml:space="preserve"><value>The stored data needs a newer version of the library.</value></data>
     <data name="control.search" xml:space="preserve"><value>Search</value></data>
     <data name="control.unit.days" xml:space="preserve"><value>Days</value></data>
     <data name="control.unit.hours" xml:space="preserve"><value>Hours</value></data>
@@ -53,6 +53,10 @@
     <data name="window.error.title" xml:space="preserve"><value>The configuration could not be opened</value></data>
     <data name="window.error.message" xml:space="preserve"><value>Something went wrong, so the configuration window cannot be shown. Try again. If the problem stays, give the details below to the author of the extension.</value></data>
     <data name="window.error.details" xml:space="preserve"><value>Details: {0}</value></data>
+    <data name="window.too_old.format" xml:space="preserve"><value>format {0}</value></data>
+    <data name="failure.closed" xml:space="preserve"><value>The config window closed unexpectedly. Your changes were not saved.</value></data>
+    <data name="failure.window" xml:space="preserve"><value>The config window failed: {0}</value></data>
+    <data name="failure.reading" xml:space="preserve"><value>Reading the stored config failed: {0}</value></data>
     <data name="dialog.conflict.title" xml:space="preserve"><value>Data of another extension</value></data>
     <data name="dialog.conflict.message" xml:space="preserve"><value>The stored data for "{0}" belong to another extension.</value></data>
     <data name="dialog.conflict.variable" xml:space="preserve"><value>Variable</value></data>

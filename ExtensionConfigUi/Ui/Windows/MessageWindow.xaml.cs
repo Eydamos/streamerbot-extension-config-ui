@@ -6,10 +6,13 @@ using Wpf.Ui.Controls;
 
 namespace ExtensionConfigUi.Ui.Windows;
 
-/// <summary>Tells the user that the config could not be opened, and why.</summary>
-internal sealed partial class ConfigErrorWindow : FluentWindow
+/// <summary>
+/// Tells the user why the library shows no form: the installed library is too old for the config, or the config could not be
+/// opened. Esc and the button close it.
+/// </summary>
+internal sealed partial class MessageWindow : FluentWindow
 {
-    public ConfigErrorWindow(ConfigErrorViewModel texts, bool? dark)
+    public MessageWindow(MessageViewModel texts, bool? dark)
     {
         ThemeSetup.Apply(this, dark);
         InitializeComponent();

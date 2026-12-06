@@ -8,6 +8,7 @@ using ExtensionConfigUi.Storage;
 using ExtensionConfigUi.Storage.Reading;
 using ExtensionConfigUi.Tests.Json;
 using ExtensionConfigUi.Tests.Storage;
+using ExtensionConfigUi.Text;
 using ExtensionConfigUi.Text.Ui;
 using ExtensionConfigUi.ViewModels.Fields;
 using ExtensionConfigUi.ViewModels.Form;
@@ -304,7 +305,7 @@ public class FormLoaderTests
     [Test]
     public void Load_NeedsAResultThatWasRead()
     {
-        var failed = ReadResult.Failure("host failed");
+        var failed = ReadResult.Failure(new LocalizableText("failure.reading", "host failed"));
 
         Assert.Throws<ArgumentException>(() =>
             FormLoader.Load(_description, failed, StartValues.Stored, English, () => { }, () => { })

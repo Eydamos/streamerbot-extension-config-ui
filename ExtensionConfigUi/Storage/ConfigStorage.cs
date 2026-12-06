@@ -8,6 +8,9 @@ using ExtensionConfigUi.Storage.Host;
 using ExtensionConfigUi.Storage.Ownership;
 using ExtensionConfigUi.Storage.Reading;
 using ExtensionConfigUi.Storage.Writing;
+using ExtensionConfigUi.Text;
+using ExtensionConfigUi.Text.Ui;
+using ExtensionConfigUi.Text.Ui.Keys;
 
 namespace ExtensionConfigUi.Storage;
 
@@ -40,14 +43,14 @@ internal sealed class ConfigStorage
             )
         )
         {
-            string message = StorageMessages.ReadingFailed(error);
-            WarningLog.Write(_store, message);
-            return ReadResult.Failure(message);
+            LocalizableText reason = StorageMessages.ReadingFailed(error);
+            WarningLog.Write(_store, reason.In(UiLocalizer.English));
+            return ReadResult.Failure(reason);
         }
 
         if (report.FormatTooNew)
         {
-            return ReadResult.TooOld(report, StorageMessages.LibraryTooOld);
+            return ReadResult.TooOld(report);
         }
 
         List<ConfigWarning> warnings = ReadWarnings.Collect(report, description);

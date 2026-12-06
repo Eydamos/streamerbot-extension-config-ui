@@ -16,6 +16,7 @@ using ExtensionConfigUi.Text;
 using ExtensionConfigUi.Text.Ui;
 using ExtensionConfigUi.Text.Ui.Keys;
 using ExtensionConfigUi.ViewModels.Form;
+using ExtensionConfigUi.ViewModels.Library;
 using ExtensionConfigUi.ViewModels.Notices;
 
 namespace ExtensionConfigUi.Flow.Session;
@@ -63,7 +64,7 @@ internal sealed class ConfigSession
         UiLocalizer localizer,
         SemanticVersion installedLibrary,
         [NotNullWhen(true)] out ConfigSession? session,
-        [NotNullWhen(false)] out ConfigUiResult? ended
+        [NotNullWhen(false)] out EndedWithMessage? ended
     )
     {
         Guard.NotNull(description, nameof(description));
@@ -76,10 +77,11 @@ internal sealed class ConfigSession
         {
             // Checked before reading: the stored data of a newer config are not for this library.
             string required = description.RequiredLibrary!.ToString();
-            ended = ConfigUiResult.LibraryTooOld(
+            ended = TooOld(
+                localizer,
                 SessionMessages.LibraryTooOld(installed, required),
                 installed,
-                required
+                LocalizableText.Verbatim(required)
             );
             return false;
         }
@@ -87,11 +89,15 @@ internal sealed class ConfigSession
         ReadResult read = storage.Read(description);
         ended = read.Status switch
         {
-            ReadStatus.Failed => ConfigUiResult.Failed(read.Message!, read.Warnings),
-            ReadStatus.LibraryTooOld => ConfigUiResult.LibraryTooOld(
+            ReadStatus.Failed => new EndedWithMessage(
+                ConfigUiResult.Failed(read.Message!, read.Warnings),
+                MessageViewModel.Failed(localizer, read.Reason!.In(localizer))
+            ),
+            ReadStatus.LibraryTooOld => TooOld(
+                localizer,
                 read.Message!,
                 installed,
-                "format " + read.Owners!.NewestFormat
+                new LocalizableText(WindowKeys.RequiredFormat, read.Owners!.NewestFormat!)
             ),
             _ => null,
         };
@@ -103,6 +109,18 @@ internal sealed class ConfigSession
         session = new ConfigSession(description, storage, localizer, read);
         return true;
     }
+
+    // The required version is English in the result and in the language of the user in the message.
+    private static EndedWithMessage TooOld(
+        UiLocalizer localizer,
+        string message,
+        string installed,
+        LocalizableText required
+    ) =>
+        new(
+            ConfigUiResult.LibraryTooOld(message, installed, required.In(UiLocalizer.English)),
+            MessageViewModel.LibraryTooOld(localizer, installed, required.In(localizer))
+        );
 
     /// <summary>Comes once, when <see cref="Outcome"/> is set after the window opened. The window closes then.</summary>
     public event EventHandler? Finished;
@@ -183,11 +201,7 @@ internal sealed class ConfigSession
         {
             _lastFailure = result.Message!;
 
-            // The user reads the reason in the language of the window. Only the text of the host stays as it is.
-            form.ShowSaveFailure(
-                result.HostError ?? _localizer.Get(NoticeKeys.SaveFailedLibraryTooOld),
-                result.Warnings
-            );
+            form.ShowSaveFailure(result.Reason!.In(_localizer), result.Warnings);
             return;
         }
 

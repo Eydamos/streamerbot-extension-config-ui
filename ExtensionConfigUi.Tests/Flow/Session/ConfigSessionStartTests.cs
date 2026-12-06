@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using ExtensionConfigUi.Api;
 using ExtensionConfigUi.Api.Results;
@@ -9,6 +10,7 @@ using ExtensionConfigUi.Model.Containers;
 using ExtensionConfigUi.Storage;
 using ExtensionConfigUi.Tests.Flow.Dialogs;
 using ExtensionConfigUi.Tests.Storage;
+using ExtensionConfigUi.Text.Ui;
 using ExtensionConfigUi.ViewModels.Fields;
 using ExtensionConfigUi.ViewModels.Form;
 using NUnit.Framework;
@@ -30,6 +32,10 @@ public class ConfigSessionStartTests
 
         Assert.That(ended.Status, Is.EqualTo(ConfigUiStatus.Failed));
         Assert.That(ended.Message, Does.StartWith("Reading the stored config failed"));
+        Assert.That(
+            EndedWithMessage(new FakeVariableStore().FailGet(ValuesName), localizer: German).Message.Details,
+            Does.StartWith("Details: Die gespeicherte Konfiguration konnte nicht gelesen werden: ")
+        );
     }
 
     [Test]
@@ -43,7 +49,11 @@ public class ConfigSessionStartTests
 
         Assert.That(ended.Status, Is.EqualTo(ConfigUiStatus.LibraryTooOld));
         Assert.That(ended.RequiredVersion, Is.EqualTo("format 2.1.0"));
-        Assert.That(ended.Message, Is.EqualTo(StorageMessages.LibraryTooOld));
+        Assert.That(
+            EndedWithMessage(store, localizer: German).Message.Lines[1],
+            Is.EqualTo("Benötigte Version: Datenformat 2.1.0")
+        );
+        Assert.That(ended.Message, Is.EqualTo("The stored data needs a newer version of the library."));
         Assert.That(store.Writes(), Is.Empty);
     }
 

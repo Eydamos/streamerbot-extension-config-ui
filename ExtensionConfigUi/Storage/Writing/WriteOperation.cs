@@ -9,6 +9,9 @@ using ExtensionConfigUi.Json.Values;
 using ExtensionConfigUi.Model.Containers;
 using ExtensionConfigUi.Storage.Host;
 using ExtensionConfigUi.Storage.Ownership;
+using ExtensionConfigUi.Text;
+using ExtensionConfigUi.Text.Ui;
+using ExtensionConfigUi.Text.Ui.Keys;
 
 namespace ExtensionConfigUi.Storage.Writing;
 
@@ -42,14 +45,15 @@ internal sealed class WriteOperation
     public WriteResult Run() =>
         HostCall.TryRun(Execute, out WriteResult? result, out string error)
             ? result
-            : Fail(StorageMessages.WritingFailed(error), error);
+            : Fail(StorageMessages.WritingFailed(error), LocalizableText.Verbatim(error));
 
     private WriteResult Execute()
     {
         OwnershipReport report = OwnershipCheck.Inspect(_store, _description);
         if (report.FormatTooNew)
         {
-            return Fail(StorageMessages.LibraryTooOld);
+            var tooOld = new LocalizableText(FailureKeys.LibraryTooOld);
+            return Fail(tooOld.In(UiLocalizer.English), tooOld);
         }
 
         if (report.HasConflict && _resolution == ConflictResolution.None)
@@ -75,7 +79,7 @@ internal sealed class WriteOperation
         if (!HostCall.TryRun(() => _store.Set(report.Values.VariableName, valuesText), out string error))
         {
             RestoreSchema(report.Schema);
-            return Fail(StorageMessages.WritingValuesFailed(error), error);
+            return Fail(StorageMessages.WritingValuesFailed(error), LocalizableText.Verbatim(error));
         }
 
         WarningLog.WriteAll(_store, _warnings);
@@ -125,10 +129,10 @@ internal sealed class WriteOperation
         }
     }
 
-    private WriteResult Fail(string message, string? hostError = null)
+    private WriteResult Fail(string message, LocalizableText reason)
     {
         WarningLog.Write(_store, message);
         WarningLog.WriteAll(_store, _warnings);
-        return WriteResult.Failure(message, _warnings, hostError);
+        return WriteResult.Failure(message, _warnings, reason);
     }
 }

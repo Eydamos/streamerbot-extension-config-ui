@@ -1,9 +1,9 @@
 using System;
 using System.Windows;
 using System.Windows.Interop;
-using ExtensionConfigUi.Api.Results;
 using ExtensionConfigUi.Flow.Session;
 using ExtensionConfigUi.Flow.Show;
+using ExtensionConfigUi.Internal;
 using ExtensionConfigUi.Text.Ui;
 using ExtensionConfigUi.Ui.Windows;
 using ExtensionConfigUi.ViewModels.Library;
@@ -49,22 +49,8 @@ internal sealed class WindowScreen : IConfigScreen
         ShowOwned(window);
     }
 
-    public void ShowEnded(ConfigUiResult result, UiLocalizer localizer)
-    {
-        switch (result)
-        {
-            case {
-                Status: ConfigUiStatus.LibraryTooOld,
-                InstalledVersion: { } installed,
-                RequiredVersion: { } required
-            }:
-                ShowOwned(new LibraryTooOldWindow(new LibraryTooOldViewModel(localizer, installed, required), _dark));
-                break;
-            case { Status: ConfigUiStatus.Failed, Message: { } message }:
-                ShowOwned(new ConfigErrorWindow(new ConfigErrorViewModel(localizer, message), _dark));
-                break;
-        }
-    }
+    public void ShowMessage(MessageViewModel message) =>
+        ShowOwned(new MessageWindow(Guard.NotNull(message, nameof(message)), _dark));
 
     private void ShowOwned(Window window)
     {

@@ -8,6 +8,7 @@ using ExtensionConfigUi.Storage;
 using ExtensionConfigUi.Tests.Flow.Dialogs;
 using ExtensionConfigUi.Tests.Storage;
 using ExtensionConfigUi.Text;
+using ExtensionConfigUi.Text.Ui;
 using ExtensionConfigUi.ViewModels.Fields;
 using ExtensionConfigUi.ViewModels.Form;
 using static ExtensionConfigUi.Tests.ViewModels.ViewModelTestData;
@@ -44,14 +45,22 @@ internal static class SessionTestData
         FakeVariableStore store,
         ConfigDescription? description = null,
         SemanticVersion? installed = null
+    ) => EndedWithMessage(store, description, installed).Result;
+
+    /// <summary>The result and the message of a config that ends before a session.</summary>
+    public static EndedWithMessage EndedWithMessage(
+        FakeVariableStore store,
+        ConfigDescription? description = null,
+        SemanticVersion? installed = null,
+        UiLocalizer? localizer = null
     ) =>
         ConfigSession.TryOpen(
             description ?? StorageTestData.Description,
             new ConfigStorage(store),
-            English,
+            localizer ?? English,
             installed ?? LibraryVersion.Installed,
             out _,
-            out ConfigUiResult? ended
+            out EndedWithMessage? ended
         )
             ? throw new InvalidOperationException("The config did not end.")
             : ended;

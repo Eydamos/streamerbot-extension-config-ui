@@ -18,7 +18,9 @@ using ExtensionConfigUi.Model.Containers;
 using ExtensionConfigUi.Sandbox.Hosting;
 using ExtensionConfigUi.Storage;
 using ExtensionConfigUi.Storage.Writing;
+using ExtensionConfigUi.Text;
 using ExtensionConfigUi.Text.Ui;
+using ExtensionConfigUi.Text.Ui.Keys;
 using ExtensionConfigUi.Ui.Controls.Inputs;
 using ExtensionConfigUi.Ui.Support;
 using ExtensionConfigUi.Ui.Windows;
@@ -93,18 +95,20 @@ internal sealed class ScreenshotRunner
         }
 
         await TakeMessageWindowAsync(
-            new LibraryTooOldWindow(
-                new LibraryTooOldViewModel(new UiLocalizer(_culture), "0.5.0", "1.2.0"),
+            new MessageWindow(
+                MessageViewModel.LibraryTooOld(new UiLocalizer(_culture), "0.5.0", "1.2.0"),
                 _dark ?? true
             ),
             _libraryTooOldImage
         );
         log.WriteLine(_libraryTooOldImage);
         await TakeMessageWindowAsync(
-            new ConfigErrorWindow(
-                new ConfigErrorViewModel(
+            new MessageWindow(
+                MessageViewModel.Failed(
                     new UiLocalizer(_culture),
-                    "Reading the stored config failed: The variable could not be read."
+                    new LocalizableText(FailureKeys.Reading, "The variable could not be read.").In(
+                        new UiLocalizer(_culture)
+                    )
                 ),
                 _dark ?? true
             ),

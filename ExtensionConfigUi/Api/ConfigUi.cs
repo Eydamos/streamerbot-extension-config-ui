@@ -4,7 +4,9 @@ using ExtensionConfigUi.Flow.Show;
 using ExtensionConfigUi.Internal;
 using ExtensionConfigUi.Model.Containers;
 using ExtensionConfigUi.Storage.Host;
+using ExtensionConfigUi.Text;
 using ExtensionConfigUi.Text.Ui;
+using ExtensionConfigUi.Text.Ui.Keys;
 using ExtensionConfigUi.Ui.Host;
 using Streamer.bot.Plugin.Interface;
 
@@ -35,6 +37,6 @@ public static class ConfigUi
         using var resolver = new HostAssemblyResolver();
         return WindowThread.Run(() => ShowRunner.Run(description, store, screen, localizer))
             // The thread ended without a result, for example after an abort.
-            ?? ShowRunner.Failed(store, ShowMessages.ClosedWithoutResult);
+            ?? ShowRunner.Failed(store, new LocalizableText(FailureKeys.ClosedWithoutResult));
     }
 }

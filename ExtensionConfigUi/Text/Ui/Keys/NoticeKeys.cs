@@ -31,6 +31,4 @@ internal static class NoticeKeys
 
     /// <summary>Writing failed. The argument is the message of the storage, in English.</summary>
     public const string SaveFailed = "notice.save.failed";
-
-    public const string SaveFailedLibraryTooOld = "notice.save.too_old";
 }
