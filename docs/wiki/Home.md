@@ -28,6 +28,9 @@ The library needs **Streamer.bot 1.0.7 or newer**.
 
 [Config Window](Config-Window): how the window looks, its errors, pages, marks, messages, keys and theme.
 
+[Saving and Conflicts](Saving-and-Conflicts): what saving writes, the dialog for unsaved changes, and the dialog for
+data of another extension.
+
 ## Reading a config
 
 [Reading a Config](Reading-a-Config): read the saved values in any action with `ConfigReader`, with the errors and

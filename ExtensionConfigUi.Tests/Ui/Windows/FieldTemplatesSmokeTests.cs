@@ -82,9 +82,7 @@ public class FieldTemplatesSmokeTests
             () => { },
             () => { }
         );
-        var window = new ConfigWindow(form, dark: null);
-        window.Show();
-        window.UpdateLayout();
+        ConfigWindow window = ShowWindow(form);
         return (window, form, errors);
     }
 
@@ -221,9 +219,7 @@ public class FieldTemplatesSmokeTests
                 () => { },
                 () => { }
             );
-            var window = new ConfigWindow(form);
-            window.Show();
-            window.UpdateLayout();
+            ConfigWindow window = ShowWindow(form);
             DropDownBox box = Descendants<DropDownBox>(window).First();
             box.IsOpen = true;
             window.UpdateLayout();

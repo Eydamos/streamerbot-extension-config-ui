@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using ExtensionConfigUi.Flow.Dialogs;
 using ExtensionConfigUi.Flow.Session;
 using ExtensionConfigUi.Storage;
 using ExtensionConfigUi.Tests.Flow.Dialogs;
@@ -22,7 +23,7 @@ internal static class SessionTestData
     /// <summary>An empty store in which writing the values fails.</summary>
     public static FakeVariableStore FailingStore() => new FakeVariableStore().FailSet(StorageTestData.ValuesName);
 
-    public static ConfigSession NewSession(FakeVariableStore store, FakeDialogs dialogs) =>
+    public static ConfigSession NewSession(FakeVariableStore store, IConfigDialogs dialogs) =>
         new(StorageTestData.Description, new ConfigStorage(store), English, dialogs);
 
     /// <summary>A session after <see cref="ConfigSession.Prepare"/> and <see cref="ConfigSession.Start"/>, with its form.</summary>

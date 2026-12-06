@@ -20,78 +20,103 @@
     <Grid>
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
-            <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
-            <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
 
         <ui:TitleBar Grid.Row="0" Title="{Binding Title}" />
 
-        <!-- The messages: warnings of reading, notes about the version, errors of saving. -->
-        <ItemsControl Grid.Row="1" Margin="16,0,16,0" ItemsSource="{Binding Notices}">
-            <ItemsControl.ItemTemplate>
-                <DataTemplate DataType="{x:Type notices:FormNotice}">
-                    <ui:InfoBar
-                        Margin="0,0,0,8"
-                        IsOpen="True"
-                        IsClosable="False"
-                        Message="{Binding Text}"
-                    >
-                        <ui:InfoBar.Style>
-                            <Style
-                                TargetType="ui:InfoBar"
-                                BasedOn="{StaticResource {x:Type ui:InfoBar}}"
-                            >
-                                <Setter Property="Severity" Value="Informational" />
-                                <Style.Triggers>
-                                    <DataTrigger Binding="{Binding Severity}" Value="Warning">
-                                        <Setter Property="Severity" Value="Warning" />
-                                    </DataTrigger>
-                                    <DataTrigger Binding="{Binding Severity}" Value="Error">
-                                        <Setter Property="Severity" Value="Error" />
-                                    </DataTrigger>
-                                </Style.Triggers>
-                            </Style>
-                        </ui:InfoBar.Style>
-                    </ui:InfoBar>
-                </DataTemplate>
-            </ItemsControl.ItemTemplate>
-        </ItemsControl>
+        <!-- The form shows only once it is there. Before it, the conflict dialog can show over the empty window. -->
+        <Grid
+            Grid.Row="1"
+            Visibility="{Binding Converter={StaticResource HiddenIfEmpty}, FallbackValue=Collapsed}"
+        >
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
 
-        <!-- The pages and fields. The templates for them are in FieldTemplates.xaml and StructureTemplates.xaml. -->
-        <Grid Grid.Row="2">
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="Auto" />
-                <ColumnDefinition Width="*" />
-            </Grid.ColumnDefinitions>
-            <!-- The navigation is as wide as its longest title, within limits. It is there only if the config has pages. -->
-            <TreeView
-                Grid.Column="0"
-                MinWidth="180"
-                MaxWidth="260"
-                AutomationProperties.Name="{Binding Title}"
-                ItemsSource="{Binding Pages}"
-                Style="{StaticResource Navigation}"
-                Visibility="{Binding HasPages, Converter={StaticResource BoolToVisibility}}"
-            />
-            <ScrollViewer Grid.Column="1" VerticalScrollBarVisibility="Auto">
-                <ContentControl Margin="16" Style="{StaticResource FormContent}" />
-            </ScrollViewer>
+            <!-- The messages: warnings of reading, notes about the version, errors of saving. -->
+            <ItemsControl Grid.Row="0" Margin="16,0,16,0" ItemsSource="{Binding Notices}">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate DataType="{x:Type notices:FormNotice}">
+                        <ui:InfoBar
+                            Margin="0,0,0,8"
+                            IsOpen="True"
+                            IsClosable="False"
+                            Message="{Binding Text}"
+                        >
+                            <ui:InfoBar.Style>
+                                <Style
+                                    TargetType="ui:InfoBar"
+                                    BasedOn="{StaticResource {x:Type ui:InfoBar}}"
+                                >
+                                    <Setter Property="Severity" Value="Informational" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding Severity}" Value="Warning">
+                                            <Setter Property="Severity" Value="Warning" />
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding Severity}" Value="Error">
+                                            <Setter Property="Severity" Value="Error" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </ui:InfoBar.Style>
+                        </ui:InfoBar>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+
+            <!-- The pages and fields. The templates for them are in FieldTemplates.xaml and StructureTemplates.xaml. -->
+            <Grid Grid.Row="1">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <!-- The navigation is as wide as its longest title, within limits. It is there only if the config has pages. -->
+                <TreeView
+                    Grid.Column="0"
+                    MinWidth="180"
+                    MaxWidth="260"
+                    AutomationProperties.Name="{Binding Title}"
+                    ItemsSource="{Binding Pages}"
+                    Style="{StaticResource Navigation}"
+                    Visibility="{Binding HasPages, Converter={StaticResource BoolToVisibility}}"
+                />
+                <ScrollViewer Grid.Column="1" VerticalScrollBarVisibility="Auto">
+                    <ContentControl Margin="16" Style="{StaticResource FormContent}" />
+                </ScrollViewer>
+            </Grid>
+
+            <StackPanel
+                Grid.Row="2"
+                Margin="16"
+                HorizontalAlignment="Right"
+                Orientation="Horizontal"
+            >
+                <ui:Button
+                    MinWidth="96"
+                    Appearance="Primary"
+                    Command="{Binding SaveCommand}"
+                    Content="{Binding SaveText}"
+                />
+                <ui:Button
+                    MinWidth="96"
+                    Margin="8,0,0,0"
+                    Command="{Binding CancelCommand}"
+                    Content="{Binding CancelText}"
+                />
+            </StackPanel>
         </Grid>
 
-        <StackPanel Grid.Row="3" Margin="16" HorizontalAlignment="Right" Orientation="Horizontal">
-            <ui:Button
-                MinWidth="96"
-                Appearance="Primary"
-                Command="{Binding SaveCommand}"
-                Content="{Binding SaveText}"
-            />
-            <ui:Button
-                MinWidth="96"
-                Margin="8,0,0,0"
-                Command="{Binding CancelCommand}"
-                Content="{Binding CancelText}"
-            />
-        </StackPanel>
+        <!-- The dialogs of the session (conflict, discard, backup) show here, over the whole window. The host is only a
+             frame: the dialog in it takes the focus, the host does not. -->
+        <ui:ContentDialogHost
+            x:Name="DialogHost"
+            Grid.Row="0"
+            Grid.RowSpan="2"
+            Focusable="False"
+            IsTabStop="False"
+        />
     </Grid>
 </ui:FluentWindow>
