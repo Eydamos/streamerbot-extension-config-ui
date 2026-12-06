@@ -48,12 +48,9 @@ public class FormLoaderTests
         return new FakeVariableStore().With("demo", values).With("demo_schema", StorageTestData.OurSchema());
     }
 
-    private static FieldViewModel Field(ConfigFormViewModel form, string key) =>
-        form.Fields.Single(field => field.Key == key);
-
     private static object? ValueOf(ConfigFormViewModel form, string key)
     {
-        Field(form, key).TryGetValue(out object? value);
+        Field<FieldViewModel>(form, key).TryGetValue(out object? value);
         return value;
     }
 
@@ -80,14 +77,14 @@ public class FormLoaderTests
         Assert.That(ValueOf(form, "greeting"), Is.EqualTo("Hi"));
         Assert.That(ValueOf(form, "count"), Is.EqualTo(6L));
         Assert.That(form.HasChangesSinceOpen, Is.False);
-        Assert.That(Field(form, "greeting").DiffersFromStored, Is.False);
+        Assert.That(Field<FieldViewModel>(form, "greeting").DiffersFromStored, Is.False);
     }
 
     [Test]
     public void StoredValues_ChangingAFieldMarksItAndTheFormUntilItIsChangedBack()
     {
         ConfigFormViewModel form = Load(Stored("\"greeting\":\"Hi\""));
-        var greeting = (TextFieldViewModel)Field(form, "greeting");
+        var greeting = (TextFieldViewModel)Field<FieldViewModel>(form, "greeting");
         List<string> changes = RecordChanges(form);
 
         greeting.Value = "Hello again";
@@ -106,9 +103,9 @@ public class FormLoaderTests
     {
         ConfigFormViewModel form = Load(Stored("\"greeting\":\"Hi\""));
 
-        Assert.That(Field(form, "count").IsNew, Is.True);
-        Assert.That(Field(form, "count").HasNew, Is.True);
-        Assert.That(Field(form, "greeting").IsNew, Is.False);
+        Assert.That(Field<FieldViewModel>(form, "count").IsNew, Is.True);
+        Assert.That(Field<FieldViewModel>(form, "count").HasNew, Is.True);
+        Assert.That(Field<FieldViewModel>(form, "greeting").IsNew, Is.False);
     }
 
     [Test]
@@ -117,8 +114,8 @@ public class FormLoaderTests
         ConfigFormViewModel form = Load(Stored("\"greeting\":\"Hi\",\"count\":5"));
 
         Assert.That(ValueOf(form, "count"), Is.EqualTo(5L));
-        Assert.That(Field(form, "count").Error, Is.Not.Null);
-        Assert.That(Field(form, "count").HasError, Is.True);
+        Assert.That(Field<FieldViewModel>(form, "count").Error, Is.Not.Null);
+        Assert.That(Field<FieldViewModel>(form, "count").HasError, Is.True);
         Assert.That(form.Notices.Single().FieldKey, Is.EqualTo("count"));
         Assert.That(form.Notices.Single().Severity, Is.EqualTo(NoticeSeverity.Warning));
     }
@@ -129,8 +126,8 @@ public class FormLoaderTests
         ConfigFormViewModel form = Load(Stored("\"greeting\":\"Hi\",\"count\":\"abc\""));
 
         Assert.That(ValueOf(form, "count"), Is.EqualTo(4L));
-        Assert.That(Field(form, "count").DiffersFromStored, Is.True);
-        Assert.That(Field(form, "count").Error, Is.Null);
+        Assert.That(Field<FieldViewModel>(form, "count").DiffersFromStored, Is.True);
+        Assert.That(Field<FieldViewModel>(form, "count").Error, Is.Null);
         Assert.That(form.Notices.Single().Text, Does.Contain("\"Count\""));
     }
 
@@ -142,9 +139,9 @@ public class FormLoaderTests
 
         ConfigFormViewModel form = Load(store, description: description);
 
-        Assert.That(Field(form, "t").Error, Is.Null);
-        Assert.That(Field(form, "t").HasError, Is.False);
-        Assert.That(Field(form, "t").Validate(), Is.Not.Null);
+        Assert.That(Field<FieldViewModel>(form, "t").Error, Is.Null);
+        Assert.That(Field<FieldViewModel>(form, "t").HasError, Is.False);
+        Assert.That(Field<FieldViewModel>(form, "t").Validate(), Is.Not.Null);
     }
 
     [Test]
@@ -183,7 +180,7 @@ public class FormLoaderTests
         ConfigFormViewModel form = Load(Stored("\"greeting\":\"Hi\""), StartValues.Defaults);
 
         Assert.That(ValueOf(form, "greeting"), Is.EqualTo("Hello"));
-        Assert.That(Field(form, "greeting").DiffersFromStored, Is.True);
+        Assert.That(Field<FieldViewModel>(form, "greeting").DiffersFromStored, Is.True);
     }
 
     [Test]
@@ -206,8 +203,8 @@ public class FormLoaderTests
         ConfigFormViewModel off = Load(Stored("\"g_on\":false"));
         ConfigFormViewModel on = Load(Stored("\"g_on\":true"));
 
-        Assert.That(Field(off, "g_text").IsActive, Is.False);
-        Assert.That(Field(on, "g_text").IsActive, Is.True);
+        Assert.That(Field<FieldViewModel>(off, "g_text").IsActive, Is.False);
+        Assert.That(Field<FieldViewModel>(on, "g_text").IsActive, Is.True);
         Assert.That(off.Roots.OfType<GroupViewModel>().Single().Fields.Single().Key, Is.EqualTo("g_text"));
     }
 
