@@ -67,6 +67,18 @@ The status is then `LibraryTooOld`. The check follows [semantic versioning](http
 The same status comes when the stored values have a format that is newer than the installed library, for example because
 a newer version of the library saved them. `RequiredVersion` is then the format, for example `format 2.0.0`.
 
+## When the config cannot be opened
+
+If the stored data cannot be read, or the window cannot be shown, `Show` does not leave the user with nothing. It shows
+a small window with the title "The configuration could not be opened" and the reason. The status is then `Failed`, and
+`Message` holds the same reason. The text of the reason comes from the library or from Streamer.bot, so it is in English
+in every language.
+
+`Show` shows no such window in these cases:
+
+- The user cancelled a dialog (status `Conflict` or `Cancelled`). The user made that choice.
+- A save failed. The config window stays open and shows the error, so the user can try again.
+
 ## The main window of Streamer.bot
 
 The config window is a dialog of the main window of Streamer.bot. The main window is locked until the config window

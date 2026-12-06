@@ -36,6 +36,9 @@ internal sealed class WindowScreen : IConfigScreen
     public void ShowLibraryTooOld(UiText text, string installed, string required) =>
         ShowOwned(new LibraryTooOldWindow(new LibraryTooOldViewModel(text, installed, required), _dark));
 
+    public void ShowError(UiText text, string details) =>
+        ShowOwned(new ConfigErrorWindow(new ConfigErrorViewModel(text, details), _dark));
+
     private void ShowOwned(Window window)
     {
         if (_owner == IntPtr.Zero)
