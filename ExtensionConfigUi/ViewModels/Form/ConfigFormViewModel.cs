@@ -101,6 +101,9 @@ internal sealed class ConfigFormViewModel : ObservableObject
     /// <summary>The user changed something after the window opened. It decides whether closing asks first.</summary>
     public bool HasChangesSinceOpen => Fields.Any(input => input.HasChangesSinceOpen);
 
+    /// <summary>A check found an error. The window scrolls to the field.</summary>
+    public event Action<FieldViewModel>? FirstErrorShown;
+
     /// <summary>
     /// Touches and checks all active fields. The first field with an error is shown: its page is selected and its group
     /// is opened. Returns that field, or <c>null</c> if all fields are valid.
@@ -119,6 +122,7 @@ internal sealed class ConfigFormViewModel : ObservableObject
         if (first is not null)
         {
             Reveal(first);
+            FirstErrorShown?.Invoke(first);
         }
 
         return first;

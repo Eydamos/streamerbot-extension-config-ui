@@ -11,18 +11,16 @@ namespace ExtensionConfigUi.Ui.Behaviors;
 /// </summary>
 internal static class ForwardMouseWheel
 {
-    public static readonly DependencyProperty EnabledProperty = DependencyProperty.RegisterAttached(
-        "Enabled",
-        typeof(bool),
+    public static readonly DependencyProperty EnabledProperty = AttachedEnabled.Register(
         typeof(ForwardMouseWheel),
-        new PropertyMetadata(false, OnEnabledChanged)
+        OnEnabledChanged
     );
 
     public static bool GetEnabled(DependencyObject element) => (bool)element.GetValue(EnabledProperty);
 
     public static void SetEnabled(DependencyObject element, bool value) => element.SetValue(EnabledProperty, value);
 
-    private static void OnEnabledChanged(DependencyObject element, DependencyPropertyChangedEventArgs e)
+    private static void OnEnabledChanged(DependencyObject element, bool enabled)
     {
         if (element is not UIElement scroller)
         {
@@ -30,7 +28,7 @@ internal static class ForwardMouseWheel
         }
 
         scroller.PreviewMouseWheel -= OnPreviewMouseWheel;
-        if (e.NewValue is true)
+        if (enabled)
         {
             scroller.PreviewMouseWheel += OnPreviewMouseWheel;
         }

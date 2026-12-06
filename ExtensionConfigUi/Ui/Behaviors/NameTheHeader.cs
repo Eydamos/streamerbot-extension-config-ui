@@ -15,18 +15,16 @@ namespace ExtensionConfigUi.Ui.Behaviors;
 /// </summary>
 internal static class NameTheHeader
 {
-    public static readonly DependencyProperty EnabledProperty = DependencyProperty.RegisterAttached(
-        "Enabled",
-        typeof(bool),
+    public static readonly DependencyProperty EnabledProperty = AttachedEnabled.Register(
         typeof(NameTheHeader),
-        new PropertyMetadata(false, OnEnabledChanged)
+        OnEnabledChanged
     );
 
     public static bool GetEnabled(DependencyObject element) => (bool)element.GetValue(EnabledProperty);
 
     public static void SetEnabled(DependencyObject element, bool value) => element.SetValue(EnabledProperty, value);
 
-    private static void OnEnabledChanged(DependencyObject element, DependencyPropertyChangedEventArgs e)
+    private static void OnEnabledChanged(DependencyObject element, bool enabled)
     {
         if (element is not FrameworkElement expander)
         {
@@ -34,7 +32,7 @@ internal static class NameTheHeader
         }
 
         expander.Loaded -= OnLoaded;
-        if (e.NewValue is true)
+        if (enabled)
         {
             expander.Loaded += OnLoaded;
         }
