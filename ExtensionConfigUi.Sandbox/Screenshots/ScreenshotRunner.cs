@@ -43,6 +43,9 @@ internal sealed class ScreenshotRunner
     // The image of the message that a library is too old.
     private const string _libraryTooOldImage = "Showing-the-Config-Window/library-too-old.png";
 
+    // The image of the message that the config could not be opened.
+    private const string _configErrorImage = "Showing-the-Config-Window/config-error.png";
+
     // The time that the window and a pop-up need to show completely, including their animations.
     private static readonly TimeSpan _settleTime = TimeSpan.FromMilliseconds(500);
 
@@ -91,20 +94,28 @@ internal sealed class ScreenshotRunner
             log.WriteLine(imagePath);
         }
 
-        await TakeLibraryTooOldAsync(_libraryTooOldImage);
+        await TakeMessageWindowAsync(
+            new LibraryTooOldWindow(new LibraryTooOldViewModel(new UiText(_culture), "0.5.0", "1.2.0"), _dark ?? true),
+            _libraryTooOldImage
+        );
         log.WriteLine(_libraryTooOldImage);
+        await TakeMessageWindowAsync(
+            new ConfigErrorWindow(
+                new ConfigErrorViewModel(
+                    new UiText(_culture),
+                    "Reading the stored config failed: The variable could not be read."
+                ),
+                _dark ?? true
+            ),
+            _configErrorImage
+        );
+        log.WriteLine(_configErrorImage);
     }
 
-    // The message that ConfigUi.Show shows instead of the config window, for the page "Showing the Config Window".
-    private async Task TakeLibraryTooOldAsync(string imagePath)
+    // A message that ConfigUi.Show shows instead of the config window, for the page "Showing the Config Window".
+    private async Task TakeMessageWindowAsync(Window window, string imagePath)
     {
-        var window = new LibraryTooOldWindow(
-            new LibraryTooOldViewModel(new UiText(_culture), "0.5.0", "1.2.0"),
-            _dark ?? true
-        )
-        {
-            ShowActivated = false,
-        };
+        window.ShowActivated = false;
         window.Show();
         try
         {
