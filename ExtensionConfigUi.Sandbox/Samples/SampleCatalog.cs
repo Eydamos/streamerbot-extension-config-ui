@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using ExtensionConfigUi.Api;
 
 namespace ExtensionConfigUi.Sandbox.Samples;
@@ -12,6 +13,7 @@ internal static class SampleCatalog
         {
             new("Simple", Simple),
             new("All field types", AllFieldTypes),
+            new("All field types (optional, with help)", AllOptionalWithHelp),
             new("Pages and groups", PagesAndGroups),
             new("Many fields (200)", ManyFields),
         };
@@ -31,7 +33,7 @@ internal static class SampleCatalog
             .Version("1.0.0")
             .Text("name", f => f.Label("Text").Help("A text of one line.").Default("Anna"))
             .Text("notes", f => f.Label("Multiline text").Multiline(4).Optional())
-            .Integer("count", f => f.Label("Whole number with slider").Min(1).Max(100).Step(1).Default(10))
+            .Integer("count", f => f.Label("Whole number with slider").Min(0).Max(100).Step(1).Default(10))
             .Integer("port", f => f.Label("Whole number without slider").Min(1).Max(65535).NoSlider().Default(8080))
             .Decimal("volume", f => f.Label("Decimal number").Min(0).Max(1).Step(0.1m).Default(0.5m))
             .Decimal("factor", f => f.Label("Optional decimal").NoSlider().Optional())
@@ -72,6 +74,90 @@ internal static class SampleCatalog
             )
             .Duration("break_length", f => f.Label("Duration with days").AllowDays().Optional())
             .Build();
+
+    // Every field is optional and has a help text, so every button for emptying a field and every help text is on the screen.
+    private static ConfigDefinition AllOptionalWithHelp()
+    {
+        string longText = string.Join("\n", Enumerable.Range(1, 30).Select(line => "Line " + line));
+        return ConfigBuilder
+            .Create("sandbox", "all_optional")
+            .Text("name", f => f.Label("Text").Help("A text of one line.").Optional().Default("Anna"))
+            .Text("notes", f =>
+                f.Label("Multiline text")
+                    .Help("Several lines. The button stays in the corner.")
+                    .Multiline(4)
+                    .Optional()
+                    .Default(longText)
+            )
+            .Integer("count", f =>
+                f.Label("Whole number with slider").Help("From 0 to 100.").Min(0).Max(100).Optional().Default(10)
+            )
+            .Integer("port", f =>
+                f.Label("Whole number without slider")
+                    .Help("A port.")
+                    .Min(1)
+                    .Max(65535)
+                    .NoSlider()
+                    .Optional()
+                    .Default(8080)
+            )
+            .Decimal("volume", f =>
+                f.Label("Decimal number")
+                    .Help("From 0 to 1 in steps of 0.1.")
+                    .Min(0)
+                    .Max(1)
+                    .Step(0.1m)
+                    .Optional()
+                    .Default(0.5m)
+            )
+            .Choice("mode", f =>
+                f.Label("Choice")
+                    .Help("One of the options.")
+                    .Option("a", "Fast")
+                    .Option("b", "Slow")
+                    .Optional()
+                    .Default("a")
+            )
+            .MultiChoice("tags", f =>
+                f.Label("Multiple choice")
+                    .Help("A drop-down.")
+                    .Option("news", "News")
+                    .Option("music", "Music")
+                    .Option("games", "Games")
+                    .Optional()
+                    .Default("news")
+            )
+            .MultiChoice("days", f =>
+                f.Label("Multiple choice as a list")
+                    .Help("All options in a list.")
+                    .AsList()
+                    .Option("mon", "Monday")
+                    .Option("tue", "Tuesday")
+                    .Option("wed", "Wednesday")
+                    .Option("thu", "Thursday")
+                    .Option("fri", "Friday")
+                    .Option("sat", "Saturday")
+                    .Option("sun", "Sunday")
+                    .Option("x1", "Extra 1")
+                    .Option("x2", "Extra 2")
+                    .Option("x3", "Extra 3")
+                    .Optional()
+            )
+            .Time("start", f => f.Label("Time").Help("Hours and minutes.").Optional().Default(new TimeSpan(18, 30, 0)))
+            .Date("event_day", f =>
+                f.Label("Date").Help("A calendar opens.").Optional().Default(new DateTime(2026, 12, 24))
+            )
+            .DateTime("starts_at", f =>
+                f.Label("Date and time")
+                    .Help("A day and a time.")
+                    .Optional()
+                    .Default(new DateTime(2026, 12, 24, 18, 30, 0))
+            )
+            .Duration("cooldown", f =>
+                f.Label("Duration").Help("With days.").AllowDays().Optional().Default(new TimeSpan(1, 2, 3, 4))
+            )
+            .Build();
+    }
 
     private static ConfigDefinition PagesAndGroups() =>
         ConfigBuilder

@@ -129,6 +129,23 @@ public class TemporalFieldViewModelTests
     }
 
     [Test]
+    public void Date_OffersTheRangeToTheCalendar_WithoutTheTimeOfDay()
+    {
+        var field = new DateFieldViewModel(
+            ExtensionConfigUi.Tests.Validation.Input.InputTestData.Date(
+                true,
+                new DateTime(2026, 12, 5, 8, 0, 0),
+                new DateTime(2026, 12, 20, 9, 0, 0)
+            ),
+            English
+        );
+
+        Assert.That(field.Min, Is.EqualTo(new DateTime(2026, 12, 5)));
+        Assert.That(field.Max, Is.EqualTo(new DateTime(2026, 12, 20)));
+        Assert.That(Date(null, required: false).Min, Is.Null);
+    }
+
+    [Test]
     public void Date_RequiredNeedsADay_ClearEmptiesIt()
     {
         Assert.That(Date(null).Validate()!.Code, Is.EqualTo(InputErrorCode.Required));
@@ -280,6 +297,83 @@ public class TemporalFieldViewModelTests
         Assert.That(optional.Days, Is.Null);
         Assert.That(optional.Validate(), Is.Null);
         Assert.That(optional.HasChangesSinceOpen, Is.True);
+    }
+
+    [Test]
+    public void TheNamesOfTheParts_AreInTheLanguageOfTheUser()
+    {
+        var german = new DurationFieldViewModel(
+            ExtensionConfigUi.Tests.Validation.Input.InputTestData.Duration(true, null, null, true),
+            German
+        );
+
+        Assert.That(german.Units.Days, Is.EqualTo("Tage"));
+        Assert.That(german.Units.Hours, Is.EqualTo("Stunden"));
+        Assert.That(german.Units.Minutes, Is.EqualTo("Minuten"));
+        Assert.That(german.Units.Seconds, Is.EqualTo("Sekunden"));
+        Assert.That(Time(null).Units.Hours, Is.EqualTo("Hours"));
+        Assert.That(DateTimeInput(null).Units.Minutes, Is.EqualTo("Minutes"));
+    }
+
+    [Test]
+    public void DateText_IsTheDayInTheLanguageOfTheUser_OrAHint()
+    {
+        DateFieldViewModel english = Date(new DateTime(2026, 12, 24));
+        var german = new DateFieldViewModel(ExtensionConfigUi.Tests.Validation.Input.InputTestData.Date(true), German);
+        german.Load(new DateTime(2026, 12, 24));
+        DateFieldViewModel empty = Date(null, required: false);
+
+        Assert.That(english.DateText, Is.EqualTo("12/24/2026"));
+        Assert.That(german.DateText, Is.EqualTo("24.12.2026"));
+        Assert.That(empty.DateText, Is.EqualTo("Pick a date"));
+        Assert.That(DateTimeInput(new DateTime(2026, 1, 2, 3, 4, 0)).DateText, Is.EqualTo("1/2/2026"));
+    }
+
+    [Test]
+    public void DateText_ChangesWithTheDay()
+    {
+        DateFieldViewModel field = Date(null, required: false);
+        System.Collections.Generic.List<string> changes =
+            ExtensionConfigUi.Tests.ViewModels.ViewModelTestData.RecordChanges(field);
+
+        field.Date = new DateTime(2026, 5, 5);
+
+        Assert.That(changes, Does.Contain("DateText"));
+        Assert.That(field.DateText, Is.EqualTo("5/5/2026"));
+    }
+
+    [Test]
+    public void Units_HaveTheLimitsOfTheParts()
+    {
+        Assert.That(Time(null).Units.HoursMaximum, Is.EqualTo(23d));
+        Assert.That(Time(null).Units.MinutesMaximum, Is.EqualTo(59d));
+        Assert.That(Time(null).Units.SecondsMaximum, Is.EqualTo(59d));
+        Assert.That(Time(null).Units.DaysMaximum, Is.EqualTo((double)TimeSpan.MaxValue.Days));
+        Assert.That(Duration(null, allowDays: true).Units.HoursMaximum, Is.EqualTo(23d));
+        Assert.That(
+            Duration(null, allowDays: false).Units.HoursMaximum,
+            Is.GreaterThan(1000d),
+            "hours have no limit without days"
+        );
+    }
+
+    [Test]
+    public void ClearCommand_EmptiesEveryTemporalField()
+    {
+        TimeFieldViewModel time = Time(new TimeSpan(1, 0, 0), required: false);
+        DateFieldViewModel date = Date(new DateTime(2026, 1, 1), required: false);
+        DateTimeFieldViewModel dateTime = DateTimeInput(new DateTime(2026, 1, 1, 5, 0, 0), required: false);
+        DurationFieldViewModel duration = Duration(TimeSpan.FromMinutes(1), required: false);
+
+        time.ClearCommand.Execute(null);
+        date.ClearCommand.Execute(null);
+        dateTime.ClearCommand.Execute(null);
+        duration.ClearCommand.Execute(null);
+
+        Assert.That(ValueOf(time), Is.Null);
+        Assert.That(ValueOf(date), Is.Null);
+        Assert.That(ValueOf(dateTime), Is.Null);
+        Assert.That(ValueOf(duration), Is.Null);
     }
 
     [Test]

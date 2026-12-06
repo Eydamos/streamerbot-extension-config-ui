@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Linq;
@@ -14,6 +15,7 @@ internal sealed class MultiChoiceFieldViewModel : FieldViewModel
     private const int _searchFromOptionCount = 8;
 
     private readonly int? _maxSelected;
+    private string _searchText = string.Empty;
 
     public MultiChoiceFieldViewModel(MultiChoiceFieldNode node, UiText text)
         : base(node, text)
@@ -32,6 +34,29 @@ internal sealed class MultiChoiceFieldViewModel : FieldViewModel
     /// <summary>The window shows all options in a list instead of a drop-down.</summary>
     public bool AsList { get; }
 
+    /// <summary>The text of the search box. It hides the options that do not contain it. The chosen options stay chosen.</summary>
+    public string SearchText
+    {
+        get => _searchText;
+        set
+        {
+            if (!Set(ref _searchText, value ?? string.Empty))
+            {
+                return;
+            }
+
+            foreach (OptionViewModel option in Options)
+            {
+                option.IsVisible =
+                    _searchText.Length == 0
+                    || option.Label.IndexOf(_searchText, StringComparison.CurrentCultureIgnoreCase) >= 0;
+            }
+        }
+    }
+
+    /// <summary>The gray text in the empty search box.</summary>
+    public string SearchPlaceholder => Texts.Get(ControlKeys.SearchPlaceholder);
+
     public bool HasSearch => Options.Count >= _searchFromOptionCount;
 
     /// <summary>The text of the closed field, for example "2 selected".</summary>
@@ -41,6 +66,18 @@ internal sealed class MultiChoiceFieldViewModel : FieldViewModel
         {
             int count = Options.Count(option => option.IsSelected);
             return count == 0 ? Texts.Get(ControlKeys.NothingSelected) : Texts.Get(ControlKeys.SelectedCount, count);
+        }
+    }
+
+    /// <summary>Unchooses all options of an optional multiple choice.</summary>
+    public override void Clear()
+    {
+        if (!Required)
+        {
+            foreach (OptionViewModel option in Options)
+            {
+                option.IsSelected = false;
+            }
         }
     }
 
