@@ -74,6 +74,8 @@ a small window with the title "The configuration could not be opened" and the re
 `Message` holds the same reason. The text of the reason comes from the library or from Streamer.bot, so it is in English
 in every language.
 
+![The message "The configuration could not be opened" with the reason](images/Showing-the-Config-Window/config-error.png)
+
 `Show` shows no such window in these cases:
 
 - The user cancelled a dialog (status `Conflict` or `Cancelled`). The user made that choice.
