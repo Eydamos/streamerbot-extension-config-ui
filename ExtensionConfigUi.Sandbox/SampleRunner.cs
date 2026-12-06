@@ -43,9 +43,5 @@ internal sealed class SampleRunner
             UiText.ForWindowsUiCulture()
         );
         Debug.WriteLine("Result of " + sample.Name + ": " + result);
-        if (result.Status == ConfigUiStatus.Failed)
-        {
-            MessageBox.Show(result.ToString(), sample.Name);
-        }
     }
 }

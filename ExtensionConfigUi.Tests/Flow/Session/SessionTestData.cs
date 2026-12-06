@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using ExtensionConfigUi.Api.Results;
 using ExtensionConfigUi.Flow.Dialogs;
 using ExtensionConfigUi.Flow.Session;
 using ExtensionConfigUi.Storage;
@@ -35,9 +36,9 @@ internal static class SessionTestData
     }
 
     /// <summary>Counts how often <see cref="ConfigSession.Finished"/> comes.</summary>
-    public static List<SessionOutcome?> RecordFinished(ConfigSession session)
+    public static List<ConfigUiResult?> RecordFinished(ConfigSession session)
     {
-        var outcomes = new List<SessionOutcome?>();
+        var outcomes = new List<ConfigUiResult?>();
         session.Finished += (_, _) => outcomes.Add(session.Outcome);
         return outcomes;
     }

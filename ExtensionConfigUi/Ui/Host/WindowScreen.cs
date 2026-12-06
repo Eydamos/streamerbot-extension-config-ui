@@ -1,6 +1,7 @@
 using System;
 using System.Windows;
 using System.Windows.Interop;
+using ExtensionConfigUi.Api.Results;
 using ExtensionConfigUi.Flow.Session;
 using ExtensionConfigUi.Flow.Show;
 using ExtensionConfigUi.Text.Ui;
@@ -26,15 +27,29 @@ internal sealed class WindowScreen : IConfigScreen
         _owner = owner;
     }
 
-    public void ShowConfig(ConfigSession session, UiText text)
+    public void Show(ConfigSession session, UiText text)
     {
-        var window = new ConfigWindow(_dark);
-        window.Open(session, text);
-        ShowOwned(window);
+        ConfigUiResult? outcome = session.Outcome;
+        switch (outcome?.Status)
+        {
+            case null:
+                var window = new ConfigWindow(_dark);
+                window.Open(session, text);
+                ShowOwned(window);
+                break;
+            case ConfigUiStatus.LibraryTooOld:
+                ShowOwned(
+                    new LibraryTooOldWindow(
+                        new LibraryTooOldViewModel(text, outcome!.InstalledVersion!, outcome.RequiredVersion!),
+                        _dark
+                    )
+                );
+                break;
+            case ConfigUiStatus.Failed:
+                ShowOwned(new ConfigErrorWindow(new ConfigErrorViewModel(text, outcome!.Message!), _dark));
+                break;
+        }
     }
-
-    public void ShowLibraryTooOld(UiText text, string installed, string required) =>
-        ShowOwned(new LibraryTooOldWindow(new LibraryTooOldViewModel(text, installed, required), _dark));
 
     private void ShowOwned(Window window)
     {

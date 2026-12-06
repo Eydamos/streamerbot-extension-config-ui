@@ -49,6 +49,9 @@
     <data name="window.too_old.installed" xml:space="preserve"><value>Installed version: {0}</value></data>
     <data name="window.too_old.required" xml:space="preserve"><value>Required version: {0}</value></data>
     <data name="window.too_old.download" xml:space="preserve"><value>Download the new version</value></data>
+    <data name="window.error.title" xml:space="preserve"><value>The configuration could not be opened</value></data>
+    <data name="window.error.message" xml:space="preserve"><value>Something went wrong, so the configuration window cannot be shown. Try again. If the problem stays, give the details below to the author of the extension.</value></data>
+    <data name="window.error.details" xml:space="preserve"><value>Details: {0}</value></data>
     <data name="dialog.conflict.title" xml:space="preserve"><value>Data of another extension</value></data>
     <data name="dialog.conflict.message" xml:space="preserve"><value>The stored data for "{0}" belong to another extension.</value></data>
     <data name="dialog.conflict.variable" xml:space="preserve"><value>Variable</value></data>

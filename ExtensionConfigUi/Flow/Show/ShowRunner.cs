@@ -44,24 +44,21 @@ internal static class ShowRunner
             () =>
             {
                 session.Prepare();
-                if (session.Outcome is null)
-                {
-                    screen.ShowConfig(session, text);
-                }
-                else if (session.Outcome.Status == SessionStatus.LibraryTooOld)
-                {
-                    screen.ShowLibraryTooOld(text, session.Outcome.InstalledVersion!, session.Outcome.RequiredVersion!);
-                }
+                screen.Show(session, text);
             },
             out string error
         );
 
         // An error after the end of the session is logged, but the outcome stays: saved values stay saved.
-        SessionOutcome? outcome = session.Outcome;
         string? problem = ran ? null : ShowMessages.WindowFailed(error);
-        if (outcome is null)
+        if (session.Outcome is null)
         {
-            return Failed(store, problem ?? ShowMessages.ClosedWithoutResult);
+            string message = problem ?? ShowMessages.ClosedWithoutResult;
+
+            // The error window needs a working window system, so it can fail like the config window. The error is logged below.
+            session.Fail(message);
+            HostCall.TryRun(() => screen.Show(session, text), out _);
+            return Failed(store, message);
         }
 
         if (problem is not null)
@@ -69,13 +66,13 @@ internal static class ShowRunner
             WarningLog.Write(store, problem);
         }
 
-        return ResultMapper.Map(outcome);
+        return session.Outcome;
     }
 
-    /// <summary>A result <see cref="ConfigUiStatus.Failed"/> without a session outcome. The message is logged.</summary>
+    /// <summary>A result <see cref="ConfigUiStatus.Failed"/> without a session. The message is logged.</summary>
     public static ConfigUiResult Failed(IVariableStore store, string message)
     {
         WarningLog.Write(store, message);
-        return ResultMapper.Map(SessionOutcome.Failed(message, Array.Empty<ConfigWarning>()));
+        return ConfigUiResult.Failed(message, Array.Empty<ConfigWarning>());
     }
 }

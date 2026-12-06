@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using ExtensionConfigUi.Api.Results;
 using ExtensionConfigUi.Flow.Session;
 using ExtensionConfigUi.Flow.Show;
 using ExtensionConfigUi.Tests.Flow.Dialogs;
@@ -22,31 +23,49 @@ internal sealed class FakeScreen : IConfigScreen
 
     public Exception? FailOnTooOld { get; set; }
 
+    public Exception? FailOnError { get; set; }
+
     public int ShownWindows { get; private set; }
 
     /// <summary>The versions of each message that the library is too old, as <c>installed -> required</c>.</summary>
     public List<string> TooOld { get; } = new();
 
-    public void ShowConfig(ConfigSession session, UiText text)
-    {
-        if (FailOnShow is not null)
-        {
-            throw FailOnShow;
-        }
+    public List<string> Errors { get; } = new();
 
-        ShownWindows++;
-        if (session.Start(FakeDialogs) is not null)
-        {
-            WhileOpen(session);
-        }
-    }
-
-    public void ShowLibraryTooOld(UiText text, string installed, string required)
+    public void Show(ConfigSession session, UiText text)
     {
-        TooOld.Add(installed + " -> " + required);
-        if (FailOnTooOld is not null)
+        ConfigUiResult? outcome = session.Outcome;
+        switch (outcome?.Status)
         {
-            throw FailOnTooOld;
+            case null:
+                if (FailOnShow is not null)
+                {
+                    throw FailOnShow;
+                }
+
+                ShownWindows++;
+                if (session.Start(FakeDialogs) is not null)
+                {
+                    WhileOpen(session);
+                }
+
+                break;
+            case ConfigUiStatus.LibraryTooOld:
+                TooOld.Add(outcome.InstalledVersion + " -> " + outcome.RequiredVersion);
+                if (FailOnTooOld is not null)
+                {
+                    throw FailOnTooOld;
+                }
+
+                break;
+            case ConfigUiStatus.Failed:
+                Errors.Add(outcome.Message!);
+                if (FailOnError is not null)
+                {
+                    throw FailOnError;
+                }
+
+                break;
         }
     }
 }

@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using ExtensionConfigUi.Api;
+using ExtensionConfigUi.Api.Results;
 using ExtensionConfigUi.Flow.Dialogs;
 using ExtensionConfigUi.Flow.Session;
 using ExtensionConfigUi.Internal;
@@ -40,14 +41,14 @@ public class ConfigSessionSaveTests
     {
         var store = new FakeVariableStore();
         (ConfigSession session, ConfigFormViewModel form) = Opened(store, new FakeDialogs());
-        List<SessionOutcome?> finished = RecordFinished(session);
+        List<ConfigUiResult?> finished = RecordFinished(session);
         ChangeGreeting(form, "Hey");
 
         session.Save();
 
         Assert.That(store.Writes(), Is.EqualTo(new[] { SchemaName, ValuesName }));
         Assert.That(store.Peek(ValuesName), Does.Contain("\"greeting\":\"Hey\""));
-        Assert.That(finished.Single()!.Status, Is.EqualTo(SessionStatus.Saved));
+        Assert.That(finished.Single()!.Status, Is.EqualTo(ConfigUiStatus.Saved));
         Assert.That(session.Outcome!.Message, Is.Null);
     }
 
@@ -63,7 +64,7 @@ public class ConfigSessionSaveTests
 
         Assert.That(dialogs.Backups, Is.EqualTo(new[] { ValuesName + " -> " + _backupName }));
         Assert.That(store.Peek(_backupName), Is.EqualTo(unreadable));
-        Assert.That(session.Outcome!.Status, Is.EqualTo(SessionStatus.Saved));
+        Assert.That(session.Outcome!.Status, Is.EqualTo(ConfigUiStatus.Saved));
         Assert.That(
             session.Outcome.Warnings.Select(warning => warning.Code),
             Does.Contain(ConfigWarningCode.UnreadableValues).And.Contain(ConfigWarningCode.BackupCreated),
@@ -82,7 +83,7 @@ public class ConfigSessionSaveTests
 
         Assert.That(dialogs.Backups, Is.Empty);
         Assert.That(store.Peek(ValuesName), Does.Contain("\"$author\":\"" + OwnerId + "\""));
-        Assert.That(session.Outcome!.Status, Is.EqualTo(SessionStatus.Saved));
+        Assert.That(session.Outcome!.Status, Is.EqualTo(ConfigUiStatus.Saved));
     }
 
     [Test]
@@ -101,7 +102,7 @@ public class ConfigSessionSaveTests
         Assert.That(view.Conflicts.Single().StoredAuthor, Is.EqualTo("bob.other"));
         Assert.That(store.Peek(_backupName), Is.EqualTo(ForeignValues()));
         Assert.That(store.Peek(ValuesName), Does.Contain("\"greeting\":\"Hey\""), "the input of the user stays");
-        Assert.That(session.Outcome!.Status, Is.EqualTo(SessionStatus.Saved));
+        Assert.That(session.Outcome!.Status, Is.EqualTo(ConfigUiStatus.Saved));
     }
 
     [Test]
@@ -178,7 +179,7 @@ public class ConfigSessionSaveTests
             Has.Some.Contains(SchemaName)
         );
         session.RequestClose();
-        Assert.That(session.Outcome!.Status, Is.EqualTo(SessionStatus.Failed));
+        Assert.That(session.Outcome!.Status, Is.EqualTo(ConfigUiStatus.Failed));
         Assert.That(
             session.Outcome.Warnings.Select(warning => warning.Code),
             Does.Contain(ConfigWarningCode.RollbackFailed)
@@ -195,7 +196,7 @@ public class ConfigSessionSaveTests
 
         session.Save();
 
-        Assert.That(session.Outcome!.Status, Is.EqualTo(SessionStatus.Saved));
+        Assert.That(session.Outcome!.Status, Is.EqualTo(ConfigUiStatus.Saved));
         Assert.That(session.Outcome.Message, Is.Null);
     }
 
@@ -210,12 +211,12 @@ public class ConfigSessionSaveTests
             session.Save();
             session.RequestClose();
         };
-        List<SessionOutcome?> finished = RecordFinished(session);
+        List<ConfigUiResult?> finished = RecordFinished(session);
 
         session.Save();
 
         Assert.That(store.Writes().Count(name => name == ValuesName), Is.EqualTo(1));
-        Assert.That(finished.Single()!.Status, Is.EqualTo(SessionStatus.Saved));
+        Assert.That(finished.Single()!.Status, Is.EqualTo(ConfigUiStatus.Saved));
     }
 
     [Test]
@@ -228,7 +229,7 @@ public class ConfigSessionSaveTests
 
         Assert.Throws<InvalidOperationException>(() => session.Save());
 
-        Assert.That(session.Outcome!.Status, Is.EqualTo(SessionStatus.Saved), "the values are written");
+        Assert.That(session.Outcome!.Status, Is.EqualTo(ConfigUiStatus.Saved), "the values are written");
     }
 
     [Test]

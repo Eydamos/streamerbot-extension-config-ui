@@ -1,5 +1,6 @@
 using System;
 using System.Linq;
+using ExtensionConfigUi.Api.Results;
 using ExtensionConfigUi.Flow.Dialogs;
 using ExtensionConfigUi.Storage.Writing;
 using ExtensionConfigUi.ViewModels.Dialogs;
@@ -16,8 +17,8 @@ public class ConflictDialogViewModelTests
             "Subathon Timer",
             new[]
             {
-                new ConflictInfo("timer", "bob.other", "anna.timer"),
-                new ConflictInfo("timer_schema", null, "anna.timer"),
+                new ConfigConflict("timer", "bob.other", "anna.timer"),
+                new ConfigConflict("timer_schema", null, "anna.timer"),
             },
             canKeep
         );
