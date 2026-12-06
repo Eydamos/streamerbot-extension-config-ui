@@ -18,7 +18,15 @@ internal sealed class DateTimeFieldViewModel : FieldViewModel
     {
         Units = new UnitLabels(text, TimePartRules.MaxHoursOfTime);
         Time.PropertyChanged += (_, _) => Refresh();
+        Min = node.Min?.Date;
+        Max = node.Max?.Date;
     }
+
+    /// <summary>The first day the calendar allows, or null without a minimum. The time of the minimum is only checked on save.</summary>
+    public DateTime? Min { get; }
+
+    /// <summary>The last day the calendar allows, or null without a maximum.</summary>
+    public DateTime? Max { get; }
 
     public DateTime? Date
     {

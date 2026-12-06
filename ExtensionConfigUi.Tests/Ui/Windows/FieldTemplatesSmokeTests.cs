@@ -10,6 +10,7 @@ using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Threading;
 using ExtensionConfigUi.Api;
+using ExtensionConfigUi.Model.Containers;
 using ExtensionConfigUi.Storage;
 using ExtensionConfigUi.Tests.Storage;
 using ExtensionConfigUi.Ui.Behaviors;
@@ -253,6 +254,55 @@ public class FieldTemplatesSmokeTests
             Assert.That(day.Date, Is.EqualTo(new DateTime(2027, 1, 2)), "the calendar writes the day to the field");
             Assert.That(box.IsOpen, Is.False, "the calendar closes when a day is chosen");
             Assert.That(ClosedText(box), Is.EqualTo("1/2/2027"));
+            window.Close();
+        });
+    }
+
+    [Test]
+    public void TheCalendar_BlocksTheDaysOutsideMinAndMax_AndDimsThem()
+    {
+        OnWindowThread(() =>
+        {
+            ConfigDescription description = ConfigBuilder
+                .Create("anna", "range")
+                .Date("day", f =>
+                    f.Label("Day")
+                        .Min(new DateTime(2026, 12, 5))
+                        .Max(new DateTime(2026, 12, 20))
+                        .Default(new DateTime(2026, 12, 6))
+                )
+                .Build()
+                .Description;
+            ConfigFormViewModel form = FormLoader.Load(
+                description,
+                new ConfigStorage(new FakeVariableStore()).Read(description),
+                StartValues.Stored,
+                English,
+                () => { },
+                () => { }
+            );
+            var window = new ConfigWindow(form);
+            window.Show();
+            window.UpdateLayout();
+            DropDownBox box = Descendants<DropDownBox>(window).First();
+            box.IsOpen = true;
+            window.UpdateLayout();
+            var calendar = (System.Windows.Controls.Calendar)box.DropContent!;
+
+            var days = Descendants<CalendarDayButton>(calendar)
+                .Where(button => button.DataContext is DateTime)
+                .ToDictionary(button => (DateTime)button.DataContext, button => button);
+            CalendarDayButton blocked = days[new DateTime(2026, 12, 2)];
+            CalendarDayButton allowed = days[new DateTime(2026, 12, 10)];
+            string info =
+                $"blackouts={calendar.BlackoutDates.Count}, blocked: out={blocked.IsBlackedOut}, enabled={blocked.IsEnabled}, "
+                + $"opacity={blocked.Opacity}, allowed: out={allowed.IsBlackedOut}, opacity={allowed.Opacity}";
+
+            Assert.That(calendar.BlackoutDates.Count, Is.EqualTo(2), info);
+            Assert.That(blocked.IsBlackedOut, Is.True, info);
+            Assert.That(allowed.IsBlackedOut, Is.False, info);
+            Assert.That(blocked.Opacity, Is.LessThan(allowed.Opacity), info);
+            Assert.That(blocked.IsHitTestVisible, Is.False, info);
             window.Close();
         });
     }
