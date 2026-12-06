@@ -26,6 +26,9 @@ The library needs **Streamer.bot 1.0.7 or newer**.
 
 ## The config window
 
+[Showing the Config Window](Showing-the-Config-Window): open the window from an action with `ConfigUi.Show`, and the
+result that it returns.
+
 [Config Window](Config-Window): how the window looks, its errors, pages, marks, messages, keys and theme.
 
 [Saving and Conflicts](Saving-and-Conflicts): what saving writes, the dialog for unsaved changes, and the dialog for

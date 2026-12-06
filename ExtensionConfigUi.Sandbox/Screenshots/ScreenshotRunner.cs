@@ -22,6 +22,7 @@ using ExtensionConfigUi.Ui.Controls.Inputs;
 using ExtensionConfigUi.Ui.Support;
 using ExtensionConfigUi.Ui.Windows;
 using ExtensionConfigUi.ViewModels.Form;
+using ExtensionConfigUi.ViewModels.Library;
 using Wpf.Ui.Controls;
 
 namespace ExtensionConfigUi.Sandbox.Screenshots;
@@ -38,6 +39,9 @@ internal sealed class ScreenshotRunner
 
     // The space around the fields. The fields have a space of their own below them.
     private const double _padding = 16;
+
+    // The image of the message that a library is too old.
+    private const string _libraryTooOldImage = "Showing-the-Config-Window/library-too-old.png";
 
     // The time that the window and a pop-up need to show completely, including their animations.
     private static readonly TimeSpan _settleTime = TimeSpan.FromMilliseconds(500);
@@ -85,6 +89,31 @@ internal sealed class ScreenshotRunner
         {
             await TakeWindowAsync(imagePath, show);
             log.WriteLine(imagePath);
+        }
+
+        await TakeLibraryTooOldAsync(_libraryTooOldImage);
+        log.WriteLine(_libraryTooOldImage);
+    }
+
+    // The message that ConfigUi.Show shows instead of the config window, for the page "Showing the Config Window".
+    private async Task TakeLibraryTooOldAsync(string imagePath)
+    {
+        var window = new LibraryTooOldWindow(
+            new LibraryTooOldViewModel(new UiText(_culture), "0.5.0", "1.2.0"),
+            _dark ?? true
+        )
+        {
+            ShowActivated = false,
+        };
+        window.Show();
+        try
+        {
+            await SettleAsync();
+            Save(RenderWindow(window, (Brush)window.FindResource("ApplicationBackgroundBrush")), imagePath);
+        }
+        finally
+        {
+            window.Close();
         }
     }
 
