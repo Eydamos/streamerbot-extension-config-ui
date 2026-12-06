@@ -129,6 +129,23 @@ public class TemporalFieldViewModelTests
     }
 
     [Test]
+    public void Date_OffersTheRangeToTheCalendar_WithoutTheTimeOfDay()
+    {
+        var field = new DateFieldViewModel(
+            ExtensionConfigUi.Tests.Validation.Input.InputTestData.Date(
+                true,
+                new DateTime(2026, 12, 5, 8, 0, 0),
+                new DateTime(2026, 12, 20, 9, 0, 0)
+            ),
+            English
+        );
+
+        Assert.That(field.Min, Is.EqualTo(new DateTime(2026, 12, 5)));
+        Assert.That(field.Max, Is.EqualTo(new DateTime(2026, 12, 20)));
+        Assert.That(Date(null, required: false).Min, Is.Null);
+    }
+
+    [Test]
     public void Date_RequiredNeedsADay_ClearEmptiesIt()
     {
         Assert.That(Date(null).Validate()!.Code, Is.EqualTo(InputErrorCode.Required));

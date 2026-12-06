@@ -14,7 +14,7 @@
     >
         <inputs:DropDownBox.DropContent>
             <!-- The calendar is not in the tree of this control while it is in the pop-up, so a binding to Date finds no source. The code sets both. -->
-            <Calendar SelectedDatesChanged="OnDayChosen" />
+            <Calendar Loaded="OnCalendarLoaded" SelectedDatesChanged="OnDayChosen" />
         </inputs:DropDownBox.DropContent>
     </inputs:DropDownBox>
 </UserControl>

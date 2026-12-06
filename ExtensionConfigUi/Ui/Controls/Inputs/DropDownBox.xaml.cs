@@ -43,6 +43,7 @@ internal sealed partial class DropDownBox : UserControl
     public DropDownBox()
     {
         InitializeComponent();
+        PreviewKeyDown += OnEscape;
         Unloaded += (_, _) => StopWatchingTheWindow();
     }
 
@@ -71,6 +72,23 @@ internal sealed partial class DropDownBox : UserControl
     {
         get => GetValue(DropContentProperty);
         set => SetValue(DropContentProperty, value);
+    }
+
+    /// <summary>Closes the pop-up and gives the focus back to the closed field. For the keys and clicks in the pop-up.</summary>
+    public void Close()
+    {
+        IsOpen = false;
+        Toggle.Focus();
+    }
+
+    // Without this, Esc reaches the window, which closes as a whole while the pop-up stays open.
+    private void OnEscape(object sender, KeyEventArgs e)
+    {
+        if (IsOpen && e.Key == Key.Escape)
+        {
+            e.Handled = true;
+            Close();
+        }
     }
 
     private static void OnIsOpenChanged(DependencyObject box, DependencyPropertyChangedEventArgs e) =>
