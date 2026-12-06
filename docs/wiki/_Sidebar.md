@@ -13,6 +13,7 @@
     - [Duration](Duration)
 - [Pages and Groups](Pages-and-Groups)
 - [Localization](Localization)
+- [Showing the Config Window](Showing-the-Config-Window)
 - [Config Window](Config-Window)
 - [Saving and Conflicts](Saving-and-Conflicts)
 - [Validation](Validation)

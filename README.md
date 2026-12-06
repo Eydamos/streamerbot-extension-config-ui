@@ -37,6 +37,25 @@ Verify it with the [GitHub CLI](https://cli.github.com):
 gh attestation verify ExtensionConfigUi.dll --repo Eydamos/streamerbot-extension-config-ui
 ```
 
+## Usage
+
+In a C# action, add `ExtensionConfigUi.dll` on the **References** tab. Describe the config and show the window:
+
+```csharp
+using ExtensionConfigUi.Api;
+using ExtensionConfigUi.Api.Results;
+
+ConfigDefinition definition = ConfigBuilder
+    .Create("anna", "subathon")
+    .Text("greeting", f => f.Label("Greeting").Default("Welcome!"))
+    .Build();
+
+ConfigUiResult result = ConfigUi.Show(definition, CPH);
+```
+
+Read the saved values in any action with `new ConfigReader(CPH, "subathon", "anna")`. The
+[wiki](https://github.com/Eydamos/streamerbot-extension-config-ui/wiki) describes all of it.
+
 ## Documentation
 
 The documentation lives in the [wiki](https://github.com/Eydamos/streamerbot-extension-config-ui/wiki). Its source is
