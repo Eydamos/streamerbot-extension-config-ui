@@ -130,8 +130,26 @@ public class ConfigSessionSaveTests
         Assert.That(session.IsFinished, Is.False);
         FormNotice notice = form.Notices.Last();
         Assert.That(notice.Severity, Is.EqualTo(NoticeSeverity.Error));
-        Assert.That(notice.Text, Does.StartWith("Saving failed.").And.Contain("Saving the values failed"));
+        Assert.That(notice.Text, Does.StartWith("Saving failed.").And.Contain("Details: "));
+        Assert.That(
+            notice.Text,
+            Does.Not.Contain("Saving the values failed"),
+            "the words of the library are in the frame"
+        );
         Assert.That(store.Peek(SchemaName), Is.Null, "the schema was rolled back");
+    }
+
+    [Test]
+    public void Save_FormatBecameTooNewAfterOpening_ShowsATranslatedReason()
+    {
+        FakeVariableStore store = OurStore();
+        (ConfigSession session, ConfigFormViewModel form) = Opened(store, new FakeDialogs());
+        store.With(ValuesName, Values("9.0.0", "anna.demo"));
+
+        session.Save();
+
+        Assert.That(session.IsFinished, Is.False);
+        Assert.That(form.Notices.Last().Text, Does.Contain("The stored data needs a newer version of the library."));
     }
 
     [Test]

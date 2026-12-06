@@ -201,10 +201,7 @@ internal sealed class ScreenshotRunner
             dialogs.ShowBackupInfo(_subathonTimer.Name, VariableNames.Backup(_subathonTimer.Name))
         );
         yield return (folder + "save-failed.png", (_, form) =>
-            form.ShowSaveFailure(
-                "Saving the values failed: the host refused the variable.",
-                Array.Empty<ConfigWarning>()
-            )
+            form.ShowSaveFailure("The host refused the variable.", Array.Empty<ConfigWarning>())
         );
     }
 

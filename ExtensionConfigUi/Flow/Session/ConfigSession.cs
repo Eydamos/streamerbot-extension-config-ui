@@ -179,7 +179,9 @@ internal sealed class ConfigSession
         if (result.Status != WriteStatus.Written)
         {
             _lastFailure = result.Message!;
-            form.ShowSaveFailure(_lastFailure, result.Warnings);
+
+            // The user reads the reason in the language of the window. Only the text of the host stays as it is.
+            form.ShowSaveFailure(result.HostError ?? _text.Get(NoticeKeys.SaveFailedLibraryTooOld), result.Warnings);
             return;
         }
 

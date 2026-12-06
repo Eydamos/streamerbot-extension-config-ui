@@ -31,7 +31,8 @@
     <data name="notice.owner.unknown" xml:space="preserve"><value>The variable "{0}" has content of an unknown origin, not of "{1}".</value></data>
     <data name="notice.version.updated" xml:space="preserve"><value>The configuration was updated to version {0}. Please check new fields.</value></data>
     <data name="notice.version.major" xml:space="preserve"><value>The configuration has changed fundamentally (version {0}). Please check all values carefully.</value></data>
-    <data name="notice.save.failed" xml:space="preserve"><value>Saving failed. The window stays open, so you can try again. {0}</value></data>
+    <data name="notice.save.failed" xml:space="preserve"><value>Saving failed. The window stays open, so you can try again. Details: {0}</value></data>
+    <data name="notice.save.too_old" xml:space="preserve"><value>The stored data needs a newer version of the library.</value></data>
     <data name="control.search" xml:space="preserve"><value>Search</value></data>
     <data name="control.unit.days" xml:space="preserve"><value>Days</value></data>
     <data name="control.unit.hours" xml:space="preserve"><value>Hours</value></data>
