@@ -39,13 +39,7 @@ internal sealed class TextFieldViewModel : FieldViewModel
     }
 
     /// <summary>Empties an optional text. The window shows the button in a multiline text, where the text can be long.</summary>
-    public override void Clear()
-    {
-        if (!Required)
-        {
-            Value = string.Empty;
-        }
-    }
+    public override void Clear() => Value = string.Empty;
 
     protected override string InputSignature => _value;
 

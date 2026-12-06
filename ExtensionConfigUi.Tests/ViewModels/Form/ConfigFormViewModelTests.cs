@@ -268,7 +268,8 @@ public class ConfigFormViewModelTests
         var stranger = new PageViewModel(
             ExtensionConfigUi.Tests.Model.ModelTestData.Page("x"),
             English,
-            new List<NodeViewModel>()
+            new List<NodeViewModel>(),
+            new PageSelection()
         );
 
         form.SelectedPage = stranger;

@@ -20,6 +20,7 @@ namespace ExtensionConfigUi.ViewModels.Fields;
 internal abstract class FieldViewModel : NodeViewModel
 {
     private InputError? _error;
+    private object? _state;
     private bool _isActive = true;
     private readonly ChangeTracker _changes;
     private ICommand? _clearCommand;
@@ -70,10 +71,10 @@ internal abstract class FieldViewModel : NodeViewModel
     public string? ErrorText => Error is null ? null : InputErrorText.Of(Texts, Error);
 
     /// <summary>The user changed the field after the window opened. Changing it and changing it back is no change.</summary>
-    public bool HasChangesSinceOpen => _changes.HasChangesSinceOpen(CurrentState());
+    public bool HasChangesSinceOpen => _changes.HasChangesSinceOpen(_state);
 
     /// <summary>The field differs from the stored value. Without a stored value every field differs.</summary>
-    public bool DiffersFromStored => _changes.DiffersFromStored(CurrentState());
+    public bool DiffersFromStored => _changes.DiffersFromStored(_state);
 
     /// <summary>The window shows a button that empties the field. Only an optional field has it, a required field must keep a value.</summary>
     public bool CanClear => !Required;
@@ -82,7 +83,7 @@ internal abstract class FieldViewModel : NodeViewModel
     public string ClearText => Texts.Get(ControlKeys.ClearButton);
 
     /// <summary>Empties the field. The button of <see cref="CanClear"/> runs it.</summary>
-    public ICommand ClearCommand => _clearCommand ??= new RelayCommand(Clear);
+    public ICommand ClearCommand => _clearCommand ??= new RelayCommand(ClearIfAllowed);
 
     /// <summary>The value at the time the window opened, or <c>null</c> if the field was empty or not valid.</summary>
     public object? OpenValue { get; private set; }
@@ -103,6 +104,15 @@ internal abstract class FieldViewModel : NodeViewModel
         return true;
     }
 
+    // A required field keeps its value, whatever calls the command.
+    private void ClearIfAllowed()
+    {
+        if (CanClear)
+        {
+            Clear();
+        }
+    }
+
     /// <summary>Empties the field. A type of field that cannot be empty (text, bool, multiple choice) does nothing.</summary>
     public virtual void Clear() { }
 
@@ -114,9 +124,10 @@ internal abstract class FieldViewModel : NodeViewModel
     public void Load(object? value)
     {
         LoadInput(value);
-        _changes.Open(CurrentState());
-        OpenValue = FindInputProblem() is null ? ReadValue() : null;
-        if (CheckInput() is { Code: not InputErrorCode.Required })
+        (object? state, InputError? error) = Evaluate();
+        _changes.Open(state);
+        OpenValue = state is InvalidInput ? null : state;
+        if (error is { Code: not InputErrorCode.Required })
         {
             IsTouched = true;
         }
@@ -166,14 +177,23 @@ internal abstract class FieldViewModel : NodeViewModel
     /// <summary>Tells if two values of the field are equal. A field whose value is a list compares the items.</summary>
     protected virtual bool SameState(object? first, object? second) => Equals(first, second);
 
-    private InputError? CheckInput() => FindInputProblem() ?? InputRules.Check(Node, ReadValue());
+    // The state of the input and its error, read once: an input that is no value has its signature as its state.
+    private (object? State, InputError? Error) Evaluate()
+    {
+        InputError? problem = FindInputProblem();
+        if (problem is not null)
+        {
+            return (new InvalidInput(InputSignature), problem);
+        }
 
-    private object? CurrentState() => FindInputProblem() is null ? ReadValue() : new InvalidInput(InputSignature);
+        object? value = ReadValue();
+        return (value, InputRules.Check(Node, value));
+    }
 
     /// <summary>Checks the input again and reports what changed. The field calls this after every change of its input.</summary>
     protected void Refresh()
     {
-        _error = CheckInput();
+        (_state, _error) = Evaluate();
         HasError = Error is not null;
         HasNew = _changes.IsNew;
         HasChanged = _changes.HasStored && DiffersFromStored;

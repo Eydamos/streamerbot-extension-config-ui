@@ -14,8 +14,6 @@ namespace ExtensionConfigUi.ViewModels.Structure;
 /// </summary>
 internal sealed class GroupViewModel : ContainerViewModel
 {
-    private bool _isExpanded;
-
     public GroupViewModel(
         GroupNode node,
         UiText text,
@@ -26,7 +24,7 @@ internal sealed class GroupViewModel : ContainerViewModel
     {
         Title = node.Title.Resolve(text.Culture);
         Help = node.Help?.Resolve(text.Culture);
-        _isExpanded = node.Expanded;
+        IsExpanded = node.Expanded;
         Switch = groupSwitch;
         Fields = Guard.NotNull(fields, nameof(fields));
         if (groupSwitch is not null)
@@ -45,12 +43,6 @@ internal sealed class GroupViewModel : ContainerViewModel
     public BoolFieldViewModel? Switch { get; }
 
     public IReadOnlyList<FieldViewModel> Fields { get; }
-
-    public bool IsExpanded
-    {
-        get => _isExpanded;
-        set => Set(ref _isExpanded, value);
-    }
 
     // Turns the fields on or off to match the switch. The values of the fields are loaded before the group is made.
     private void UpdateActivity()

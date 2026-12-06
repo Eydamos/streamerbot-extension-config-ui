@@ -53,16 +53,15 @@ internal sealed class WindowScreen : IConfigScreen
     {
         switch (result)
         {
-            case { Status: ConfigUiStatus.LibraryTooOld }:
-                ShowOwned(
-                    new LibraryTooOldWindow(
-                        new LibraryTooOldViewModel(text, result.InstalledVersion!, result.RequiredVersion!),
-                        _dark
-                    )
-                );
+            case {
+                Status: ConfigUiStatus.LibraryTooOld,
+                InstalledVersion: { } installed,
+                RequiredVersion: { } required
+            }:
+                ShowOwned(new LibraryTooOldWindow(new LibraryTooOldViewModel(text, installed, required), _dark));
                 break;
-            case { Status: ConfigUiStatus.Failed }:
-                ShowOwned(new ConfigErrorWindow(new ConfigErrorViewModel(text, result.Message!), _dark));
+            case { Status: ConfigUiStatus.Failed, Message: { } message }:
+                ShowOwned(new ConfigErrorWindow(new ConfigErrorViewModel(text, message), _dark));
                 break;
         }
     }

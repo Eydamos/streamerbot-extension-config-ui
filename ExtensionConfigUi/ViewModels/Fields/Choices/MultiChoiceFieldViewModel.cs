@@ -16,6 +16,7 @@ internal sealed class MultiChoiceFieldViewModel : FieldViewModel
 
     private readonly int? _maxSelected;
     private string _searchText = string.Empty;
+    private bool _isSettingChosen;
 
     public MultiChoiceFieldViewModel(MultiChoiceFieldNode node, UiText text)
         : base(node, text)
@@ -70,16 +71,7 @@ internal sealed class MultiChoiceFieldViewModel : FieldViewModel
     }
 
     /// <summary>Unchooses all options of an optional multiple choice.</summary>
-    public override void Clear()
-    {
-        if (!Required)
-        {
-            foreach (OptionViewModel option in Options)
-            {
-                option.IsSelected = false;
-            }
-        }
-    }
+    public override void Clear() => SetChosen(Array.Empty<string>());
 
     protected override bool SameState(object? first, object? second) =>
         first is IReadOnlyList<string> firstList && second is IReadOnlyList<string> secondList
@@ -95,25 +87,41 @@ internal sealed class MultiChoiceFieldViewModel : FieldViewModel
         return chosen.Count == 0 ? null : chosen;
     }
 
-    protected override void LoadInput(object? value)
-    {
-        IReadOnlyList<string> chosen = (IReadOnlyList<string>?)value ?? new List<string>();
-        foreach (OptionViewModel option in Options)
-        {
-            option.IsSelected = chosen.Contains(option.Value);
-        }
-    }
+    protected override void LoadInput(object? value) =>
+        SetChosen((IReadOnlyList<string>?)value ?? Array.Empty<string>());
 
     private List<string> ChosenValues() =>
         Options.Where(option => option.IsSelected).Select(option => option.Value).ToList();
 
-    private void OnOptionChanged(object? sender, PropertyChangedEventArgs e)
+    // Chooses the options in one step: the dependent state and the check run once, not after each option.
+    private void SetChosen(IReadOnlyList<string> chosen)
     {
-        if (e.PropertyName != nameof(OptionViewModel.IsSelected))
+        _isSettingChosen = true;
+        try
         {
-            return;
+            foreach (OptionViewModel option in Options)
+            {
+                option.IsSelected = chosen.Contains(option.Value);
+            }
+        }
+        finally
+        {
+            _isSettingChosen = false;
         }
 
+        OnChosenChanged();
+    }
+
+    private void OnOptionChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == nameof(OptionViewModel.IsSelected) && !_isSettingChosen)
+        {
+            OnChosenChanged();
+        }
+    }
+
+    private void OnChosenChanged()
+    {
         // At the maximum, the options that are not chosen cannot be chosen any more.
         bool isFull = _maxSelected.HasValue && Options.Count(option => option.IsSelected) >= _maxSelected.Value;
         foreach (OptionViewModel option in Options)
