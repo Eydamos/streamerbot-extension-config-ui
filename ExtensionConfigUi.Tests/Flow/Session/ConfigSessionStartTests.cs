@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using ExtensionConfigUi.Api;
+using ExtensionConfigUi.Api.Results;
 using ExtensionConfigUi.Flow.Dialogs;
 using ExtensionConfigUi.Flow.Session;
 using ExtensionConfigUi.Model.Containers;
@@ -27,12 +28,12 @@ public class ConfigSessionStartTests
     {
         var dialogs = new FakeDialogs();
         ConfigSession session = NewSession(new FakeVariableStore().FailGet(ValuesName));
-        List<SessionOutcome?> finished = RecordFinished(session);
+        List<ConfigUiResult?> finished = RecordFinished(session);
 
         session.Prepare();
 
         Assert.That(session.IsFinished, Is.True);
-        Assert.That(session.Outcome!.Status, Is.EqualTo(SessionStatus.Failed));
+        Assert.That(session.Outcome!.Status, Is.EqualTo(ConfigUiStatus.Failed));
         Assert.That(session.Outcome.Message, Does.StartWith("Reading the stored config failed"));
         Assert.That(finished, Has.Count.EqualTo(1));
         Assert.That(session.Start(dialogs), Is.Null);
@@ -49,7 +50,7 @@ public class ConfigSessionStartTests
 
         session.Prepare();
 
-        Assert.That(session.Outcome!.Status, Is.EqualTo(SessionStatus.LibraryTooOld));
+        Assert.That(session.Outcome!.Status, Is.EqualTo(ConfigUiStatus.LibraryTooOld));
         Assert.That(session.Outcome.RequiredVersion, Is.EqualTo("format 2.1.0"));
         Assert.That(session.Outcome.Message, Is.EqualTo(StorageMessages.LibraryTooOld));
         Assert.That(dialogs.Conflicts, Is.Empty);
@@ -70,7 +71,7 @@ public class ConfigSessionStartTests
 
         session.Prepare();
 
-        Assert.That(session.Outcome!.Status, Is.EqualTo(SessionStatus.LibraryTooOld));
+        Assert.That(session.Outcome!.Status, Is.EqualTo(ConfigUiStatus.LibraryTooOld));
         Assert.That(session.Outcome.InstalledVersion, Is.EqualTo("0.4.0"));
         Assert.That(session.Outcome.RequiredVersion, Is.EqualTo("1.2.0"));
         Assert.That(
@@ -146,7 +147,7 @@ public class ConfigSessionStartTests
         Assert.That(view.CanKeep, Is.True);
         Assert.That(view.Title, Is.EqualTo("Demo"));
         Assert.That(
-            view.Conflicts.Select(conflict => (conflict.VariableName, conflict.StoredAuthor, conflict.NewAuthor)),
+            view.Conflicts.Select(conflict => (conflict.Variable, conflict.StoredAuthor, conflict.NewAuthor)),
             Is.EqualTo(new[] { (ValuesName, (string?)"bob.other", OwnerId) })
         );
     }
@@ -196,14 +197,14 @@ public class ConfigSessionStartTests
         FakeVariableStore store = ForeignStore();
         FakeDialogs dialogs = new FakeDialogs().AnswerConflict(ConflictAnswer.Cancel);
         ConfigSession session = NewSession(store);
-        List<SessionOutcome?> finished = RecordFinished(session);
+        List<ConfigUiResult?> finished = RecordFinished(session);
         session.Prepare();
 
         ConfigFormViewModel? form = session.Start(dialogs);
 
         Assert.That(form, Is.Null);
         Assert.That(finished, Has.Count.EqualTo(1));
-        Assert.That(session.Outcome!.Status, Is.EqualTo(SessionStatus.Conflict));
+        Assert.That(session.Outcome!.Status, Is.EqualTo(ConfigUiStatus.Conflict));
         Assert.That(session.Outcome.Message, Is.EqualTo(StorageMessages.Conflict));
         Assert.That(session.Outcome.Conflicts.Single().StoredAuthor, Is.EqualTo("bob.other"));
         Assert.That(store.Writes(), Is.Empty);
@@ -218,7 +219,7 @@ public class ConfigSessionStartTests
         session.Prepare();
 
         Assert.That(session.Start(dialogs), Is.Null);
-        Assert.That(session.Outcome!.Status, Is.EqualTo(SessionStatus.Conflict));
+        Assert.That(session.Outcome!.Status, Is.EqualTo(ConfigUiStatus.Conflict));
     }
 
     [Test]

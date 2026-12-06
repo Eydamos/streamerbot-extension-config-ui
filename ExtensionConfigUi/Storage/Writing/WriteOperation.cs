@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using ExtensionConfigUi.Api;
+using ExtensionConfigUi.Api.Results;
 using ExtensionConfigUi.Internal;
 using ExtensionConfigUi.Json.Schema;
 using ExtensionConfigUi.Json.Values;
@@ -53,7 +54,7 @@ internal sealed class WriteOperation
 
         if (report.HasConflict && _resolution == ConflictResolution.None)
         {
-            return WriteResult.Conflicted(ConflictInfo.ListOf(report));
+            return WriteResult.Conflicted(ConfigConflict.ListOf(report));
         }
 
         // Both texts exist before the first write, so a serialization error changes nothing.

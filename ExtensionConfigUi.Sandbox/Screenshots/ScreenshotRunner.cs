@@ -11,6 +11,7 @@ using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Threading;
 using ExtensionConfigUi.Api;
+using ExtensionConfigUi.Api.Results;
 using ExtensionConfigUi.Flow.Dialogs;
 using ExtensionConfigUi.Internal;
 using ExtensionConfigUi.Model.Containers;
@@ -208,7 +209,7 @@ internal sealed class ScreenshotRunner
     private static ConflictView Conflict(string? storedAuthor, bool canKeep) =>
         new(
             TitleCase.Of(_subathonTimer, English),
-            new[] { new ConflictInfo(_subathonTimer.Name, storedAuthor, _subathonTimer.OwnerId) },
+            new[] { new ConfigConflict(_subathonTimer.Name, storedAuthor, _subathonTimer.OwnerId) },
             canKeep
         );
 
