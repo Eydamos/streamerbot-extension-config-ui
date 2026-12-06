@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Linq;
+using System.Runtime.CompilerServices;
 using System.Windows.Input;
 using ExtensionConfigUi.Internal;
 using ExtensionConfigUi.Model.Fields;
@@ -188,6 +189,18 @@ internal abstract class FieldViewModel : NodeViewModel
 
         object? value = ReadValue();
         return (value, InputRules.Check(Node, value));
+    }
+
+    /// <summary>Sets an input and checks it again if it changed. A field uses it in the setter of each input.</summary>
+    protected bool SetInput<T>(ref T field, T value, [CallerMemberName] string? propertyName = null)
+    {
+        if (!Set(ref field, value, propertyName))
+        {
+            return false;
+        }
+
+        Refresh();
+        return true;
     }
 
     /// <summary>Checks the input again and reports what changed. The field calls this after every change of its input.</summary>
