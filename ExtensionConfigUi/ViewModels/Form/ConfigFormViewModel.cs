@@ -27,13 +27,11 @@ internal sealed class ConfigFormViewModel : ObservableObject
     private readonly ConfigDescription _description;
     private readonly UiText _text;
 
-    // The notices of the last failed save. A new failure replaces them, so the info bar does not repeat itself.
-    private readonly List<FormNotice> _saveFailureNotices = new();
-    private readonly Dictionary<FieldViewModel, (PageViewModel? Page, GroupViewModel? Group)> _places = new();
+    // How many notices at the end of the list belong to the last failed save. A new failure replaces them, so the info bar does
+    // not repeat itself.
+    private int _saveFailureCount;
 
-    // The folder of each page, or null for a page at the top.
-    private readonly Dictionary<PageViewModel, PageViewModel?> _folders = new();
-    private readonly PageSelection _selection;
+    private readonly FormNavigation _navigation;
 
     public ConfigFormViewModel(
         ConfigDescription description,
@@ -42,11 +40,11 @@ internal sealed class ConfigFormViewModel : ObservableObject
         IReadOnlyList<FieldViewModel> fields,
         Action onSave,
         Action onCancel,
-        PageSelection? selection = null
+        FormNavigation navigation
     )
     {
-        _selection = selection ?? new PageSelection();
-        _selection.Changed += OnSelectionChanged;
+        _navigation = Guard.NotNull(navigation, nameof(navigation));
+        navigation.Selection.Changed += (_, _) => Raise(nameof(SelectedPage));
         _description = Guard.NotNull(description, nameof(description));
         Roots = Guard.NotNull(roots, nameof(roots));
         Pages = roots.OfType<PageViewModel>().ToList();
@@ -57,11 +55,6 @@ internal sealed class ConfigFormViewModel : ObservableObject
         Title = TitleCase.Of(description, text.Culture);
         SaveCommand = new RelayCommand(Guard.NotNull(onSave, nameof(onSave)));
         CancelCommand = new RelayCommand(Guard.NotNull(onCancel, nameof(onCancel)));
-        foreach (NodeViewModel root in roots)
-        {
-            Index(root, null, null);
-        }
-
         foreach (FieldViewModel field in fields)
         {
             field.PropertyChanged += OnFieldChanged;
@@ -92,8 +85,8 @@ internal sealed class ConfigFormViewModel : ObservableObject
     /// </summary>
     public PageViewModel? SelectedPage
     {
-        get => _selection.Selected;
-        set => _selection.Select(value);
+        get => _navigation.Selection.Selected;
+        set => _navigation.Selection.Select(value);
     }
 
     /// <summary>The messages in the info bar: warnings of reading, notes about the version and errors of saving.</summary>
@@ -138,20 +131,19 @@ internal sealed class ConfigFormViewModel : ObservableObject
     /// </summary>
     public void ShowSaveFailure(string reason, IEnumerable<ConfigWarning> warnings)
     {
-        foreach (FormNotice old in _saveFailureNotices)
+        for (; _saveFailureCount > 0; _saveFailureCount--)
         {
-            Notices.Remove(old);
+            Notices.RemoveAt(Notices.Count - 1);
         }
 
-        _saveFailureNotices.Clear();
-        _saveFailureNotices.Add(new FormNotice(NoticeSeverity.Error, _text.Get(NoticeKeys.SaveFailed, reason)));
-        _saveFailureNotices.AddRange(
-            warnings.Select(warning => NoticeBuilder.FromWarning(warning, _description, _text))
-        );
-        foreach (FormNotice notice in _saveFailureNotices)
+        var failure = new List<FormNotice> { new(NoticeSeverity.Error, _text.Get(NoticeKeys.SaveFailed, reason)) };
+        failure.AddRange(warnings.Select(warning => NoticeBuilder.FromWarning(warning, _description, _text)));
+        foreach (FormNotice notice in failure)
         {
             Notices.Add(notice);
         }
+
+        _saveFailureCount = failure.Count;
     }
 
     /// <summary>
@@ -173,16 +165,7 @@ internal sealed class ConfigFormViewModel : ObservableObject
             pairs.Add(new KeyValuePair<string, object?>(field.Key, value));
         }
 
-        var built = new ConfigValues(_description, pairs);
-
-        // The last check, on the values themselves. The fields found no error, so this never fails, unless a field and its
-        // rules disagree.
-        if (FormRules.CheckAll(_description, built).Count > 0)
-        {
-            return false;
-        }
-
-        values = built;
+        values = new ConfigValues(_description, pairs);
         return true;
     }
 
@@ -193,111 +176,13 @@ internal sealed class ConfigFormViewModel : ObservableObject
     public void SelectStartPage(IReadOnlyCollection<string> fieldKeysWithWarning)
     {
         Guard.NotNull(fieldKeysWithWarning, nameof(fieldKeysWithWarning));
-        FieldViewModel? target = Fields.FirstOrDefault(field =>
-            field.Error is not null || fieldKeysWithWarning.Contains(field.Key)
+        _navigation.SelectStartPage(
+            Fields.FirstOrDefault(field => field.Error is not null || fieldKeysWithWarning.Contains(field.Key))
         );
-        if (target is not null)
-        {
-            Reveal(target);
-            return;
-        }
-
-        SelectedPage = FirstLeafPage(Roots);
     }
 
     /// <summary>Shows a field: selects its page and opens its group.</summary>
-    public void Reveal(FieldViewModel field)
-    {
-        if (
-            !_places.TryGetValue(
-                Guard.NotNull(field, nameof(field)),
-                out (PageViewModel? Page, GroupViewModel? Group) place
-            )
-        )
-        {
-            return;
-        }
-
-        if (place.Page is not null)
-        {
-            SelectedPage = place.Page;
-        }
-
-        if (place.Group is not null)
-        {
-            place.Group.IsExpanded = true;
-        }
-    }
-
-    private static PageViewModel? FirstLeafPage(IEnumerable<NodeViewModel> nodes)
-    {
-        foreach (PageViewModel page in nodes.OfType<PageViewModel>())
-        {
-            PageViewModel? leaf = page.IsFolder ? FirstLeafPage(page.Children) : page;
-            if (leaf is not null)
-            {
-                return leaf;
-            }
-        }
-
-        return null;
-    }
-
-    private void Show(PageViewModel page)
-    {
-        if (page.IsFolder)
-        {
-            page.IsExpanded = true;
-        }
-
-        for (PageViewModel? folder = FolderOf(page); folder is not null; folder = FolderOf(folder))
-        {
-            folder.IsExpanded = true;
-        }
-    }
-
-    private PageViewModel? FolderOf(PageViewModel page) =>
-        _folders.TryGetValue(page, out PageViewModel? folder) ? folder : null;
-
-    private void Index(NodeViewModel node, PageViewModel? page, GroupViewModel? group)
-    {
-        switch (node)
-        {
-            case PageViewModel pageNode:
-                _folders[pageNode] = page;
-                foreach (NodeViewModel child in pageNode.Children)
-                {
-                    Index(child, pageNode, null);
-                }
-
-                break;
-            case GroupViewModel groupNode:
-                if (groupNode.Switch is not null)
-                {
-                    _places[groupNode.Switch] = (page, null);
-                }
-
-                foreach (FieldViewModel field in groupNode.Fields)
-                {
-                    _places[field] = (page, groupNode);
-                }
-
-                break;
-            case FieldViewModel field:
-                _places[field] = (page, group);
-                break;
-        }
-    }
-
-    // The form, the navigation or a card of a folder selected a page.
-    private void OnSelectionChanged(object? sender, EventArgs e)
-    {
-        Raise(nameof(SelectedPage));
-        if (_selection.Selected is { } page)
-        {
-            Show(page);
-        }
-    }
+    public void Reveal(FieldViewModel field) => _navigation.Reveal(field);
 
     private void OnFieldChanged(object? sender, PropertyChangedEventArgs e)
     {

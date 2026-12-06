@@ -31,15 +31,10 @@ public static class ConfigUi
         // Only ShowRunner runs on the window thread, because it catches its errors: an exception there ends Streamer.bot.
         ConfigDescription description = definition.Description;
         var text = UiText.ForWindowsUiCulture();
-        IntPtr owner = MainWindowFinder.Find();
-        if (owner == IntPtr.Zero)
-        {
-            WarningLog.Write(store, ShowMessages.MainWindowNotFound);
-        }
-
-        var screen = new WindowScreen(dark: null, owner);
+        var screen = WindowScreen.ForHost(message => WarningLog.Write(store, message));
         using var resolver = new HostAssemblyResolver();
         return WindowThread.Run(() => ShowRunner.Run(description, store, screen, text))
+            // The thread ended without a result, for example after an abort.
             ?? ShowRunner.Failed(store, ShowMessages.ClosedWithoutResult);
     }
 }

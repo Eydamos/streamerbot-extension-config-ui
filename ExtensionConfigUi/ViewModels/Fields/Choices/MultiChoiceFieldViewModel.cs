@@ -81,6 +81,11 @@ internal sealed class MultiChoiceFieldViewModel : FieldViewModel
         }
     }
 
+    protected override bool SameState(object? first, object? second) =>
+        first is IReadOnlyList<string> firstList && second is IReadOnlyList<string> secondList
+            ? firstList.SequenceEqual(secondList)
+            : base.SameState(first, second);
+
     protected override string InputSignature => string.Join("\n", ChosenValues());
 
     // Nothing chosen is an empty value (null), like in the stored values.

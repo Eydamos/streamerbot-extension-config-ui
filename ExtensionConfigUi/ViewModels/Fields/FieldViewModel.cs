@@ -21,15 +21,13 @@ internal abstract class FieldViewModel : NodeViewModel
 {
     private InputError? _error;
     private bool _isActive = true;
-    private bool _isTouched;
-    private StoredBaseline? _baseline;
-    private object? _openState;
-    private object? _openValue;
+    private readonly ChangeTracker _changes;
     private ICommand? _clearCommand;
 
     protected FieldViewModel(FieldNode node, UiText text)
         : base(Guard.NotNull(node, nameof(node)).Key, text)
     {
+        _changes = new ChangeTracker(SameState);
         Node = node;
         Texts = Guard.NotNull(text, nameof(text));
         Label = node.Label.Resolve(text.Culture);
@@ -63,23 +61,19 @@ internal abstract class FieldViewModel : NodeViewModel
         }
     }
 
-    /// <summary>True if the field is missing in the stored values, because it was added after they were saved.</summary>
-    public bool IsNew => _baseline?.IsNew ?? false;
-
     /// <summary>True after the user left the field, or after the user tried to save. Only then the field shows its error.</summary>
-    public bool IsTouched => _isTouched;
+    public bool IsTouched { get; private set; }
 
     /// <summary>The error that the window shows at the field, or <c>null</c>.</summary>
-    public InputError? Error => _isTouched && _isActive ? _error : null;
+    public InputError? Error => IsTouched && _isActive ? _error : null;
 
     public string? ErrorText => Error is null ? null : InputErrorText.Of(Texts, Error);
 
     /// <summary>The user changed the field after the window opened. Changing it and changing it back is no change.</summary>
-    public bool HasChangesSinceOpen => !StateEquals(CurrentState(), _openState);
+    public bool HasChangesSinceOpen => _changes.HasChangesSinceOpen(CurrentState());
 
     /// <summary>The field differs from the stored value. Without a stored value every field differs.</summary>
-    public bool DiffersFromStored =>
-        _baseline is null || _baseline.WasReplaced || !StateEquals(CurrentState(), _baseline.Value);
+    public bool DiffersFromStored => _changes.DiffersFromStored(CurrentState());
 
     /// <summary>The window shows a button that empties the field. Only an optional field has it, a required field must keep a value.</summary>
     public bool CanClear => !Required;
@@ -91,7 +85,7 @@ internal abstract class FieldViewModel : NodeViewModel
     public ICommand ClearCommand => _clearCommand ??= new RelayCommand(Clear);
 
     /// <summary>The value at the time the window opened, or <c>null</c> if the field was empty or not valid.</summary>
-    public object? OpenValue => _openValue;
+    public object? OpenValue { get; private set; }
 
     /// <summary>
     /// The value in the type of <c>ConfigValues</c>, or <c>false</c> if the input is not a value (for example a text that is no
@@ -120,11 +114,11 @@ internal abstract class FieldViewModel : NodeViewModel
     public void Load(object? value)
     {
         LoadInput(value);
-        _openState = CurrentState();
-        _openValue = FindInputProblem() is null ? ReadValue() : null;
+        _changes.Open(CurrentState());
+        OpenValue = FindInputProblem() is null ? ReadValue() : null;
         if (CheckInput() is { Code: not InputErrorCode.Required })
         {
-            _isTouched = true;
+            IsTouched = true;
         }
 
         Refresh();
@@ -136,14 +130,14 @@ internal abstract class FieldViewModel : NodeViewModel
     /// </summary>
     public void SetBaseline(StoredBaseline? baseline)
     {
-        _baseline = baseline;
+        _changes.Store(baseline);
         Refresh();
     }
 
     /// <summary>Marks the field as touched, so it shows its error. The user has left it, or tried to save.</summary>
     public void Touch()
     {
-        _isTouched = true;
+        IsTouched = true;
         OnTouched();
         Refresh();
     }
@@ -169,6 +163,9 @@ internal abstract class FieldViewModel : NodeViewModel
     /// <summary>Called when the field is touched. A field can show its value in the normal form now.</summary>
     protected virtual void OnTouched() { }
 
+    /// <summary>Tells if two values of the field are equal. A field whose value is a list compares the items.</summary>
+    protected virtual bool SameState(object? first, object? second) => Equals(first, second);
+
     private InputError? CheckInput() => FindInputProblem() ?? InputRules.Check(Node, ReadValue());
 
     private object? CurrentState() => FindInputProblem() is null ? ReadValue() : new InvalidInput(InputSignature);
@@ -178,22 +175,16 @@ internal abstract class FieldViewModel : NodeViewModel
     {
         _error = CheckInput();
         HasError = Error is not null;
-        HasNew = IsNew;
-        HasChanged = _baseline is not null && DiffersFromStored;
+        HasNew = _changes.IsNew;
+        HasChanged = _changes.HasStored && DiffersFromStored;
         Raise(
             nameof(Error),
             nameof(ErrorText),
-            nameof(IsNew),
             nameof(IsTouched),
             nameof(HasChangesSinceOpen),
             nameof(DiffersFromStored)
         );
     }
-
-    private static bool StateEquals(object? first, object? second) =>
-        first is IReadOnlyList<string> firstList && second is IReadOnlyList<string> secondList
-            ? firstList.SequenceEqual(secondList)
-            : Equals(first, second);
 
     private sealed record InvalidInput(string Signature);
 }

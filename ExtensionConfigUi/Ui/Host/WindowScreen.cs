@@ -27,26 +27,42 @@ internal sealed class WindowScreen : IConfigScreen
         _owner = owner;
     }
 
+    /// <summary>
+    /// The screen for the windows of Streamer.bot: the main window is the owner. If it is not found, the windows open alone and
+    /// <paramref name="warn"/> gets the warning.
+    /// </summary>
+    public static WindowScreen ForHost(Action<string> warn)
+    {
+        IntPtr owner = MainWindowFinder.Find();
+        if (owner == IntPtr.Zero)
+        {
+            warn(ShowMessages.MainWindowNotFound);
+        }
+
+        return new WindowScreen(dark: null, owner);
+    }
+
     public void Show(ConfigSession session, UiText text)
     {
-        ConfigUiResult? outcome = session.Outcome;
-        switch (outcome?.Status)
+        var window = new ConfigWindow(_dark);
+        window.Open(session, text);
+        ShowOwned(window);
+    }
+
+    public void ShowEnded(ConfigUiResult result, UiText text)
+    {
+        switch (result)
         {
-            case null:
-                var window = new ConfigWindow(_dark);
-                window.Open(session, text);
-                ShowOwned(window);
-                break;
-            case ConfigUiStatus.LibraryTooOld:
+            case { Status: ConfigUiStatus.LibraryTooOld }:
                 ShowOwned(
                     new LibraryTooOldWindow(
-                        new LibraryTooOldViewModel(text, outcome!.InstalledVersion!, outcome.RequiredVersion!),
+                        new LibraryTooOldViewModel(text, result.InstalledVersion!, result.RequiredVersion!),
                         _dark
                     )
                 );
                 break;
-            case ConfigUiStatus.Failed:
-                ShowOwned(new ConfigErrorWindow(new ConfigErrorViewModel(text, outcome!.Message!), _dark));
+            case { Status: ConfigUiStatus.Failed }:
+                ShowOwned(new ConfigErrorWindow(new ConfigErrorViewModel(text, result.Message!), _dark));
                 break;
         }
     }
@@ -62,7 +78,8 @@ internal sealed class WindowScreen : IConfigScreen
         new WindowInteropHelper(window).Owner = _owner;
         using var hostLock = new HostWindowLock(_owner);
 
-        // Windows activates the owner when the dialog closes, but only if the owner is enabled by then.
+        // Windows activates the owner when the dialog closes, but only if the owner is enabled by then. The lock does nothing if
+        // the using statement disposes it a second time.
         window.Closing += (_, e) =>
         {
             if (!e.Cancel)

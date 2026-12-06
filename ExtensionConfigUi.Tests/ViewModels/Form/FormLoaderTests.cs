@@ -103,9 +103,9 @@ public class FormLoaderTests
     {
         ConfigFormViewModel form = Load(Stored("\"greeting\":\"Hi\""));
 
-        Assert.That(Field<FieldViewModel>(form, "count").IsNew, Is.True);
         Assert.That(Field<FieldViewModel>(form, "count").HasNew, Is.True);
-        Assert.That(Field<FieldViewModel>(form, "greeting").IsNew, Is.False);
+        Assert.That(Field<FieldViewModel>(form, "count").HasNew, Is.True);
+        Assert.That(Field<FieldViewModel>(form, "greeting").HasNew, Is.False);
     }
 
     [Test]

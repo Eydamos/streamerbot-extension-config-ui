@@ -94,7 +94,6 @@ public class ConfigWindowSmokeTests
             FakeVariableStore store = ForeignStore();
             var window = new ConfigWindow(dark: null);
             ConfigSession session = NewSession(store);
-            session.Prepare();
             window.Open(session, English);
             Press(window, "Keep values");
 

@@ -67,7 +67,6 @@ public class StructureViewModelTests
         TextFieldViewModel field = Text("a");
         GroupViewModel group = Group(groupSwitch, field);
 
-        group.UpdateActivity();
         Assert.That(field.IsActive, Is.True);
         groupSwitch.Value = false;
         Assert.That(field.IsActive, Is.False);
@@ -83,8 +82,6 @@ public class StructureViewModelTests
     {
         TextFieldViewModel field = Text("a");
         GroupViewModel group = Group(null, field);
-
-        group.UpdateActivity();
 
         Assert.That(field.IsActive, Is.True);
         Assert.That(group.Switch, Is.Null);
@@ -124,9 +121,7 @@ public class StructureViewModelTests
         field.Touch();
         GroupViewModel group = Group(groupSwitch, field);
 
-        Assert.That(group.HasError, Is.True);
-        group.UpdateActivity();
-
+        Assert.That(field.IsActive, Is.False);
         Assert.That(group.HasError, Is.False);
     }
 

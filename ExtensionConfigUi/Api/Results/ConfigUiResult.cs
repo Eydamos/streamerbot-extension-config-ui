@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using ExtensionConfigUi.Internal;
-using ExtensionConfigUi.Storage;
 
 namespace ExtensionConfigUi.Api.Results;
 
@@ -34,9 +33,10 @@ public sealed class ConfigUiResult
         new(ConfigUiStatus.Cancelled, null, warnings, Array.Empty<ConfigConflict>(), null, null);
 
     internal static ConfigUiResult Conflict(
+        string message,
         IEnumerable<ConfigConflict> conflicts,
         IEnumerable<ConfigWarning> warnings
-    ) => new(ConfigUiStatus.Conflict, StorageMessages.Conflict, warnings, conflicts, null, null);
+    ) => new(ConfigUiStatus.Conflict, message, warnings, conflicts, null, null);
 
     internal static ConfigUiResult Failed(string message, IEnumerable<ConfigWarning> warnings) =>
         new(ConfigUiStatus.Failed, message, warnings, Array.Empty<ConfigConflict>(), null, null);

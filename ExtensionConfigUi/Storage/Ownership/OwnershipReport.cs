@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Linq;
+using ExtensionConfigUi.Api.Results;
 using ExtensionConfigUi.Json.Values;
 using ExtensionConfigUi.Text;
 
@@ -32,6 +33,10 @@ internal sealed class OwnershipReport
 
     /// <summary>The variables that are foreign or not recognizable, the values variable first.</summary>
     public IEnumerable<VariableOwner> Conflicting => new[] { Values, Schema }.Where(owner => owner.IsConflict);
+
+    /// <summary>The variables that belong to someone else, in the order values, schema.</summary>
+    public IReadOnlyList<ConfigConflict> ToConflicts() =>
+        Conflicting.Select(owner => new ConfigConflict(owner.VariableName, owner.Author, OwnerId)).ToList();
 
     /// <summary>True if one of the variables is foreign or not recognizable.</summary>
     public bool HasConflict => Conflicting.Any();

@@ -34,24 +34,24 @@ internal sealed class FakeScreen : IConfigScreen
 
     public void Show(ConfigSession session, UiText text)
     {
-        ConfigUiResult? outcome = session.Outcome;
-        switch (outcome?.Status)
+        if (FailOnShow is not null)
         {
-            case null:
-                if (FailOnShow is not null)
-                {
-                    throw FailOnShow;
-                }
+            throw FailOnShow;
+        }
 
-                ShownWindows++;
-                if (session.Start(FakeDialogs) is not null)
-                {
-                    WhileOpen(session);
-                }
+        ShownWindows++;
+        if (session.Start(FakeDialogs) is not null)
+        {
+            WhileOpen(session);
+        }
+    }
 
-                break;
+    public void ShowEnded(ConfigUiResult result, UiText text)
+    {
+        switch (result.Status)
+        {
             case ConfigUiStatus.LibraryTooOld:
-                TooOld.Add(outcome.InstalledVersion + " -> " + outcome.RequiredVersion);
+                TooOld.Add(result.InstalledVersion + " -> " + result.RequiredVersion);
                 if (FailOnTooOld is not null)
                 {
                     throw FailOnTooOld;
@@ -59,7 +59,7 @@ internal sealed class FakeScreen : IConfigScreen
 
                 break;
             case ConfigUiStatus.Failed:
-                Errors.Add(outcome.Message!);
+                Errors.Add(result.Message!);
                 if (FailOnError is not null)
                 {
                     throw FailOnError;

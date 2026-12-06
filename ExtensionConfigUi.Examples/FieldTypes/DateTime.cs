@@ -41,10 +41,10 @@ public static class DateTimeExamples
             .Create("anna", "dates")
             .DateTime("starts_at", f =>
                 f.Label("Starts at")
-                    .Help("Only days in December can be chosen.")
-                    .Min(new DateTime(2026, 12, 1, 0, 0, 0))
-                    .Max(new DateTime(2026, 12, 31, 23, 59, 0))
-                    .Default(new DateTime(2026, 12, 24, 18, 30, 0))
+                    .Help("Only days from December 5 to December 20 can be chosen.")
+                    .Min(new DateTime(2026, 12, 5, 0, 0, 0))
+                    .Max(new DateTime(2026, 12, 20, 23, 59, 0))
+                    .Default(new DateTime(2026, 12, 12, 18, 30, 0))
             )
             .Build();
         // endregion

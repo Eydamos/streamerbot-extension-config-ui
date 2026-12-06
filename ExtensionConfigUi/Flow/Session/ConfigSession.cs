@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using ExtensionConfigUi.Api;
 using ExtensionConfigUi.Api.Results;
@@ -24,8 +25,9 @@ namespace ExtensionConfigUi.Flow.Session;
 /// dialogs go through <see cref="IConfigDialogs"/>, so every path can be tested without a window.
 /// </summary>
 /// <remarks>
-/// <see cref="Prepare"/> checks the version and reads, without a window. <see cref="Start"/> runs when the window shows,
-/// because the conflict dialog needs it, and gets the dialogs of the window. The window closes when <see cref="Finished"/> comes, and calls <see cref="RequestClose"/> when the user closes
+/// <see cref="TryOpen"/> checks the version and reads, without a window. If the config ends there, no session exists and no
+/// config window is needed. <see cref="Start"/> runs when the window shows, because the conflict dialog needs it, and gets the dialogs of
+/// the window. The window closes when <see cref="Finished"/> comes, and calls <see cref="RequestClose"/> when the user closes
 /// it before. Both do nothing before the form exists, and nothing while one of their dialogs is open.
 /// </remarks>
 internal sealed class ConfigSession
@@ -33,80 +35,82 @@ internal sealed class ConfigSession
     private readonly ConfigDescription _description;
     private readonly ConfigStorage _storage;
     private readonly UiText _text;
-    private readonly SemanticVersion _installedLibrary;
-    private ReadResult? _read;
+    private readonly ReadResult _read;
     private OpenForm? _open;
     private ConflictResolution _resolution = ConflictResolution.None;
-    private IReadOnlyList<ConfigWarning> _readWarnings = Array.Empty<ConfigWarning>();
     private IReadOnlyList<ConfigWarning> _writeWarnings = Array.Empty<ConfigWarning>();
 
     // The message of the last failed save. Closing the window then ends with Failed, not with Cancelled.
     private string? _lastFailure;
     private bool _busy;
 
+    private ConfigSession(ConfigDescription description, ConfigStorage storage, UiText text, ReadResult read)
+    {
+        _description = description;
+        _storage = storage;
+        _text = text;
+        _read = read;
+    }
+
+    /// <summary>
+    /// Checks the version that the config needs and reads the variables. If the library is too old, reading fails or the
+    /// stored format is too new, there is no session: <paramref name="ended"/> is the result and no config window is needed.
+    /// </summary>
     /// <param name="installedLibrary">The version of the installed library, see <see cref="LibraryVersion.Installed"/>.</param>
-    public ConfigSession(
+    public static bool TryOpen(
         ConfigDescription description,
         ConfigStorage storage,
         UiText text,
-        SemanticVersion installedLibrary
+        SemanticVersion installedLibrary,
+        [NotNullWhen(true)] out ConfigSession? session,
+        [NotNullWhen(false)] out ConfigUiResult? ended
     )
     {
-        _description = Guard.NotNull(description, nameof(description));
-        _storage = Guard.NotNull(storage, nameof(storage));
-        _text = Guard.NotNull(text, nameof(text));
-        _installedLibrary = Guard.NotNull(installedLibrary, nameof(installedLibrary));
+        Guard.NotNull(description, nameof(description));
+        Guard.NotNull(storage, nameof(storage));
+        Guard.NotNull(text, nameof(text));
+        Guard.NotNull(installedLibrary, nameof(installedLibrary));
+        session = null;
+        string installed = installedLibrary.ToString();
+        if (LibraryVersion.IsTooOld(installedLibrary, description.RequiredLibrary))
+        {
+            // Checked before reading: the stored data of a newer config are not for this library.
+            string required = description.RequiredLibrary!.ToString();
+            ended = ConfigUiResult.LibraryTooOld(
+                SessionMessages.LibraryTooOld(installed, required),
+                installed,
+                required
+            );
+            return false;
+        }
+
+        ReadResult read = storage.Read(description);
+        ended = read.Status switch
+        {
+            ReadStatus.Failed => ConfigUiResult.Failed(read.Message!, read.Warnings),
+            ReadStatus.LibraryTooOld => ConfigUiResult.LibraryTooOld(
+                read.Message!,
+                installed,
+                "format " + read.Owners!.NewestFormat
+            ),
+            _ => null,
+        };
+        if (ended is not null)
+        {
+            return false;
+        }
+
+        session = new ConfigSession(description, storage, text, read);
+        return true;
     }
 
-    /// <summary>Comes once, when <see cref="Outcome"/> is set. The window closes then.</summary>
+    /// <summary>Comes once, when <see cref="Outcome"/> is set after the window opened. The window closes then.</summary>
     public event EventHandler? Finished;
 
     /// <summary>How the session ended, or <c>null</c> while it runs.</summary>
     public ConfigUiResult? Outcome { get; private set; }
 
     public bool IsFinished => Outcome is not null;
-
-    /// <summary>
-    /// Ends a session that has no result yet with <see cref="ConfigUiStatus.Failed"/>, for example because the window did not
-    /// open. A session that has ended keeps its result.
-    /// </summary>
-    public void Fail(string message)
-    {
-        if (!IsFinished)
-        {
-            Finish(ConfigUiResult.Failed(message, Warnings));
-        }
-    }
-
-    /// <summary>
-    /// Checks the version that the config needs and reads the variables. If the library is too old, reading fails or the
-    /// stored format is too new, the session ends here and no config window is needed.
-    /// </summary>
-    public void Prepare()
-    {
-        string installed = _installedLibrary.ToString();
-        if (LibraryVersion.IsTooOld(_installedLibrary, _description.RequiredLibrary))
-        {
-            // Checked before reading: the stored data of a newer config are not for this library.
-            string required = _description.RequiredLibrary!.ToString();
-            Finish(
-                ConfigUiResult.LibraryTooOld(SessionMessages.LibraryTooOld(installed, required), installed, required)
-            );
-            return;
-        }
-
-        ReadResult read = _storage.Read(_description);
-        _read = read;
-        _readWarnings = read.Warnings;
-        if (read.Status == ReadStatus.Failed)
-        {
-            Finish(ConfigUiResult.Failed(read.Message!, read.Warnings));
-        }
-        else if (read.Status == ReadStatus.LibraryTooOld)
-        {
-            Finish(ConfigUiResult.LibraryTooOld(read.Message!, installed, "format " + read.Owners!.NewestFormat));
-        }
-    }
 
     /// <summary>
     /// Asks about a conflict and builds the form. Returns the form for the window, or <c>null</c> if the session ended,
@@ -121,20 +125,20 @@ internal sealed class ConfigSession
             return _open?.Form;
         }
 
-        ReadResult read = _read ?? throw new InvalidOperationException("Prepare must run before Start.");
-
+        ReadResult read = _read;
         OwnershipReport owners = read.Owners!;
         if (owners.HasConflict)
         {
-            var view = new ConflictView(
+            IReadOnlyList<ConfigConflict> conflicts = owners.ToConflicts();
+            ConflictResolution? answer = Ask(
+                dialogs,
                 TitleCase.Of(_description, _text.Culture),
-                ConfigConflict.ListOf(owners),
+                conflicts,
                 canKeep: owners.StoredValues is not null
             );
-            ConflictResolution? answer = Ask(dialogs, view);
             if (answer is null)
             {
-                Finish(ConfigUiResult.Conflict(view.Conflicts, read.Warnings));
+                Finish(ConfigUiResult.Conflict(StorageMessages.Conflict, conflicts, read.Warnings));
                 return null;
             }
 
@@ -161,7 +165,7 @@ internal sealed class ConfigSession
     /// </summary>
     public void RequestClose() => RunOnce(CloseForm);
 
-    private IEnumerable<ConfigWarning> Warnings => _readWarnings.Concat(_writeWarnings);
+    private IEnumerable<ConfigWarning> Warnings => _read.Warnings.Concat(_writeWarnings);
 
     private void SaveForm(OpenForm open)
     {
@@ -171,22 +175,9 @@ internal sealed class ConfigSession
             return;
         }
 
-        WriteResult result = _storage.Write(_description, values, _resolution);
-        if (result.Status == WriteStatus.Conflict)
+        if (WriteValues(open, values) is not { } result)
         {
-            // Someone took a variable after the window opened. Keeping the stored values makes no sense now, the form
-            // holds the input of the user. After the answer, writing does not report a conflict again.
-            ConflictResolution? answer = Ask(
-                open.Dialogs,
-                new ConflictView(form.Title, result.Conflicts, canKeep: false)
-            );
-            if (answer is null)
-            {
-                return;
-            }
-
-            _resolution = answer.Value;
-            result = _storage.Write(_description, values, _resolution);
+            return;
         }
 
         _writeWarnings = result.Warnings;
@@ -213,6 +204,27 @@ internal sealed class ConfigSession
         }
     }
 
+    // Writes the values. If someone took a variable after the window opened, the user answers once. Keeping the stored values
+    // makes no sense then, the form holds the input of the user. After the answer, writing does not report a conflict again.
+    // Returns null if the user cancelled the answer.
+    private WriteResult? WriteValues(OpenForm open, ConfigValues values)
+    {
+        WriteResult result = _storage.Write(_description, values, _resolution);
+        if (result.Status != WriteStatus.Conflict)
+        {
+            return result;
+        }
+
+        ConflictResolution? answer = Ask(open.Dialogs, open.Form.Title, result.Conflicts, canKeep: false);
+        if (answer is null)
+        {
+            return null;
+        }
+
+        _resolution = answer.Value;
+        return _storage.Write(_description, values, _resolution);
+    }
+
     private void CloseForm(OpenForm open)
     {
         if (open.Form.HasChangesSinceOpen && !open.Dialogs.ConfirmDiscard())
@@ -227,10 +239,15 @@ internal sealed class ConfigSession
 
     // The resolution for the answer of the user, or null if the user cancelled. Keeping counts only if the dialog offered
     // it, else the foreign content would be lost without a backup.
-    private static ConflictResolution? Ask(IConfigDialogs dialogs, ConflictView view) =>
-        dialogs.ConfirmConflict(view) switch
+    private static ConflictResolution? Ask(
+        IConfigDialogs dialogs,
+        string title,
+        IReadOnlyList<ConfigConflict> conflicts,
+        bool canKeep
+    ) =>
+        dialogs.ConfirmConflict(new ConflictView(title, conflicts, canKeep)) switch
         {
-            ConflictAnswer.KeepValues when view.CanKeep => ConflictResolution.KeepStoredValues,
+            ConflictAnswer.KeepValues when canKeep => ConflictResolution.KeepStoredValues,
             ConflictAnswer.Replace => ConflictResolution.ReplaceStoredValues,
             _ => null,
         };

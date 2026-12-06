@@ -37,27 +37,41 @@ internal static class ShowRunner
         SemanticVersion installed
     )
     {
+        Guard.NotNull(description, nameof(description));
+        Guard.NotNull(store, nameof(store));
         Guard.NotNull(screen, nameof(screen));
-        var session = new ConfigSession(description, new ConfigStorage(store), text, installed);
-
+        Guard.NotNull(text, nameof(text));
+        Guard.NotNull(installed, nameof(installed));
+        var storage = new ConfigStorage(store);
+        ConfigSession? session = null;
+        ConfigUiResult? ended = null;
         bool ran = HostCall.TryRun(
             () =>
             {
-                session.Prepare();
-                screen.Show(session, text);
+                if (ConfigSession.TryOpen(description, storage, text, installed, out session, out ended))
+                {
+                    screen.Show(session, text);
+                }
+                else
+                {
+                    screen.ShowEnded(ended, text);
+                }
             },
             out string error
         );
 
         // An error after the end of the session is logged, but the outcome stays: saved values stay saved.
         string? problem = ran ? null : ShowMessages.WindowFailed(error);
-        if (session.Outcome is null)
+        ConfigUiResult? outcome = session?.Outcome ?? ended;
+        if (outcome is null)
         {
             string message = problem ?? ShowMessages.ClosedWithoutResult;
 
             // The error window needs a working window system, so it can fail like the config window. The error is logged below.
-            session.Fail(message);
-            HostCall.TryRun(() => screen.Show(session, text), out _);
+            HostCall.TryRun(
+                () => screen.ShowEnded(ConfigUiResult.Failed(message, Array.Empty<ConfigWarning>()), text),
+                out _
+            );
             return Failed(store, message);
         }
 
@@ -66,10 +80,9 @@ internal static class ShowRunner
             WarningLog.Write(store, problem);
         }
 
-        return session.Outcome;
+        return outcome;
     }
 
-    /// <summary>A result <see cref="ConfigUiStatus.Failed"/> without a session. The message is logged.</summary>
     public static ConfigUiResult Failed(IVariableStore store, string message)
     {
         WarningLog.Write(store, message);

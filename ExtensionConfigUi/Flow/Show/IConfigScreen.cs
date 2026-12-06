@@ -1,3 +1,4 @@
+using ExtensionConfigUi.Api.Results;
 using ExtensionConfigUi.Flow.Session;
 using ExtensionConfigUi.Text.Ui;
 
@@ -7,10 +8,14 @@ namespace ExtensionConfigUi.Flow.Show;
 internal interface IConfigScreen
 {
     /// <summary>
-    /// Shows what the state of the session needs and waits until the user closes it. A session without a result gets the
-    /// config window, which starts the session with the dialogs of the window. A session that ended with
-    /// <see cref="ConfigUiStatus.LibraryTooOld"/> or <see cref="ConfigUiStatus.Failed"/> gets a message. Any other session
-    /// gets nothing.
+    /// Shows the config window of the session and waits until the user closes it. The window starts the session with its
+    /// dialogs.
     /// </summary>
     void Show(ConfigSession session, UiText text);
+
+    /// <summary>
+    /// Shows a config that ended before a window: a message for <see cref="ConfigUiStatus.LibraryTooOld"/> or
+    /// <see cref="ConfigUiStatus.Failed"/>. Any other result gets nothing.
+    /// </summary>
+    void ShowEnded(ConfigUiResult result, UiText text);
 }

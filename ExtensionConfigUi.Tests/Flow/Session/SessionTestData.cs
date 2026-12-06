@@ -1,10 +1,13 @@
+using System;
 using System.Collections.Generic;
 using ExtensionConfigUi.Api.Results;
 using ExtensionConfigUi.Flow.Dialogs;
 using ExtensionConfigUi.Flow.Session;
+using ExtensionConfigUi.Model.Containers;
 using ExtensionConfigUi.Storage;
 using ExtensionConfigUi.Tests.Flow.Dialogs;
 using ExtensionConfigUi.Tests.Storage;
+using ExtensionConfigUi.Text;
 using ExtensionConfigUi.ViewModels.Fields;
 using ExtensionConfigUi.ViewModels.Form;
 using static ExtensionConfigUi.Tests.ViewModels.ViewModelTestData;
@@ -25,13 +28,38 @@ internal static class SessionTestData
     public static FakeVariableStore FailingStore() => new FakeVariableStore().FailSet(StorageTestData.ValuesName);
 
     public static ConfigSession NewSession(FakeVariableStore store) =>
-        new(StorageTestData.Description, new ConfigStorage(store), English, LibraryVersion.Installed);
+        ConfigSession.TryOpen(
+            StorageTestData.Description,
+            new ConfigStorage(store),
+            English,
+            LibraryVersion.Installed,
+            out ConfigSession? session,
+            out _
+        )
+            ? session
+            : throw new InvalidOperationException("The config ended before a session.");
 
-    /// <summary>A session after <see cref="ConfigSession.Prepare"/> and <see cref="ConfigSession.Start"/>, with its form.</summary>
+    /// <summary>The result of a config that ends before a session, for example because reading fails.</summary>
+    public static ConfigUiResult Ended(
+        FakeVariableStore store,
+        ConfigDescription? description = null,
+        SemanticVersion? installed = null
+    ) =>
+        ConfigSession.TryOpen(
+            description ?? StorageTestData.Description,
+            new ConfigStorage(store),
+            English,
+            installed ?? LibraryVersion.Installed,
+            out _,
+            out ConfigUiResult? ended
+        )
+            ? throw new InvalidOperationException("The config did not end.")
+            : ended;
+
+    /// <summary>A session after <see cref="ConfigSession.TryOpen"/> and <see cref="ConfigSession.Start"/>, with its form.</summary>
     public static (ConfigSession Session, ConfigFormViewModel Form) Opened(FakeVariableStore store, FakeDialogs dialogs)
     {
         ConfigSession session = NewSession(store);
-        session.Prepare();
         return (session, session.Start(dialogs)!);
     }
 
