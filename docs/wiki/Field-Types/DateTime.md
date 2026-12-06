@@ -44,7 +44,8 @@ A help text, `Min`, `Max`, a default and `Optional()`.
 
 ### Open calendar
 
-A click on the day opens the calendar.
+A click on the day opens the calendar. The days of the month before and after are dimmed. The days before `Min` and
+after `Max` are dimmed too, and the user cannot choose them.
 
 ```csharp
 <!-- include: FieldTypes/DateTime.cs#opened -->
