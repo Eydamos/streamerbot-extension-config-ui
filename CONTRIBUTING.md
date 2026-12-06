@@ -126,10 +126,10 @@ end of the method name changes the image:
 | `WithErrors`    | All fields are checked first, so their errors show.     |
 | `Folder`        | The first page with pages below it is chosen.           |
 
-The images of `ConfigWindowExamples` show the whole window, all others only the fields. The dialogs of
-`Saving-and-Conflicts` and the message of `Showing-the-Config-Window` come from `ScreenshotRunner` in the sandbox. The
-window shows on the screen for a moment for each image. Do not move the mouse over it, because a control under the mouse
-looks different.
+The images of `ConfigWindowExamples` and `GroupsAndPagesExamples` show the whole window, all others only the fields. The
+dialogs of `Saving-and-Conflicts` and the message of `Showing-the-Config-Window` come from `ScreenshotRunner` in the
+sandbox. The window shows on the screen for a moment for each image. Do not move the mouse over it, because a control
+under the mouse looks different.
 
 The options `--culture` and `--theme` of the [sandbox](#sandbox) also change the screenshots. `--theme` sets the theme
 of all images, also of the images with `Light` at the end of the name. The images in the wiki are made without these
