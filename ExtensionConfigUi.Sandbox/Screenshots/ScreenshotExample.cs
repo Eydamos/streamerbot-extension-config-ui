@@ -18,13 +18,20 @@ namespace ExtensionConfigUi.Sandbox.Screenshots;
 /// <item><c>...WithErrors</c>: every field is checked first, so the errors show.</item>
 /// <item><c>...Folder</c>: the first page with pages below it is chosen.</item>
 /// </list>
-/// The screenshots of <see cref="ConfigWindowExamples"/> show the whole window, all others only the fields.
+/// The screenshots of <see cref="ConfigWindowExamples"/> and <see cref="GroupsAndPagesExamples"/> show the whole window,
+/// all others only the fields.
 /// </summary>
 internal sealed class ScreenshotExample
 {
     private const string _classSuffix = "Examples";
     private const string _fieldTypesFolder = "Field-Types";
-    private const string _configWindowFolder = "Config-Window";
+
+    // The classes whose screenshots show the whole window, each with its folder in the wiki.
+    private static readonly Dictionary<Type, string> _wholeWindowFolders = new()
+    {
+        { typeof(ConfigWindowExamples), "Config-Window" },
+        { typeof(GroupsAndPagesExamples), "Groups-and-Pages" },
+    };
 
     private readonly MethodInfo _method;
 
@@ -36,7 +43,7 @@ internal sealed class ScreenshotExample
 
     public string ImagePath { get; }
 
-    public bool WholeWindow => _method.DeclaringType == typeof(ConfigWindowExamples);
+    public bool WholeWindow => _wholeWindowFolders.ContainsKey(_method.DeclaringType!);
 
     public bool Opened => EndsWith("Opened");
 
@@ -66,10 +73,11 @@ internal sealed class ScreenshotExample
     private static ScreenshotExample Create(MethodInfo method)
     {
         Type type = method.DeclaringType!;
-        string folder =
-            type == typeof(ConfigWindowExamples)
-                ? _configWindowFolder
-                : _fieldTypesFolder + "/" + type.Name.Substring(0, type.Name.Length - _classSuffix.Length);
+        if (!_wholeWindowFolders.TryGetValue(type, out string? folder))
+        {
+            folder = _fieldTypesFolder + "/" + type.Name.Substring(0, type.Name.Length - _classSuffix.Length);
+        }
+
         return new ScreenshotExample(method, folder + "/" + ToKebabCase(method.Name) + ".png");
     }
 

@@ -114,7 +114,10 @@ internal abstract class FieldViewModel : NodeViewModel
         }
     }
 
-    /// <summary>Empties the field. A type of field that cannot be empty (text, bool, multiple choice) does nothing.</summary>
+    /// <summary>
+    /// Empties the field. A bool cannot be empty and does nothing. It does not check <see cref="Required"/>,
+    /// <see cref="ClearCommand"/> does that.
+    /// </summary>
     public virtual void Clear() { }
 
     /// <summary>

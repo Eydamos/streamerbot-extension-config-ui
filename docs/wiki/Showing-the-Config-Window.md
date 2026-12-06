@@ -71,8 +71,8 @@ a newer version of the library saved them. `RequiredVersion` is then the format,
 
 If the stored data cannot be read, or the window cannot be shown, `Show` does not leave the user with nothing. It shows
 a small window with the title "The configuration could not be opened" and the reason. The status is then `Failed`, and
-`Message` holds the same reason. The text of the reason comes from the library or from Streamer.bot, so it is in English
-in every language.
+`Message` holds the same reason in English. The window shows the reason in the language of Windows. An error text from
+Streamer.bot is not translated.
 
 ![The message "The configuration could not be opened" with the reason](images/Showing-the-Config-Window/config-error.png)
 
