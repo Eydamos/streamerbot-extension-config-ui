@@ -50,18 +50,20 @@ If the stored values are in the format of this library, the user can keep them:
 
 ![The conflict dialog with the buttons "Keep values", "Start fresh" and "Cancel"](images/Saving-and-Conflicts/conflict-keep.png)
 
-| Button          | What it does                                                                                                     |
-| --------------- | ---------------------------------------------------------------------------------------------------------------- |
-| **Keep values** | The form shows the stored values. The other extension can use the same keys with another meaning, so check them. |
-| **Start fresh** | The form shows the default values. The stored values are replaced when the user saves.                           |
-| **Cancel**      | Nothing changes and the window closes. It is the default answer, also for `Esc`.                                 |
+| Button          | What it does                                                                                                           |
+| --------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| **Keep values** | The form shows the stored values. The other extension can use the same keys with another meaning, so check them.       |
+| **Start fresh** | The form shows the default values. The stored values are replaced when the user saves. The old data will be backed up. |
+| **Cancel**      | Nothing changes and the window closes. It is the default answer, also for `Esc`.                                       |
 
 If the library cannot read the stored values (plain text, JSON without `$author`), there is nothing to keep:
 
 ![The conflict dialog with the buttons "Overwrite" and "Cancel"](images/Saving-and-Conflicts/conflict-overwrite.png)
 
-**Overwrite** shows the default values, and the stored data are replaced when the user saves. **Cancel** closes the
-window.
+| Button        | What it does                                                               |
+| ------------- | -------------------------------------------------------------------------- |
+| **Overwrite** | The stored data is replaced when you save. The old data will be backed up. |
+| **Cancel**    | Closes the window.                                                         |
 
 The answer only chooses what the form shows. Nothing is written before the user saves. Then both variables get the owner
 of the new extension.
