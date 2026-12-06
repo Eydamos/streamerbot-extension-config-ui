@@ -181,6 +181,19 @@ public class ChoiceFieldViewModelTests
     }
 
     [Test]
+    public void Load_MultipleChoice_ChoosesTheOptionsInOneStep()
+    {
+        MultiChoiceFieldViewModel field = Multi(Strs("a", "b", "c"));
+        int summaries = 0;
+        field.PropertyChanged += (_, e) => summaries += e.PropertyName == nameof(field.SummaryText) ? 1 : 0;
+
+        field.Load(new List<string> { "a", "b" });
+
+        Assert.That(summaries, Is.EqualTo(1), "the summary changes once, not for each option");
+        Assert.That(field.SummaryText, Does.Contain("2"));
+    }
+
+    [Test]
     public void Clear_UnchoosesAllOptionsOfAnOptionalMultipleChoice_AndEmptiesAChoice()
     {
         MultiChoiceFieldViewModel optional = Multi(Strs("a", "b"));
