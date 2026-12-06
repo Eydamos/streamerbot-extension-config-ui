@@ -29,13 +29,7 @@ internal sealed class TextFieldViewModel : FieldViewModel
     public string Value
     {
         get => _value;
-        set
-        {
-            if (Set(ref _value, value ?? string.Empty))
-            {
-                Refresh();
-            }
-        }
+        set { SetInput(ref _value, value ?? string.Empty); }
     }
 
     /// <summary>Empties an optional text. The window shows the button in a multiline text, where the text can be long.</summary>

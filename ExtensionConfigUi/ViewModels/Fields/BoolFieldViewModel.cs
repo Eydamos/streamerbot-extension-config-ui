@@ -20,13 +20,7 @@ internal sealed class BoolFieldViewModel : FieldViewModel
     public bool Value
     {
         get => _value;
-        set
-        {
-            if (Set(ref _value, value))
-            {
-                Refresh();
-            }
-        }
+        set { SetInput(ref _value, value); }
     }
 
     protected override string InputSignature => _value ? "true" : "false";
