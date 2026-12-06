@@ -33,6 +33,8 @@ internal sealed class GroupViewModel : ContainerViewModel
         {
             groupSwitch.PropertyChanged += OnSwitchChanged;
         }
+
+        UpdateActivity();
     }
 
     public string Title { get; }
@@ -50,8 +52,8 @@ internal sealed class GroupViewModel : ContainerViewModel
         set => Set(ref _isExpanded, value);
     }
 
-    /// <summary>Turns the fields on or off to match the switch. Call it after the values are loaded.</summary>
-    public void UpdateActivity()
+    // Turns the fields on or off to match the switch. The values of the fields are loaded before the group is made.
+    private void UpdateActivity()
     {
         bool isActive = Switch?.Value ?? true;
         foreach (FieldViewModel field in Fields)

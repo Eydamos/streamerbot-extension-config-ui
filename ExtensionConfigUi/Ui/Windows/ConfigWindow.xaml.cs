@@ -30,9 +30,13 @@ internal sealed partial class ConfigWindow : FluentWindow
         InitializeComponent();
     }
 
-    /// <summary>The dialogs of a session, shown in this window.</summary>
+    // The session that runs in this window, or null before Open and after its start failed.
+    private ConfigSession? _session;
+
+    /// <summary>The dialogs of a session, shown in this window. <see cref="Open"/> uses them, the tests and the sandbox too.</summary>
     public IConfigDialogs CreateDialogs(UiLocalizer localizer) => new WindowDialogs(DialogHost, localizer);
 
+    /// <summary>Shows a form without a session. The tests and the sandbox use it.</summary>
     public void ShowForm(ConfigFormViewModel form)
     {
         Title = Guard.NotNull(form, nameof(form)).Title;
@@ -49,8 +53,7 @@ internal sealed partial class ConfigWindow : FluentWindow
         Guard.NotNull(session, nameof(session));
         Guard.NotNull(localizer, nameof(localizer));
         Title = session.Title;
-        CancelEventHandler closing = (_, e) => OnClosing(session, e);
-        Closing += closing;
+        _session = session;
         session.Finished += (_, _) => Close();
         ContentRendered += (_, _) =>
         {
@@ -62,7 +65,7 @@ internal sealed partial class ConfigWindow : FluentWindow
             catch
             {
                 // Without a form the session cannot end, so the window closes on its own. ShowRunner reports the error.
-                Closing -= closing;
+                _session = null;
                 Close();
                 throw;
             }
@@ -75,15 +78,16 @@ internal sealed partial class ConfigWindow : FluentWindow
     }
 
     // A window cannot close itself while it closes, so the session runs after this event. It closes the window when it ends.
-    private void OnClosing(ConfigSession session, CancelEventArgs e)
+    // base.OnClosing raises Closing, so it comes last: the handlers must see that the close is cancelled.
+    protected override void OnClosing(CancelEventArgs e)
     {
-        if (session.IsFinished)
+        if (_session is { IsFinished: false } session)
         {
-            return;
+            e.Cancel = true;
+            Dispatcher.BeginInvoke(new Action(session.RequestClose));
         }
 
-        e.Cancel = true;
-        Dispatcher.BeginInvoke(new Action(session.RequestClose));
+        base.OnClosing(e);
     }
 
     private void AddTemplates(string fileName) =>

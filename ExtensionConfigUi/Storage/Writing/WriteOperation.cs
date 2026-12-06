@@ -54,7 +54,7 @@ internal sealed class WriteOperation
 
         if (report.HasConflict && _resolution == ConflictResolution.None)
         {
-            return WriteResult.Conflicted(ConfigConflict.ListOf(report));
+            return WriteResult.Conflicted(report.ToConflicts());
         }
 
         // Both texts exist before the first write, so a serialization error changes nothing.

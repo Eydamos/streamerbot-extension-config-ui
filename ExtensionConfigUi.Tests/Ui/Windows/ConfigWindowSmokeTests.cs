@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 using System.Windows;
@@ -97,7 +98,6 @@ public class ConfigWindowSmokeTests
             FakeVariableStore store = ForeignStore();
             var window = new ConfigWindow(dark: null);
             ConfigSession session = NewSession(store);
-            session.Prepare();
             window.Open(session, English);
             Press(window, "Keep values");
 
@@ -107,6 +107,27 @@ public class ConfigWindowSmokeTests
 
             Assert.That(window.DataContext, Is.InstanceOf<ConfigFormViewModel>());
             Assert.That(session.Outcome!.Status, Is.EqualTo(ConfigUiStatus.Cancelled));
+        });
+    }
+
+    // WindowScreen unlocks the main window when a Closing handler sees that the close is not cancelled.
+    [Test]
+    public void Open_AClosingHandlerSeesTheCancel_WhileTheSessionRuns()
+    {
+        OnWindowThread(() =>
+        {
+            var window = new ConfigWindow(dark: null);
+            window.Open(NewSession(ForeignStore()), English);
+            var cancelled = new List<bool>();
+            window.Closing += (_, e) => cancelled.Add(e.Cancel);
+            Press(window, "Keep values");
+            window.DataContextChanged += (_, _) => window.Dispatcher.BeginInvoke(new Action(window.Close));
+            window.ShowDialog();
+
+            // The first close is the one of the user, the second one comes from the finished session.
+            Assert.That(cancelled, Has.Count.EqualTo(2));
+            Assert.That(cancelled[0], Is.True, "the main window stays locked");
+            Assert.That(cancelled[1], Is.False);
         });
     }
 
@@ -120,7 +141,6 @@ public class ConfigWindowSmokeTests
             ConfigSession session = NewSession(ForeignStore());
             // Cancelling ends the session before a form exists, so this is the title that stood over the dialog.
             session.Finished += (_, _) => title = window.Title;
-            session.Prepare();
             window.Open(session, English);
             Press(window, "Cancel");
 
