@@ -15,14 +15,28 @@
             Width="124"
             Height="32"
             Padding="{DynamicResource InputPadding}"
-            AutomationProperties.Name="{Binding Caption, RelativeSource={RelativeSource AncestorType=UserControl}}"
+            AutomationProperties.HelpText="{Binding (AutomationProperties.HelpText), RelativeSource={RelativeSource AncestorType=UserControl}}"
             ClearButtonEnabled="False"
             MaxDecimalPlaces="0"
             Maximum="{Binding Maximum, RelativeSource={RelativeSource AncestorType=UserControl}}"
             Minimum="0"
             SpinButtonPlacementMode="Inline"
             Value="{Binding Value, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource LongToDouble}, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-        />
+        >
+            <!-- The name of the field and the name of the part, so that a screen reader tells the parts of several fields apart. -->
+            <AutomationProperties.Name>
+                <MultiBinding StringFormat="{}{0}, {1}">
+                    <Binding
+                        Path="(AutomationProperties.Name)"
+                        RelativeSource="{RelativeSource AncestorType=UserControl}"
+                    />
+                    <Binding
+                        Path="Caption"
+                        RelativeSource="{RelativeSource AncestorType=UserControl}"
+                    />
+                </MultiBinding>
+            </AutomationProperties.Name>
+        </ui:NumberBox>
         <TextBlock
             Foreground="{DynamicResource TextFillColorSecondaryBrush}"
             Text="{Binding Caption, RelativeSource={RelativeSource AncestorType=UserControl}}"

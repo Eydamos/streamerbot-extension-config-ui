@@ -1,4 +1,5 @@
 using ExtensionConfigUi.Internal;
+using ExtensionConfigUi.Text.Ui;
 using ExtensionConfigUi.ViewModels.Support;
 
 namespace ExtensionConfigUi.ViewModels.Structure;
@@ -14,12 +15,16 @@ internal abstract class NodeViewModel : ObservableObject
     private bool _hasNew;
     private bool _hasChanged;
 
-    protected NodeViewModel(string key)
+    protected NodeViewModel(string key, UiText text)
     {
         Key = Guard.NotNull(key, nameof(key));
+        Marks = new MarkTexts(text);
     }
 
     public string Key { get; }
+
+    /// <summary>The texts of the marks of this node: the badge "New", and the names of the error and the change.</summary>
+    public MarkTexts Marks { get; }
 
     /// <summary>An error is shown on this field, or on a field inside this container.</summary>
     public bool HasError

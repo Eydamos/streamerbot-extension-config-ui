@@ -1,6 +1,9 @@
 using System.Windows;
 using System.Windows.Controls;
 using ExtensionConfigUi.Sandbox.Samples;
+using ExtensionConfigUi.Text.Ui;
+using ExtensionConfigUi.Ui.Windows;
+using ExtensionConfigUi.ViewModels.Library;
 using Wpf.Ui.Controls;
 
 namespace ExtensionConfigUi.Sandbox;
@@ -8,10 +11,12 @@ namespace ExtensionConfigUi.Sandbox;
 /// <summary>The start window of the sandbox: one button for each sample.</summary>
 internal sealed class SandboxWindow : FluentWindow
 {
-    private readonly SampleRunner _runner = new();
+    private readonly SampleRunner _runner;
 
-    public SandboxWindow()
+    /// <param name="dark">The theme of the windows that the buttons open, or <c>null</c> for the theme of Windows.</param>
+    public SandboxWindow(bool? dark)
     {
+        _runner = new SampleRunner(dark);
         Title = "Config UI sandbox";
         Width = 360;
         SizeToContent = SizeToContent.Height;
@@ -37,6 +42,19 @@ internal sealed class SandboxWindow : FluentWindow
             button.Click += (_, _) => _runner.Open(current);
             list.Children.Add(button);
         }
+
+        var tooOld = new Wpf.Ui.Controls.Button
+        {
+            Content = "Library too old",
+            Margin = new Thickness(0, 8, 0, 0),
+            HorizontalAlignment = HorizontalAlignment.Stretch,
+        };
+        tooOld.Click += (_, _) =>
+            new LibraryTooOldWindow(
+                new LibraryTooOldViewModel(UiText.ForWindowsUiCulture(), "0.4.0", "1.2.0"),
+                dark
+            ).ShowDialog();
+        list.Children.Add(tooOld);
 
         var root = new Grid();
         root.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });

@@ -59,9 +59,25 @@
         </ItemsControl>
 
         <!-- The pages and fields. The templates for them are in FieldTemplates.xaml and StructureTemplates.xaml. -->
-        <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto">
-            <ItemsControl Margin="16" ItemsSource="{Binding Roots}" />
-        </ScrollViewer>
+        <Grid Grid.Row="2">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+            <!-- The navigation is as wide as its longest title, within limits. It is there only if the config has pages. -->
+            <TreeView
+                Grid.Column="0"
+                MinWidth="180"
+                MaxWidth="260"
+                AutomationProperties.Name="{Binding Title}"
+                ItemsSource="{Binding Pages}"
+                Style="{StaticResource Navigation}"
+                Visibility="{Binding HasPages, Converter={StaticResource BoolToVisibility}}"
+            />
+            <ScrollViewer Grid.Column="1" VerticalScrollBarVisibility="Auto">
+                <ContentControl Margin="16" Style="{StaticResource FormContent}" />
+            </ScrollViewer>
+        </Grid>
 
         <StackPanel Grid.Row="3" Margin="16" HorizontalAlignment="Right" Orientation="Horizontal">
             <ui:Button

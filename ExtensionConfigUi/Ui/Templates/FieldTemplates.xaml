@@ -16,7 +16,10 @@
         DynamicResource and why there is no BasedOn: the controls get their style from the window when they are created.
     -->
 
-    <BooleanToVisibilityConverter x:Key="BoolToVisibility" />
+    <ResourceDictionary.MergedDictionaries>
+        <ResourceDictionary Source="/ExtensionConfigUi;component/Ui/Templates/SharedStyles.xaml" />
+    </ResourceDictionary.MergedDictionaries>
+
     <converters:BooleanToTextWrappingConverter x:Key="WrapIfTrue" />
     <converters:LinesToHeightConverter x:Key="LinesToHeight" />
     <converters:MultilineToHeightConverter x:Key="OneLineHeight" />
@@ -28,25 +31,9 @@
     -->
     <Thickness x:Key="InputPadding">10,5,10,5</Thickness>
 
-    <!-- A text that is hidden while it is empty (the help text and the error of a field). -->
-    <Style x:Key="HiddenIfEmpty" TargetType="TextBlock">
-        <Style.Triggers>
-            <Trigger Property="Text" Value="">
-                <Setter Property="Visibility" Value="Collapsed" />
-            </Trigger>
-        </Style.Triggers>
-    </Style>
-
-    <!-- The help text of a field: smaller and in italics, so that it differs from the label and the input. -->
-    <Style x:Key="HelpText" TargetType="TextBlock" BasedOn="{StaticResource HiddenIfEmpty}">
-        <Setter Property="FontSize" Value="12" />
-        <Setter Property="FontStyle" Value="Italic" />
-        <Setter Property="Foreground" Value="{DynamicResource TextFillColorTertiaryBrush}" />
-        <Setter Property="TextWrapping" Value="Wrap" />
-    </Style>
-
     <!-- The frame of a field: the label with the star, the input, the help text and the error. -->
     <Style x:Key="FieldFrame" TargetType="ContentControl">
+        <Setter Property="Focusable" Value="False" />
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="ContentControl">
@@ -62,6 +49,10 @@
                                 Text=" *"
                                 Visibility="{Binding Required, Converter={StaticResource BoolToVisibility}}"
                             />
+                            <ContentPresenter
+                                Content="{Binding}"
+                                ContentTemplate="{StaticResource NewBadge}"
+                            />
                         </StackPanel>
                         <ContentPresenter Margin="0,4,0,0" />
                         <TextBlock
@@ -69,12 +60,15 @@
                             Text="{Binding Help}"
                             Style="{StaticResource HelpText}"
                         />
+                        <!-- A screen reader reads the error when it appears. -->
                         <TextBlock
                             Margin="0,4,0,0"
+                            behaviors:AnnounceChanges.Enabled="True"
+                            AutomationProperties.LiveSetting="Assertive"
                             Foreground="{DynamicResource SystemFillColorCriticalBrush}"
-                            Text="{Binding ErrorText}"
+                            Text="{Binding ErrorText, NotifyOnTargetUpdated=True}"
                             TextWrapping="Wrap"
-                            Style="{StaticResource HiddenIfEmpty}"
+                            Style="{StaticResource HiddenIfEmptyText}"
                         />
                     </StackPanel>
                 </ControlTemplate>
@@ -106,12 +100,16 @@
     <DataTemplate x:Key="TimeParts">
         <StackPanel Orientation="Horizontal">
             <inputs:NumberPart
+                AutomationProperties.HelpText="{Binding Help}"
+                AutomationProperties.Name="{Binding Label}"
                 Caption="{Binding Units.Hours}"
                 Maximum="{Binding Units.HoursMaximum}"
                 Value="{Binding Time.Hours}"
             />
             <TextBlock Margin="8,6,8,0" VerticalAlignment="Top" Text=":" />
             <inputs:NumberPart
+                AutomationProperties.HelpText="{Binding Help}"
+                AutomationProperties.Name="{Binding Label}"
                 Caption="{Binding Units.Minutes}"
                 Maximum="{Binding Units.MinutesMaximum}"
                 Value="{Binding Time.Minutes}"
@@ -127,6 +125,7 @@
                 Margin="0,0,0,8"
                 Padding="{StaticResource InputPadding}"
                 ClearButtonEnabled="False"
+                AutomationProperties.Name="{Binding SearchPlaceholder}"
                 PlaceholderText="{Binding SearchPlaceholder}"
                 Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
                 Visibility="{Binding HasSearch, Converter={StaticResource BoolToVisibility}}"
@@ -154,7 +153,11 @@
 
     <!-- A multiple choice as a drop-down: the closed field shows how many options are chosen. -->
     <DataTemplate x:Key="OptionDropDown" DataType="{x:Type choices:MultiChoiceFieldViewModel}">
-        <inputs:DropDownBox Text="{Binding SummaryText}">
+        <inputs:DropDownBox
+            AutomationProperties.HelpText="{Binding Help}"
+            AutomationProperties.Name="{Binding Label}"
+            Text="{Binding SummaryText}"
+        >
             <inputs:DropDownBox.DropContent>
                 <ContentControl Content="{Binding}" ContentTemplate="{StaticResource OptionList}" />
             </inputs:DropDownBox.DropContent>
@@ -215,6 +218,8 @@
                 />
                 <Slider
                     Margin="12,0,0,0"
+                    AutomationProperties.HelpText="{Binding Help}"
+                    AutomationProperties.Name="{Binding Label}"
                     VerticalAlignment="Center"
                     IsSnapToTickEnabled="True"
                     Maximum="{Binding SliderMaximum}"
@@ -242,6 +247,7 @@
             <ContentControl Grid.Column="0" VerticalAlignment="Center">
                 <ContentControl.Style>
                     <Style TargetType="ContentControl">
+                        <Setter Property="Focusable" Value="False" />
                         <Setter Property="Visibility" Value="Collapsed" />
                         <Style.Triggers>
                             <DataTrigger Binding="{Binding AsCheckbox}" Value="True">
@@ -250,15 +256,26 @@
                         </Style.Triggers>
                     </Style>
                 </ContentControl.Style>
-                <CheckBox AutomationProperties.Name="{Binding Label}" IsChecked="{Binding Value}" />
+                <CheckBox
+                    AutomationProperties.HelpText="{Binding Help}"
+                    AutomationProperties.Name="{Binding Label}"
+                    IsChecked="{Binding Value}"
+                />
             </ContentControl>
             <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                <TextBlock FontWeight="SemiBold" Text="{Binding Label}" />
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock FontWeight="SemiBold" Text="{Binding Label}" />
+                    <ContentPresenter
+                        Content="{Binding}"
+                        ContentTemplate="{StaticResource NewBadge}"
+                    />
+                </StackPanel>
                 <TextBlock Text="{Binding Help}" Style="{StaticResource HelpText}" />
             </StackPanel>
             <ContentControl Grid.Column="2">
                 <ContentControl.Style>
                     <Style TargetType="ContentControl">
+                        <Setter Property="Focusable" Value="False" />
                         <Style.Triggers>
                             <DataTrigger Binding="{Binding AsCheckbox}" Value="True">
                                 <Setter Property="Visibility" Value="Collapsed" />
@@ -309,6 +326,7 @@
                 <ContentControl Content="{Binding}">
                     <ContentControl.Style>
                         <Style TargetType="ContentControl">
+                            <Setter Property="Focusable" Value="False" />
                             <!-- The default is set here, not on the element: a value on the element would win over the trigger. -->
                             <Setter
                                 Property="ContentTemplate"
@@ -345,6 +363,8 @@
         <ContentControl Style="{StaticResource FieldFrame}">
             <StackPanel Orientation="Horizontal">
                 <inputs:DateDropDown
+                    AutomationProperties.HelpText="{Binding Help}"
+                    AutomationProperties.Name="{Binding Label}"
                     Date="{Binding Date, Mode=TwoWay}"
                     Max="{Binding Max}"
                     Min="{Binding Min}"
@@ -363,6 +383,8 @@
             <StackPanel Orientation="Horizontal">
                 <inputs:DateDropDown
                     Margin="0,0,16,0"
+                    AutomationProperties.HelpText="{Binding Help}"
+                    AutomationProperties.Name="{Binding Label}"
                     VerticalAlignment="Top"
                     Date="{Binding Date, Mode=TwoWay}"
                     Max="{Binding Max}"
@@ -382,6 +404,8 @@
         <ContentControl Style="{StaticResource FieldFrame}">
             <StackPanel Orientation="Horizontal">
                 <inputs:NumberPart
+                    AutomationProperties.HelpText="{Binding Help}"
+                    AutomationProperties.Name="{Binding Label}"
                     Margin="0,0,8,0"
                     Caption="{Binding Units.Days}"
                     Maximum="{Binding Units.DaysMaximum}"
@@ -389,18 +413,24 @@
                     Visibility="{Binding AllowDays, Converter={StaticResource BoolToVisibility}}"
                 />
                 <inputs:NumberPart
+                    AutomationProperties.HelpText="{Binding Help}"
+                    AutomationProperties.Name="{Binding Label}"
                     Margin="0,0,8,0"
                     Caption="{Binding Units.Hours}"
                     Maximum="{Binding Units.HoursMaximum}"
                     Value="{Binding Hours}"
                 />
                 <inputs:NumberPart
+                    AutomationProperties.HelpText="{Binding Help}"
+                    AutomationProperties.Name="{Binding Label}"
                     Margin="0,0,8,0"
                     Caption="{Binding Units.Minutes}"
                     Maximum="{Binding Units.MinutesMaximum}"
                     Value="{Binding Minutes}"
                 />
                 <inputs:NumberPart
+                    AutomationProperties.HelpText="{Binding Help}"
+                    AutomationProperties.Name="{Binding Label}"
                     Caption="{Binding Units.Seconds}"
                     Maximum="{Binding Units.SecondsMaximum}"
                     Value="{Binding Seconds}"
