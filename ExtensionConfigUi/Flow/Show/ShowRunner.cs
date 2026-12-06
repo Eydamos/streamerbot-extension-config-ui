@@ -61,8 +61,7 @@ internal static class ShowRunner
         string? problem = ran ? null : ShowMessages.WindowFailed(error);
         if (outcome is null)
         {
-            problem ??= ShowMessages.ClosedWithoutResult;
-            outcome = SessionOutcome.Failed(problem, Array.Empty<ConfigWarning>());
+            return Failed(store, problem ?? ShowMessages.ClosedWithoutResult);
         }
 
         if (problem is not null)
@@ -71,5 +70,12 @@ internal static class ShowRunner
         }
 
         return ResultMapper.Map(outcome);
+    }
+
+    /// <summary>A result <see cref="ConfigUiStatus.Failed"/> without a session outcome. The message is logged.</summary>
+    public static ConfigUiResult Failed(IVariableStore store, string message)
+    {
+        WarningLog.Write(store, message);
+        return ResultMapper.Map(SessionOutcome.Failed(message, Array.Empty<ConfigWarning>()));
     }
 }
