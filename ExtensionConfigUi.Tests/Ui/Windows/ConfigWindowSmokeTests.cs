@@ -116,7 +116,7 @@ public class ConfigWindowSmokeTests
                 form.Notices.Add(new FormNotice(NoticeSeverity.Warning, "Please check the value " + number));
             }
 
-            var window = new ConfigWindow(form);
+            var window = new ConfigWindow(form, dark: null);
             window.Show();
             window.UpdateLayout();
 
