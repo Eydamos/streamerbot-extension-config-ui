@@ -22,10 +22,14 @@ internal sealed class FakeScreen : IConfigScreen
 
     public Exception? FailOnTooOld { get; set; }
 
+    public Exception? FailOnError { get; set; }
+
     public int ShownWindows { get; private set; }
 
     /// <summary>The versions of each message that the library is too old, as <c>installed -> required</c>.</summary>
     public List<string> TooOld { get; } = new();
+
+    public List<string> Errors { get; } = new();
 
     public void ShowConfig(ConfigSession session, UiText text)
     {
@@ -47,6 +51,15 @@ internal sealed class FakeScreen : IConfigScreen
         if (FailOnTooOld is not null)
         {
             throw FailOnTooOld;
+        }
+    }
+
+    public void ShowError(UiText text, string details)
+    {
+        Errors.Add(details);
+        if (FailOnError is not null)
+        {
+            throw FailOnError;
         }
     }
 }

@@ -1,7 +1,8 @@
 # Config Window
 
 The config window shows the fields of a config, so the user can edit them. This page shows how the window looks and how
-the user works with it. The fields themselves are on the pages of the [Field Types](Field-Types).
+the user works with it. How an action opens the window is on [Showing the Config Window](Showing-the-Config-Window). The
+fields themselves are on the pages of the [Field Types](Field-Types).
 
 **Since 0.5.0 (unreleased).**
 

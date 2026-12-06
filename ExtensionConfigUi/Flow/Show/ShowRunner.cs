@@ -52,6 +52,11 @@ internal static class ShowRunner
                 {
                     screen.ShowLibraryTooOld(text, session.Outcome.InstalledVersion!, session.Outcome.RequiredVersion!);
                 }
+                else if (session.Outcome.Status == SessionStatus.Failed)
+                {
+                    // No window was shown, so without this the user sees nothing.
+                    screen.ShowError(text, session.Outcome.Message!);
+                }
             },
             out string error
         );
@@ -61,8 +66,11 @@ internal static class ShowRunner
         string? problem = ran ? null : ShowMessages.WindowFailed(error);
         if (outcome is null)
         {
-            problem ??= ShowMessages.ClosedWithoutResult;
-            outcome = SessionOutcome.Failed(problem, Array.Empty<ConfigWarning>());
+            string message = problem ?? ShowMessages.ClosedWithoutResult;
+
+            // The error window needs a working window system, so it can fail like the config window. The error is logged by Failed.
+            HostCall.TryRun(() => screen.ShowError(text, message), out _);
+            return Failed(store, message);
         }
 
         if (problem is not null)
@@ -71,5 +79,12 @@ internal static class ShowRunner
         }
 
         return ResultMapper.Map(outcome);
+    }
+
+    /// <summary>A result <see cref="ConfigUiStatus.Failed"/> without a session outcome. The message is logged.</summary>
+    public static ConfigUiResult Failed(IVariableStore store, string message)
+    {
+        WarningLog.Write(store, message);
+        return ResultMapper.Map(SessionOutcome.Failed(message, Array.Empty<ConfigWarning>()));
     }
 }

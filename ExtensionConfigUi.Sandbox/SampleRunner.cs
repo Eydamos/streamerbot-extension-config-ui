@@ -1,19 +1,20 @@
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Windows;
-using ExtensionConfigUi.Flow.Session;
+using System.Windows.Interop;
+using ExtensionConfigUi.Api.Results;
+using ExtensionConfigUi.Flow.Show;
 using ExtensionConfigUi.Model.Containers;
 using ExtensionConfigUi.Sandbox.Hosting;
 using ExtensionConfigUi.Sandbox.Samples;
-using ExtensionConfigUi.Storage;
 using ExtensionConfigUi.Text.Ui;
-using ExtensionConfigUi.Ui.Windows;
+using ExtensionConfigUi.Ui.Host;
 
 namespace ExtensionConfigUi.Sandbox;
 
 /// <summary>
-/// Opens a sample in the config window the way the library does: a <see cref="ConfigSession"/> reads the stored values, asks
-/// about a conflict, shows the form and saves. The variables stay in memory, so a second start of the same sample shows what
+/// Opens a sample in the config window the way <c>ConfigUi.Show</c> does, with <see cref="ShowRunner"/> and the real
+/// windows, but on the thread of the sandbox. The variables stay in memory, so a second start of the same sample shows what
 /// was saved.
 /// </summary>
 internal sealed class SampleRunner
@@ -34,23 +35,13 @@ internal sealed class SampleRunner
             _stores[sample.Name] = store;
         }
 
-        var text = UiText.ForWindowsUiCulture();
-        var session = new ConfigSession(description, new ConfigStorage(store), text, LibraryVersion.Installed);
-        session.Prepare();
-        if (session.Outcome is { } early)
-        {
-            // The library is too old, reading failed or the data are too new. The library shows no config window then.
-            MessageBox.Show(early.Status + ": " + early.Message, sample.Name);
-            return;
-        }
-
-        var window = new ConfigWindow(_dark);
-        window.Open(session, text);
-        window.ShowDialog();
-
-        // Without an outcome the window closed in another way, for example when the sandbox shut down.
-        Debug.WriteLine(
-            "Session of " + sample.Name + " ended: " + (session.Outcome?.Status.ToString() ?? "no outcome")
+        ConfigUiResult result = ShowRunner.Run(
+            description,
+            store,
+            // The sandbox window is the owner, so the lock can be tested here too.
+            new WindowScreen(_dark, new WindowInteropHelper(Application.Current.MainWindow).Handle),
+            UiText.ForWindowsUiCulture()
         );
+        Debug.WriteLine("Result of " + sample.Name + ": " + result);
     }
 }

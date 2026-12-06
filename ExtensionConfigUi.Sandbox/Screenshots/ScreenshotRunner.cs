@@ -22,6 +22,7 @@ using ExtensionConfigUi.Ui.Controls.Inputs;
 using ExtensionConfigUi.Ui.Support;
 using ExtensionConfigUi.Ui.Windows;
 using ExtensionConfigUi.ViewModels.Form;
+using ExtensionConfigUi.ViewModels.Library;
 using Wpf.Ui.Controls;
 
 namespace ExtensionConfigUi.Sandbox.Screenshots;
@@ -38,6 +39,12 @@ internal sealed class ScreenshotRunner
 
     // The space around the fields. The fields have a space of their own below them.
     private const double _padding = 16;
+
+    // The image of the message that a library is too old.
+    private const string _libraryTooOldImage = "Showing-the-Config-Window/library-too-old.png";
+
+    // The image of the message that the config could not be opened.
+    private const string _configErrorImage = "Showing-the-Config-Window/config-error.png";
 
     // The time that the window and a pop-up need to show completely, including their animations.
     private static readonly TimeSpan _settleTime = TimeSpan.FromMilliseconds(500);
@@ -85,6 +92,39 @@ internal sealed class ScreenshotRunner
         {
             await TakeWindowAsync(imagePath, show);
             log.WriteLine(imagePath);
+        }
+
+        await TakeMessageWindowAsync(
+            new LibraryTooOldWindow(new LibraryTooOldViewModel(new UiText(_culture), "0.5.0", "1.2.0"), _dark ?? true),
+            _libraryTooOldImage
+        );
+        log.WriteLine(_libraryTooOldImage);
+        await TakeMessageWindowAsync(
+            new ConfigErrorWindow(
+                new ConfigErrorViewModel(
+                    new UiText(_culture),
+                    "Reading the stored config failed: The variable could not be read."
+                ),
+                _dark ?? true
+            ),
+            _configErrorImage
+        );
+        log.WriteLine(_configErrorImage);
+    }
+
+    // A message that ConfigUi.Show shows instead of the config window, for the page "Showing the Config Window".
+    private async Task TakeMessageWindowAsync(Window window, string imagePath)
+    {
+        window.ShowActivated = false;
+        window.Show();
+        try
+        {
+            await SettleAsync();
+            Save(RenderWindow(window, (Brush)window.FindResource("ApplicationBackgroundBrush")), imagePath);
+        }
+        finally
+        {
+            window.Close();
         }
     }
 
@@ -172,10 +212,7 @@ internal sealed class ScreenshotRunner
             dialogs.ShowBackupInfo(_subathonTimer.Name, VariableNames.Backup(_subathonTimer.Name))
         );
         yield return (folder + "save-failed.png", (_, form) =>
-            form.ShowSaveFailure(
-                "Saving the values failed: the host refused the variable.",
-                Array.Empty<ConfigWarning>()
-            )
+            form.ShowSaveFailure("The host refused the variable.", Array.Empty<ConfigWarning>())
         );
     }
 

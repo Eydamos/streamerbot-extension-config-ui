@@ -311,6 +311,18 @@ public class ConfigStorageWriteTests
     }
 
     [Test]
+    public void Write_FailureOfTheHost_KeepsTheTextOfTheHostApartFromTheMessage()
+    {
+        FakeVariableStore store = new FakeVariableStore().FailSet("demo");
+
+        WriteResult result = Write(store);
+
+        Assert.That(result.Message, Does.StartWith("Saving the values failed: "));
+        Assert.That(result.HostError, Is.Not.Empty.And.Not.Contain("Saving the values failed"));
+        Assert.That(result.Message, Does.EndWith(result.HostError!));
+    }
+
+    [Test]
     public void Write_FailureIsLoggedOnce()
     {
         FakeVariableStore store = new FakeVariableStore().FailSet("demo");
@@ -329,6 +341,7 @@ public class ConfigStorageWriteTests
 
         Assert.That(result.Status, Is.EqualTo(WriteStatus.Failed));
         Assert.That(result.Message, Does.Contain("newer version of the library"));
+        Assert.That(result.HostError, Is.Null, "the library found this problem itself");
         Assert.That(store.Writes(), Is.Empty);
     }
 

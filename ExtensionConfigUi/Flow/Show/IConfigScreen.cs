@@ -16,4 +16,7 @@ internal interface IConfigScreen
     /// <param name="installed">The version of the installed library.</param>
     /// <param name="required">The version that the config needs, for example <c>1.2.0</c> or <c>format 2.0.0</c>.</param>
     void ShowLibraryTooOld(UiText text, string installed, string required);
+
+    /// <summary>Tells the user that the config could not be opened. <paramref name="details"/> is the reason.</summary>
+    void ShowError(UiText text, string details);
 }

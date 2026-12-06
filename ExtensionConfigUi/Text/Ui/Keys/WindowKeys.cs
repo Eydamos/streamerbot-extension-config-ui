@@ -12,4 +12,10 @@ internal static class WindowKeys
     public const string LibraryTooOldRequired = "window.tooold.required";
 
     public const string LibraryTooOldDownload = "window.tooold.download";
+
+    public const string ErrorTitle = "window.error.title";
+
+    public const string ErrorMessage = "window.error.message";
+
+    public const string ErrorDetails = "window.error.details";
 }
