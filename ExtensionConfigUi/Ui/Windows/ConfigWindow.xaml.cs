@@ -40,9 +40,10 @@ internal sealed partial class ConfigWindow : FluentWindow
     /// when the session ends. If the user closes it before, the session decides, for example after it asked to discard
     /// the changes.
     /// </summary>
-    public void Open(ConfigSession session)
+    public void Open(ConfigSession session, UiText text)
     {
         Guard.NotNull(session, nameof(session));
+        Guard.NotNull(text, nameof(text));
         CancelEventHandler closing = (_, e) => OnClosing(session, e);
         Closing += closing;
         session.Finished += (_, _) => Close();
@@ -51,11 +52,11 @@ internal sealed partial class ConfigWindow : FluentWindow
             ConfigFormViewModel? form;
             try
             {
-                form = session.Start();
+                form = session.Start(CreateDialogs(text));
             }
             catch
             {
-                // Without a form the session cannot end, so the window closes on its own. The caller reports the error.
+                // Without a form the session cannot end, so the window closes on its own. ShowRunner reports the error.
                 Closing -= closing;
                 Close();
                 throw;
