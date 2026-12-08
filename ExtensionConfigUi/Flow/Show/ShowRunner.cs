@@ -37,32 +37,42 @@ internal static class ShowRunner
         SemanticVersion installed
     )
     {
+        Guard.NotNull(description, nameof(description));
+        Guard.NotNull(store, nameof(store));
         Guard.NotNull(screen, nameof(screen));
-        var session = new ConfigSession(description, new ConfigStorage(store), text, installed);
-
+        Guard.NotNull(text, nameof(text));
+        Guard.NotNull(installed, nameof(installed));
+        var storage = new ConfigStorage(store);
+        ConfigSession? session = null;
+        ConfigUiResult? ended = null;
         bool ran = HostCall.TryRun(
             () =>
             {
-                session.Prepare();
-                if (session.Outcome is null)
+                if (ConfigSession.TryOpen(description, storage, text, installed, out session, out ended))
                 {
-                    screen.ShowConfig(session, text);
+                    screen.Show(session, text);
                 }
-                else if (session.Outcome.Status == SessionStatus.LibraryTooOld)
+                else
                 {
-                    screen.ShowLibraryTooOld(text, session.Outcome.InstalledVersion!, session.Outcome.RequiredVersion!);
+                    screen.ShowEnded(ended, text);
                 }
             },
             out string error
         );
 
         // An error after the end of the session is logged, but the outcome stays: saved values stay saved.
-        SessionOutcome? outcome = session.Outcome;
         string? problem = ran ? null : ShowMessages.WindowFailed(error);
+        ConfigUiResult? outcome = session?.Outcome ?? ended;
         if (outcome is null)
         {
-            problem ??= ShowMessages.ClosedWithoutResult;
-            outcome = SessionOutcome.Failed(problem, Array.Empty<ConfigWarning>());
+            string message = problem ?? ShowMessages.ClosedWithoutResult;
+
+            // The error window needs a working window system, so it can fail like the config window. The error is logged below.
+            HostCall.TryRun(
+                () => screen.ShowEnded(ConfigUiResult.Failed(message, Array.Empty<ConfigWarning>()), text),
+                out _
+            );
+            return Failed(store, message);
         }
 
         if (problem is not null)
@@ -70,6 +80,12 @@ internal static class ShowRunner
             WarningLog.Write(store, problem);
         }
 
-        return ResultMapper.Map(outcome);
+        return outcome;
+    }
+
+    public static ConfigUiResult Failed(IVariableStore store, string message)
+    {
+        WarningLog.Write(store, message);
+        return ConfigUiResult.Failed(message, Array.Empty<ConfigWarning>());
     }
 }

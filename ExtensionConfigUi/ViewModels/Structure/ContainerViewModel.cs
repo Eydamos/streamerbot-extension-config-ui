@@ -11,6 +11,7 @@ internal abstract class ContainerViewModel : NodeViewModel
 {
     // The nodes that the marks of this container come from.
     private readonly IReadOnlyList<NodeViewModel> _markSources;
+    private bool _isExpanded;
 
     protected ContainerViewModel(string key, UiText text, IReadOnlyList<NodeViewModel> markSources)
         : base(key, text)
@@ -22,6 +23,13 @@ internal abstract class ContainerViewModel : NodeViewModel
         }
 
         UpdateMarks();
+    }
+
+    /// <summary>The node shows its content: a group is open, a folder shows its pages in the navigation.</summary>
+    public bool IsExpanded
+    {
+        get => _isExpanded;
+        set => Set(ref _isExpanded, value);
     }
 
     private void OnSourceChanged(object? sender, PropertyChangedEventArgs e)

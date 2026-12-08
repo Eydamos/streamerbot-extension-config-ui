@@ -67,7 +67,6 @@ public class StructureViewModelTests
         TextFieldViewModel field = Text("a");
         GroupViewModel group = Group(groupSwitch, field);
 
-        group.UpdateActivity();
         Assert.That(field.IsActive, Is.True);
         groupSwitch.Value = false;
         Assert.That(field.IsActive, Is.False);
@@ -83,8 +82,6 @@ public class StructureViewModelTests
     {
         TextFieldViewModel field = Text("a");
         GroupViewModel group = Group(null, field);
-
-        group.UpdateActivity();
 
         Assert.That(field.IsActive, Is.True);
         Assert.That(group.Switch, Is.Null);
@@ -124,9 +121,7 @@ public class StructureViewModelTests
         field.Touch();
         GroupViewModel group = Group(groupSwitch, field);
 
-        Assert.That(group.HasError, Is.True);
-        group.UpdateActivity();
-
+        Assert.That(field.IsActive, Is.False);
         Assert.That(group.HasError, Is.False);
     }
 
@@ -146,7 +141,7 @@ public class StructureViewModelTests
     {
         TextFieldViewModel field = Text("a", null);
         GroupViewModel group = Group(null, Text("b"));
-        var page = new PageViewModel(Page("p"), English, new List<NodeViewModel> { field, group });
+        var page = new PageViewModel(Page("p"), English, new List<NodeViewModel> { field, group }, new PageSelection());
 
         Assert.That(page.HasError, Is.False);
         field.Touch();
@@ -157,8 +152,8 @@ public class StructureViewModelTests
     [Test]
     public void Page_IsAFolderIfItHoldsPages()
     {
-        var leaf = new PageViewModel(Page("leaf"), English, new List<NodeViewModel> { Text("a") });
-        var folder = new PageViewModel(Page("folder"), English, new List<NodeViewModel> { leaf });
+        var leaf = new PageViewModel(Page("leaf"), English, new List<NodeViewModel> { Text("a") }, new PageSelection());
+        var folder = new PageViewModel(Page("folder"), English, new List<NodeViewModel> { leaf }, new PageSelection());
 
         Assert.That(folder.IsFolder, Is.True);
         Assert.That(leaf.IsFolder, Is.False);
@@ -170,7 +165,7 @@ public class StructureViewModelTests
     {
         var node = new PageNode("p", Texts("en", "Twitch"), Texts("en", "Chat"), "Settings", new List<Node>());
 
-        var page = new PageViewModel(node, English, new List<NodeViewModel>());
+        var page = new PageViewModel(node, English, new List<NodeViewModel>(), new PageSelection());
 
         Assert.That(page.Title, Is.EqualTo("Twitch"));
         Assert.That(page.Subtitle, Is.EqualTo("Chat"));
@@ -197,7 +192,7 @@ public class StructureViewModelTests
     {
         var field = new TextFieldViewModel(TextField("a"), German);
         var group = new GroupViewModel(ModelTestData_Group(false), German, null, new List<FieldViewModel> { field });
-        var page = new PageViewModel(Page("p"), German, new List<NodeViewModel> { group });
+        var page = new PageViewModel(Page("p"), German, new List<NodeViewModel> { group }, new PageSelection());
 
         var expected = new MarkTexts(German);
         foreach (NodeViewModel node in new NodeViewModel[] { field, group, page })

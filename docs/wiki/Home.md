@@ -19,12 +19,15 @@ The library needs **Streamer.bot 1.0.7 or newer**.
 
 1. [Describing a Config](Describing-a-Config): the builder, required and optional fields, versions.
 2. [Field Types](Field-Types): every type of field with an example.
-3. [Pages and Groups](Pages-and-Groups): organize a bigger config.
+3. [Groups and Pages](Groups-and-Pages): organize a bigger config.
 4. [Localization](Localization): texts in several languages.
 5. [Config Errors](Config-Errors): the errors `Build()` reports and all rules it checks.
 6. [Validation](Validation): the rules that the config window applies to the input of the user.
 
 ## The config window
+
+[Showing the Config Window](Showing-the-Config-Window): open the window from an action with `ConfigUi.Show`, and the
+result that it returns.
 
 [Config Window](Config-Window): how the window looks, its errors, pages, marks, messages, keys and theme.
 

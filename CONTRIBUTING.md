@@ -90,7 +90,19 @@ Steps:
 - [ ] "Many fields (200)" opens without a long wait and scrolls smoothly.
 - [ ] "Library too old" shows both versions. The link opens the releases page. Esc closes the window.
 
-The test in Streamer.bot itself follows when an action can open the window with `ConfigUi.Show`.
+Then test the library in Streamer.bot itself. Copy the release build of `ExtensionConfigUi.dll` into the `dlls` folder
+of Streamer.bot and restart Streamer.bot. Make a C# action that has only this DLL on the **References** tab and that
+calls `ConfigUi.Show(definition, CPH)`. Start it with the **Test Trigger**.
+
+- [ ] The action compiles without other references.
+- [ ] The window opens in front of Streamer.bot. The main window is locked until the window closes.
+- [ ] Save. The global variables `<name>` and `<name>_schema` are written, and the result is `Saved`.
+- [ ] With `RequireLibrary` of a newer version, the message "Update needed" shows, nothing is read and the result is
+      `LibraryTooOld`.
+- [ ] Set the global variable `<name>` to a text of another extension. The conflict dialog shows. "Cancel" changes no
+      variable, and the result is `Conflict`.
+- [ ] Stop the action with "Abort" while the window is open. The main window of Streamer.bot is unlocked again.
+- [ ] Each warning shows once in the log of Streamer.bot.
 
 ### Screenshots for the wiki
 
@@ -114,8 +126,10 @@ end of the method name changes the image:
 | `WithErrors`    | All fields are checked first, so their errors show.     |
 | `Folder`        | The first page with pages below it is chosen.           |
 
-The images of `ConfigWindowExamples` show the whole window, all others only the fields. The window shows on the screen
-for a moment for each image. Do not move the mouse over it, because a control under the mouse looks different.
+The images of `ConfigWindowExamples` and `GroupsAndPagesExamples` show the whole window, all others only the fields. The
+dialogs of `Saving-and-Conflicts` and the message of `Showing-the-Config-Window` come from `ScreenshotRunner` in the
+sandbox. The window shows on the screen for a moment for each image. Do not move the mouse over it, because a control
+under the mouse looks different.
 
 The options `--culture` and `--theme` of the [sandbox](#sandbox) also change the screenshots. `--theme` sets the theme
 of all images, also of the images with `Light` at the end of the name. The images in the wiki are made without these

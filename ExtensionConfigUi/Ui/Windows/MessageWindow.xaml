@@ -1,0 +1,100 @@
+<ui:FluentWindow
+    x:Class="ExtensionConfigUi.Ui.Windows.MessageWindow"
+    x:ClassModifier="internal"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+    Title="{Binding Title}"
+    Width="480"
+    ResizeMode="NoResize"
+    ShowInTaskbar="True"
+    SizeToContent="Height"
+    WindowStartupLocation="CenterScreen"
+>
+    <!-- The window that is shown instead of the form: the library is too old for the config, or the config could not be opened. -->
+    <StackPanel>
+        <ui:TitleBar Title="{Binding Title}" ShowMaximize="False" ShowMinimize="False" />
+        <StackPanel Margin="24,8,24,24">
+            <StackPanel Margin="0,0,0,12" Orientation="Horizontal">
+                <ui:SymbolIcon Margin="0,0,12,0" FontSize="24">
+                    <ui:SymbolIcon.Style>
+                        <Style TargetType="ui:SymbolIcon">
+                            <!-- The defaults are in the style, because a value in the element would win over the trigger. -->
+                            <Setter
+                                Property="Foreground"
+                                Value="{DynamicResource SystemFillColorCautionBrush}"
+                            />
+                            <Setter Property="Symbol" Value="Warning24" />
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding IsCritical}" Value="True">
+                                    <Setter
+                                        Property="Foreground"
+                                        Value="{DynamicResource SystemFillColorCriticalBrush}"
+                                    />
+                                    <Setter Property="Symbol" Value="ErrorCircle24" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </ui:SymbolIcon.Style>
+                </ui:SymbolIcon>
+                <TextBlock
+                    VerticalAlignment="Center"
+                    FontSize="20"
+                    FontWeight="SemiBold"
+                    Text="{Binding Title}"
+                    TextWrapping="Wrap"
+                />
+            </StackPanel>
+            <TextBlock Margin="0,0,0,12" Text="{Binding Message}" TextWrapping="Wrap" />
+            <ItemsControl ItemsSource="{Binding Lines}">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <TextBlock Text="{Binding}" TextWrapping="Wrap" />
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <TextBlock
+                Foreground="{DynamicResource TextFillColorSecondaryBrush}"
+                Text="{Binding Details}"
+                TextWrapping="Wrap"
+            >
+                <TextBlock.Style>
+                    <Style TargetType="TextBlock">
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding Details}" Value="{x:Null}">
+                                <Setter Property="Visibility" Value="Collapsed" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </TextBlock.Style>
+            </TextBlock>
+            <ui:HyperlinkButton
+                Margin="0,12,0,0"
+                Padding="0"
+                Content="{Binding LinkText}"
+                NavigateUri="{Binding LinkAddress}"
+            >
+                <ui:HyperlinkButton.Style>
+                    <Style
+                        TargetType="ui:HyperlinkButton"
+                        BasedOn="{StaticResource {x:Type ui:HyperlinkButton}}"
+                    >
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding LinkAddress}" Value="{x:Null}">
+                                <Setter Property="Visibility" Value="Collapsed" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </ui:HyperlinkButton.Style>
+            </ui:HyperlinkButton>
+            <ui:Button
+                MinWidth="96"
+                Margin="0,24,0,0"
+                HorizontalAlignment="Right"
+                Click="OnClose"
+                Content="{Binding CloseText}"
+                IsCancel="True"
+            />
+        </StackPanel>
+    </StackPanel>
+</ui:FluentWindow>

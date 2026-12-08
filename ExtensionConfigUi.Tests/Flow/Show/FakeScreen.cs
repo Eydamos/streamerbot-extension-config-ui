@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using ExtensionConfigUi.Api.Results;
 using ExtensionConfigUi.Flow.Session;
 using ExtensionConfigUi.Flow.Show;
 using ExtensionConfigUi.Tests.Flow.Dialogs;
@@ -22,12 +23,16 @@ internal sealed class FakeScreen : IConfigScreen
 
     public Exception? FailOnTooOld { get; set; }
 
+    public Exception? FailOnError { get; set; }
+
     public int ShownWindows { get; private set; }
 
     /// <summary>The versions of each message that the library is too old, as <c>installed -> required</c>.</summary>
     public List<string> TooOld { get; } = new();
 
-    public void ShowConfig(ConfigSession session, UiText text)
+    public List<string> Errors { get; } = new();
+
+    public void Show(ConfigSession session, UiText text)
     {
         if (FailOnShow is not null)
         {
@@ -41,12 +46,26 @@ internal sealed class FakeScreen : IConfigScreen
         }
     }
 
-    public void ShowLibraryTooOld(UiText text, string installed, string required)
+    public void ShowEnded(ConfigUiResult result, UiText text)
     {
-        TooOld.Add(installed + " -> " + required);
-        if (FailOnTooOld is not null)
+        switch (result.Status)
         {
-            throw FailOnTooOld;
+            case ConfigUiStatus.LibraryTooOld:
+                TooOld.Add(result.InstalledVersion + " -> " + result.RequiredVersion);
+                if (FailOnTooOld is not null)
+                {
+                    throw FailOnTooOld;
+                }
+
+                break;
+            case ConfigUiStatus.Failed:
+                Errors.Add(result.Message!);
+                if (FailOnError is not null)
+                {
+                    throw FailOnError;
+                }
+
+                break;
         }
     }
 }

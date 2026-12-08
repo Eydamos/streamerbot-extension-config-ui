@@ -30,9 +30,13 @@ internal sealed partial class ConfigWindow : FluentWindow
         InitializeComponent();
     }
 
-    /// <summary>The dialogs of a session, shown in this window.</summary>
+    // The session that runs in this window, or null before Open and after its start failed.
+    private ConfigSession? _session;
+
+    /// <summary>The dialogs of a session, shown in this window. <see cref="Open"/> uses them, the tests and the sandbox too.</summary>
     public IConfigDialogs CreateDialogs(UiText text) => new WindowDialogs(DialogHost, text);
 
+    /// <summary>Shows a form without a session. The tests and the sandbox use it.</summary>
     public void ShowForm(ConfigFormViewModel form) => DataContext = Guard.NotNull(form, nameof(form));
 
     /// <summary>
@@ -44,8 +48,7 @@ internal sealed partial class ConfigWindow : FluentWindow
     {
         Guard.NotNull(session, nameof(session));
         Guard.NotNull(text, nameof(text));
-        CancelEventHandler closing = (_, e) => OnClosing(session, e);
-        Closing += closing;
+        _session = session;
         session.Finished += (_, _) => Close();
         ContentRendered += (_, _) =>
         {
@@ -57,7 +60,7 @@ internal sealed partial class ConfigWindow : FluentWindow
             catch
             {
                 // Without a form the session cannot end, so the window closes on its own. ShowRunner reports the error.
-                Closing -= closing;
+                _session = null;
                 Close();
                 throw;
             }
@@ -70,9 +73,10 @@ internal sealed partial class ConfigWindow : FluentWindow
     }
 
     // A window cannot close itself while it closes, so the session runs after this event. It closes the window when it ends.
-    private void OnClosing(ConfigSession session, CancelEventArgs e)
+    protected override void OnClosing(CancelEventArgs e)
     {
-        if (session.IsFinished)
+        base.OnClosing(e);
+        if (_session is not { IsFinished: false } session)
         {
             return;
         }

@@ -1,3 +1,4 @@
+using ExtensionConfigUi.Api.Results;
 using ExtensionConfigUi.Flow.Session;
 using ExtensionConfigUi.Text.Ui;
 
@@ -7,13 +8,14 @@ namespace ExtensionConfigUi.Flow.Show;
 internal interface IConfigScreen
 {
     /// <summary>
-    /// Shows the config window, starts the session in it with the dialogs of the window, and waits until the window closes.
+    /// Shows the config window of the session and waits until the user closes it. The window starts the session with its
+    /// dialogs.
     /// </summary>
-    void ShowConfig(ConfigSession session, UiText text);
+    void Show(ConfigSession session, UiText text);
 
-    /// <summary>Tells the user that the library is too old, and waits until the user closes the message.</summary>
-    /// <param name="text">The texts in the language of the user.</param>
-    /// <param name="installed">The version of the installed library.</param>
-    /// <param name="required">The version that the config needs, for example <c>1.2.0</c> or <c>format 2.0.0</c>.</param>
-    void ShowLibraryTooOld(UiText text, string installed, string required);
+    /// <summary>
+    /// Shows a config that ended before a window: a message for <see cref="ConfigUiStatus.LibraryTooOld"/> or
+    /// <see cref="ConfigUiStatus.Failed"/>. Any other result gets nothing.
+    /// </summary>
+    void ShowEnded(ConfigUiResult result, UiText text);
 }

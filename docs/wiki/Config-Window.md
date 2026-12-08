@@ -1,7 +1,8 @@
 # Config Window
 
 The config window shows the fields of a config, so the user can edit them. This page shows how the window looks and how
-the user works with it. The fields themselves are on the pages of the [Field Types](Field-Types).
+the user works with it. How an action opens the window is on [Showing the Config Window](Showing-the-Config-Window). The
+fields themselves are on the pages of the [Field Types](Field-Types).
 
 **Since 0.5.0 (unreleased).**
 
@@ -36,21 +37,10 @@ also of fields that the user has not touched yet, and goes to the first one. The
 
 ![Three required fields with the message "This field is required."](images/Config-Window/with-errors.png)
 
-## Pages and groups
+## Groups and pages
 
-A config with pages shows a navigation at the left. A click on a page shows its fields. Groups are boxes that open and
-close. A group with a switch in its head turns its fields on and off. How to describe pages and groups is on
-[Pages and Groups](Pages-and-Groups).
-
-```csharp
-<!-- include: ConfigWindow.cs#pages -->
-```
-
-![The page "General" with an open group and a group with a switch](images/Config-Window/pages.png)
-
-A page with pages below it shows a card for each of them. A click on a card opens that page.
-
-![The page "Platforms" with a card for "Twitch" and for "YouTube"](images/Config-Window/pages-folder.png)
+A config with pages shows a navigation at the left. Groups are boxes that open and close. How to describe groups and
+pages, with examples and screenshots, is on [Groups and Pages](Groups-and-Pages).
 
 ### Marks
 

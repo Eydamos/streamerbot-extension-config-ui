@@ -13,7 +13,7 @@ what to expect when you set a minimum, a maximum or a step.
 - A stored value that breaks a rule (for example a value outside the range after you changed the range) is marked as an
   error when the window opens.
 - Fields in a group whose switch is off are not checked, also not when they are required. See
-  [Pages and Groups](Pages-and-Groups).
+  [Groups and Pages](Groups-and-Pages).
 
 ## Rules for each type of field
 

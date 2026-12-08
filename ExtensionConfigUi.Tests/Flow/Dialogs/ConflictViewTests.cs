@@ -1,4 +1,5 @@
 using System;
+using ExtensionConfigUi.Api.Results;
 using ExtensionConfigUi.Flow.Dialogs;
 using ExtensionConfigUi.Storage.Writing;
 using NUnit.Framework;
@@ -11,7 +12,7 @@ public class ConflictViewTests
     [Test]
     public void Constructor_KeepsTheValues()
     {
-        ConflictInfo[] conflicts = new[] { new ConflictInfo("demo", "bob.other", "anna.demo") };
+        ConfigConflict[] conflicts = new[] { new ConfigConflict("demo", "bob.other", "anna.demo") };
 
         var view = new ConflictView("Demo", conflicts, canKeep: true);
 
@@ -23,13 +24,13 @@ public class ConflictViewTests
     [Test]
     public void Constructor_WithoutTitleOrConflicts_Throws()
     {
-        Assert.Throws<ArgumentNullException>(() => _ = new ConflictView(null!, Array.Empty<ConflictInfo>(), false));
+        Assert.Throws<ArgumentNullException>(() => _ = new ConflictView(null!, Array.Empty<ConfigConflict>(), false));
         Assert.Throws<ArgumentNullException>(() => _ = new ConflictView("Demo", null!, false));
     }
 
     [Test]
     public void Constructor_WithoutConflicts_Throws()
     {
-        Assert.Throws<ArgumentException>(() => _ = new ConflictView("Demo", Array.Empty<ConflictInfo>(), false));
+        Assert.Throws<ArgumentException>(() => _ = new ConflictView("Demo", Array.Empty<ConfigConflict>(), false));
     }
 }

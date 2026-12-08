@@ -2,6 +2,7 @@ using System;
 using System.Linq;
 using System.Threading;
 using System.Windows.Media;
+using ExtensionConfigUi.Api.Results;
 using ExtensionConfigUi.Flow.Session;
 using ExtensionConfigUi.Storage;
 using ExtensionConfigUi.Tests.Json;
@@ -93,7 +94,6 @@ public class ConfigWindowSmokeTests
             FakeVariableStore store = ForeignStore();
             var window = new ConfigWindow(dark: null);
             ConfigSession session = NewSession(store);
-            session.Prepare();
             window.Open(session, English);
             Press(window, "Keep values");
 
@@ -102,7 +102,7 @@ public class ConfigWindowSmokeTests
             window.ShowDialog();
 
             Assert.That(window.DataContext, Is.InstanceOf<ConfigFormViewModel>());
-            Assert.That(session.Outcome!.Status, Is.EqualTo(SessionStatus.Cancelled));
+            Assert.That(session.Outcome!.Status, Is.EqualTo(ConfigUiStatus.Cancelled));
         });
     }
 

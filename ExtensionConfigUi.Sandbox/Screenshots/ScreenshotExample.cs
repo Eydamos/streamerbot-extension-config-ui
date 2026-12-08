@@ -18,13 +18,15 @@ namespace ExtensionConfigUi.Sandbox.Screenshots;
 /// <item><c>...WithErrors</c>: every field is checked first, so the errors show.</item>
 /// <item><c>...Folder</c>: the first page with pages below it is chosen.</item>
 /// </list>
-/// The screenshots of <see cref="ConfigWindowExamples"/> show the whole window, all others only the fields.
+/// The screenshots of <see cref="ConfigWindowExamples"/> and <see cref="GroupsAndPagesExamples"/> show the whole window,
+/// all others only the fields.
 /// </summary>
 internal sealed class ScreenshotExample
 {
     private const string _classSuffix = "Examples";
     private const string _fieldTypesFolder = "Field-Types";
     private const string _configWindowFolder = "Config-Window";
+    private const string _groupsAndPagesFolder = "Groups-and-Pages";
 
     private readonly MethodInfo _method;
 
@@ -36,7 +38,9 @@ internal sealed class ScreenshotExample
 
     public string ImagePath { get; }
 
-    public bool WholeWindow => _method.DeclaringType == typeof(ConfigWindowExamples);
+    public bool WholeWindow =>
+        _method.DeclaringType == typeof(ConfigWindowExamples)
+        || _method.DeclaringType == typeof(GroupsAndPagesExamples);
 
     public bool Opened => EndsWith("Opened");
 
@@ -67,9 +71,9 @@ internal sealed class ScreenshotExample
     {
         Type type = method.DeclaringType!;
         string folder =
-            type == typeof(ConfigWindowExamples)
-                ? _configWindowFolder
-                : _fieldTypesFolder + "/" + type.Name.Substring(0, type.Name.Length - _classSuffix.Length);
+            type == typeof(ConfigWindowExamples) ? _configWindowFolder
+            : type == typeof(GroupsAndPagesExamples) ? _groupsAndPagesFolder
+            : _fieldTypesFolder + "/" + type.Name.Substring(0, type.Name.Length - _classSuffix.Length);
         return new ScreenshotExample(method, folder + "/" + ToKebabCase(method.Name) + ".png");
     }
 

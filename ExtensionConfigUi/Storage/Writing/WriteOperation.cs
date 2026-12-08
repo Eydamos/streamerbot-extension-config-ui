@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using ExtensionConfigUi.Api;
+using ExtensionConfigUi.Api.Results;
 using ExtensionConfigUi.Internal;
 using ExtensionConfigUi.Json.Schema;
 using ExtensionConfigUi.Json.Values;
@@ -41,7 +42,7 @@ internal sealed class WriteOperation
     public WriteResult Run() =>
         HostCall.TryRun(Execute, out WriteResult? result, out string error)
             ? result
-            : Fail(StorageMessages.WritingFailed(error));
+            : Fail(StorageMessages.WritingFailed(error), error);
 
     private WriteResult Execute()
     {
@@ -53,7 +54,7 @@ internal sealed class WriteOperation
 
         if (report.HasConflict && _resolution == ConflictResolution.None)
         {
-            return WriteResult.Conflicted(ConflictInfo.ListOf(report));
+            return WriteResult.Conflicted(report.ToConflicts());
         }
 
         // Both texts exist before the first write, so a serialization error changes nothing.
@@ -74,7 +75,7 @@ internal sealed class WriteOperation
         if (!HostCall.TryRun(() => _store.Set(report.Values.VariableName, valuesText), out string error))
         {
             RestoreSchema(report.Schema);
-            return Fail(StorageMessages.WritingValuesFailed(error));
+            return Fail(StorageMessages.WritingValuesFailed(error), error);
         }
 
         WarningLog.WriteAll(_store, _warnings);
@@ -124,10 +125,10 @@ internal sealed class WriteOperation
         }
     }
 
-    private WriteResult Fail(string message)
+    private WriteResult Fail(string message, string? hostError = null)
     {
         WarningLog.Write(_store, message);
         WarningLog.WriteAll(_store, _warnings);
-        return WriteResult.Failure(message, _warnings);
+        return WriteResult.Failure(message, _warnings, hostError);
     }
 }

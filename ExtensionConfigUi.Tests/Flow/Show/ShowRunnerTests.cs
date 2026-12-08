@@ -120,12 +120,13 @@ public class ShowRunnerTests
         ConfigUiResult result = Run(ForeignStore(), screen);
 
         Assert.That(result.Status, Is.EqualTo(ConfigUiStatus.Conflict));
+        Assert.That(screen.Errors, Is.Empty, "the user chose to cancel, so there is no error to show");
         Assert.That(result.Conflicts.Single().Variable, Is.EqualTo(ValuesName));
         Assert.That(result.Conflicts.Single().StoredAuthor, Is.EqualTo("bob.other"));
     }
 
     [Test]
-    public void Run_ReadingFails_EndsWithFailedWithoutTheWindow()
+    public void Run_ReadingFails_EndsWithFailedAndShowsTheErrorInsteadOfTheForm()
     {
         var screen = new FakeScreen();
 
@@ -134,6 +135,20 @@ public class ShowRunnerTests
         Assert.That(screen.ShownWindows, Is.Zero);
         Assert.That(result.Status, Is.EqualTo(ConfigUiStatus.Failed));
         Assert.That(result.Message, Does.StartWith("Reading the stored config failed"));
+        Assert.That(screen.Errors.Single(), Is.EqualTo(result.Message));
+    }
+
+    [Test]
+    public void Run_ReadingFailsAndTheErrorWindowFails_EndsWithFailedAndLogsTheErrors()
+    {
+        FakeVariableStore store = new FakeVariableStore().FailGet(ValuesName);
+        var screen = new FakeScreen { FailOnError = new InvalidOperationException("No window.") };
+
+        ConfigUiResult result = Run(store, screen);
+
+        Assert.That(result.Status, Is.EqualTo(ConfigUiStatus.Failed));
+        Assert.That(result.Message, Does.StartWith("Reading the stored config failed"));
+        Assert.That(store.Warnings.Last(), Does.EndWith("The config window failed: No window."));
     }
 
     [Test]
@@ -146,6 +161,7 @@ public class ShowRunnerTests
 
         Assert.That(result.Status, Is.EqualTo(ConfigUiStatus.Failed));
         Assert.That(result.Message, Is.EqualTo("The config window failed: Wpf.Ui is missing."));
+        Assert.That(screen.Errors.Single(), Is.EqualTo(result.Message), "the user is told that the window failed");
         Assert.That(store.Warnings, Has.Count.EqualTo(1));
         Assert.That(store.Warnings[0], Does.EndWith(result.Message!));
     }
@@ -166,6 +182,7 @@ public class ShowRunnerTests
         ConfigUiResult result = Run(store, screen);
 
         Assert.That(result.Status, Is.EqualTo(ConfigUiStatus.Saved));
+        Assert.That(screen.Errors, Is.Empty, "a saved config needs no error window");
         Assert.That(store.Warnings.Single(), Does.EndWith("The config window failed: Closing failed."));
     }
 
@@ -179,6 +196,7 @@ public class ShowRunnerTests
 
         Assert.That(result.Status, Is.EqualTo(ConfigUiStatus.Failed));
         Assert.That(result.Message, Is.EqualTo("The config window closed without a result."));
+        Assert.That(screen.Errors.Single(), Is.EqualTo(result.Message));
         Assert.That(store.Warnings.Single(), Does.EndWith(result.Message!));
     }
 

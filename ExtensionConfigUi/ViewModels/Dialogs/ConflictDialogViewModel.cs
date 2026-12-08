@@ -25,10 +25,7 @@ internal sealed class ConflictDialogViewModel
         OwnerHeader = text.Get(DialogKeys.ConflictOwner);
         string unknown = text.Get(DialogKeys.ConflictOwnerUnknown);
         Rows = view
-            .Conflicts.Select(conflict => new ConflictRowViewModel(
-                conflict.VariableName,
-                conflict.StoredAuthor ?? unknown
-            ))
+            .Conflicts.Select(conflict => new ConflictRowViewModel(conflict.Variable, conflict.StoredAuthor ?? unknown))
             .ToList();
         WriterText = text.Get(DialogKeys.ConflictWriter, view.Conflicts[0].NewAuthor);
         CanKeep = view.CanKeep;
