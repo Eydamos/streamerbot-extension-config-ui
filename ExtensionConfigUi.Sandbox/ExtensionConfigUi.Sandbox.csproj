@@ -14,6 +14,10 @@
         <ProjectReference Include="..\ExtensionConfigUi\ExtensionConfigUi.csproj" />
     </ItemGroup>
 
+    <ItemGroup>
+        <InternalsVisibleTo Include="ExtensionConfigUi.Tests" />
+    </ItemGroup>
+
     <!--
     The library does not copy the DLLs of Streamer.bot (Streamer.bot has them). The sandbox runs without Streamer.bot, so it
     copies the ones that the window needs into its own folder.
@@ -30,6 +34,10 @@
         </Reference>
         <Reference Include="Semver">
             <HintPath>$(StreamerBotDir)\Semver.dll</HintPath><Private>True</Private>
+        </Reference>
+        <!-- Semver.dll needs Microsoft.Extensions.Primitives. Referencing it generates the binding redirect in the config of the program. -->
+        <Reference Include="Microsoft.Extensions.Primitives">
+            <HintPath>$(StreamerBotDir)\Microsoft.Extensions.Primitives.dll</HintPath><Private>True</Private>
         </Reference>
     </ItemGroup>
 </Project>

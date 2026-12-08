@@ -18,8 +18,12 @@ internal sealed class DurationFieldViewModel : FieldViewModel
     {
         _node = node;
         Input = new DurationInput(node);
+        Units = new UnitLabels(text, Input.MaxHours);
         Input.PropertyChanged += (_, _) => Refresh();
     }
+
+    /// <summary>The names of the parts, for the labels next to the numbers.</summary>
+    public UnitLabels Units { get; }
 
     public bool AllowDays => _node.AllowDays;
 
@@ -27,7 +31,7 @@ internal sealed class DurationFieldViewModel : FieldViewModel
     public DurationInput Input { get; }
 
     /// <summary>Empties the duration. Only an optional field has a button for it.</summary>
-    public void Clear() => Input.Clear();
+    public override void Clear() => Input.Clear();
 
     protected override string InputSignature => Input.Signature;
 

@@ -2,7 +2,9 @@ using System;
 using System.Globalization;
 using ExtensionConfigUi.Model.Fields;
 using ExtensionConfigUi.Text.Ui;
+using ExtensionConfigUi.Text.Ui.Keys;
 using ExtensionConfigUi.Validation.Input.Errors;
+using ExtensionConfigUi.Validation.Input.Rules;
 
 namespace ExtensionConfigUi.ViewModels.Fields.Temporal;
 
@@ -14,8 +16,17 @@ internal sealed class DateTimeFieldViewModel : FieldViewModel
     public DateTimeFieldViewModel(DateTimeFieldNode node, UiText text)
         : base(node, text)
     {
+        Units = new UnitLabels(text, TimePartRules.MaxHoursOfTime);
         Time.PropertyChanged += (_, _) => Refresh();
+        Min = node.Min?.Date;
+        Max = node.Max?.Date;
     }
+
+    /// <summary>The first day the calendar allows, or null without a minimum. The time of the minimum is only checked on save.</summary>
+    public DateTime? Min { get; }
+
+    /// <summary>The last day the calendar allows, or null without a maximum.</summary>
+    public DateTime? Max { get; }
 
     public DateTime? Date
     {
@@ -24,16 +35,23 @@ internal sealed class DateTimeFieldViewModel : FieldViewModel
         {
             if (Set(ref _date, value?.Date))
             {
+                Raise(nameof(DateText));
                 Refresh();
             }
         }
     }
 
+    /// <summary>The names of the parts, for the labels next to the numbers.</summary>
+    public UnitLabels Units { get; }
+
     /// <summary>The hours and the minutes. The window binds to them.</summary>
     public TimeOfDayInput Time { get; } = new();
 
+    /// <summary>The day as text for the closed field, in the language of the user, or a hint if no day is chosen.</summary>
+    public string DateText => _date?.ToString("d", Texts.Culture) ?? Texts.Get(ControlKeys.PickDate);
+
     /// <summary>Empties the day and the time. Only an optional field has a button for it.</summary>
-    public void Clear()
+    public override void Clear()
     {
         Time.Clear();
         Date = null;
