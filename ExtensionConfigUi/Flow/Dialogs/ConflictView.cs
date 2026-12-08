@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using ExtensionConfigUi.Internal;
 using ExtensionConfigUi.Storage.Writing;
@@ -11,6 +12,11 @@ internal sealed class ConflictView
     {
         Title = Guard.NotNull(title, nameof(title));
         Conflicts = Guard.NotNull(conflicts, nameof(conflicts));
+        if (conflicts.Count == 0)
+        {
+            throw new ArgumentException("A conflict needs at least one variable.", nameof(conflicts));
+        }
+
         CanKeep = canKeep;
     }
 
