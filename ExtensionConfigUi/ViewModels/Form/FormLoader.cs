@@ -47,8 +47,9 @@ internal static class FormLoader
             start == StartValues.Stored && stored is not null ? stored.Values : ConfigValues.Defaults(description);
         Dictionary<string, FieldViewModel> fields = CreateFields(description, read, initial, baseline, text);
 
+        var selection = new PageSelection();
         List<GroupViewModel> groups = new();
-        var roots = description.Root.Select(node => Build(node, fields, text, groups)).ToList();
+        var roots = description.Root.Select(node => Build(node, fields, text, groups, selection)).ToList();
         foreach (GroupViewModel group in groups)
         {
             group.UpdateActivity();
@@ -60,7 +61,8 @@ internal static class FormLoader
             roots,
             description.Fields().Select(node => fields[node.Key]).ToList(),
             onSave,
-            onCancel
+            onCancel,
+            selection
         );
         foreach (FormNotice notice in NoticesOf(description, read, owners, baseline is not null, text))
         {
@@ -118,7 +120,8 @@ internal static class FormLoader
         Node node,
         Dictionary<string, FieldViewModel> fields,
         UiText text,
-        List<GroupViewModel> groups
+        List<GroupViewModel> groups,
+        PageSelection selection
     )
     {
         switch (node)
@@ -141,7 +144,8 @@ internal static class FormLoader
                 return new PageViewModel(
                     page,
                     text,
-                    page.Children.Select(child => Build(child, fields, text, groups)).ToList()
+                    page.Children.Select(child => Build(child, fields, text, groups, selection)).ToList(),
+                    selection
                 );
             default:
                 throw new ArgumentException("Unknown type of node: " + node.GetType().Name, nameof(node));

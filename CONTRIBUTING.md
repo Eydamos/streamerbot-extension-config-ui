@@ -47,9 +47,83 @@ It shows a list of sample configs (`ExtensionConfigUi.Sandbox/Samples`). The val
 you close the sandbox. To add a sample, add a method to `SampleCatalog` that builds a config with the public API and a
 line in the list.
 
+The sandbox uses the language and the theme of Windows. Two options change them for the windows that the sandbox opens:
+
+```
+dotnet run --project ExtensionConfigUi.Sandbox -- --culture de-DE --theme light
+```
+
+| Option                | Value                                                                               |
+| --------------------- | ----------------------------------------------------------------------------------- |
+| `--culture <name>`    | The language of the texts and the format of numbers and dates, for example `de-DE`. |
+| `--theme dark\|light` | The theme of the windows.                                                           |
+
 The sandbox has a real WPF application. Streamer.bot has none for an action, so the window behaves a little different
 there (for example the theme comes from the library, not from the application). Test a change in the window also in
 Streamer.bot before a release.
+
+### Manual test before a release
+
+The window cannot be unit-tested, so do this test before each release. Do all steps three times:
+
+1. Dark theme and English: `--theme dark --culture en-US`.
+2. Light theme and German: `--theme light --culture de-DE`.
+3. High contrast: set a contrast theme in Windows (Settings, Accessibility, Contrast themes) and start the sandbox
+   without options.
+
+Steps:
+
+- [ ] Open each sample. All labels, controls and help texts show fully, nothing is cut off or on top of other things.
+- [ ] All texts are readable, also the disabled fields in a group with the switch off.
+- [ ] In "All field types", type a wrong value in each field and leave the field. The error shows below the field.
+- [ ] Click "Save" with errors. All errors show, and the window goes to the first error. The window stays open.
+- [ ] Correct the values and save. The window closes. Open the sample again. The window shows the saved values.
+- [ ] Numbers and dates use the format of the language (German: `1,5` and `24.12.2026`, English: `1.5` and
+      `12/24/2026`).
+- [ ] The buttons, the error messages and the notices are in the language of the run. Write down each text of Wpf.Ui
+      that is not in this language.
+- [ ] In "Pages and groups", open each page, each folder and each group. A group with the switch off disables its
+      fields. A closed group and a folder show the marks of their fields (error, new, changed).
+- [ ] The Tab key goes through the fields in their order, then to "Save" and "Cancel". The focus is always visible.
+- [ ] Esc closes the window without saving. Enter does nothing. Ctrl+S saves.
+- [ ] Narrator (Windows + Ctrl + Enter) reads the label and the help text of each control.
+- [ ] "Many fields (200)" opens without a long wait and scrolls smoothly.
+- [ ] "Library too old" shows both versions. The link opens the releases page. Esc closes the window.
+
+The test in Streamer.bot itself follows when an action can open the window with `ConfigUi.Show`.
+
+### Screenshots for the wiki
+
+The screenshots in `docs/wiki/images` come from the examples in `ExtensionConfigUi.Examples`. After a change in the
+window or in an example, make them again and commit the changed images:
+
+```
+dotnet build ExtensionConfigUi.Sandbox
+ExtensionConfigUi.Sandbox/bin/Debug/net481/ExtensionConfigUi.Sandbox.exe --screenshots docs/wiki/images
+```
+
+Each method of a class `<Name>Examples` gives one image, in the folder of the wiki page of the class:
+`IntegerExamples.MinOnly` becomes `Field-Types/Integer/min-only.png`, `ConfigWindowExamples.Pages` becomes
+`Config-Window/pages.png`. The images are in English and in the dark theme, also on a system in another language. The
+end of the method name changes the image:
+
+| End of the name | Image                                                   |
+| --------------- | ------------------------------------------------------- |
+| `Opened`        | The first pop-up (list, drop-down or calendar) is open. |
+| `Light`         | The light theme.                                        |
+| `WithErrors`    | All fields are checked first, so their errors show.     |
+| `Folder`        | The first page with pages below it is chosen.           |
+
+The images of `ConfigWindowExamples` show the whole window, all others only the fields. The window shows on the screen
+for a moment for each image. Do not move the mouse over it, because a control under the mouse looks different.
+
+The options `--culture` and `--theme` of the [sandbox](#sandbox) also change the screenshots. `--theme` sets the theme
+of all images, also of the images with `Light` at the end of the name. The images in the wiki are made without these
+options. To make images in another language or theme, write them to another folder:
+
+```
+ExtensionConfigUi.Sandbox/bin/Debug/net481/ExtensionConfigUi.Sandbox.exe --screenshots images-de --culture de-DE
+```
 
 ## Code style
 

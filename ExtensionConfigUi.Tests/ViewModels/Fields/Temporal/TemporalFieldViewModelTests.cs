@@ -343,16 +343,18 @@ public class TemporalFieldViewModelTests
     }
 
     [Test]
-    public void Units_HaveTheLimitsOfTheParts()
+    public void TheInputs_HaveTheLimitsOfTheParts()
     {
-        Assert.That(Time(null).Units.HoursMaximum, Is.EqualTo(23d));
-        Assert.That(Time(null).Units.MinutesMaximum, Is.EqualTo(59d));
-        Assert.That(Time(null).Units.SecondsMaximum, Is.EqualTo(59d));
-        Assert.That(Time(null).Units.DaysMaximum, Is.EqualTo((double)TimeSpan.MaxValue.Days));
-        Assert.That(Duration(null, allowDays: true).Units.HoursMaximum, Is.EqualTo(23d));
+        Assert.That(Time(null).Time.MaxHours, Is.EqualTo(23L));
+        Assert.That(Time(null).Time.MaxMinutes, Is.EqualTo(59L));
+        DurationInput withDays = Duration(null, allowDays: true).Input;
+        Assert.That(withDays.MaxDays, Is.EqualTo((long)TimeSpan.MaxValue.Days));
+        Assert.That(withDays.MaxHours, Is.EqualTo(23L));
+        Assert.That(withDays.MaxMinutes, Is.EqualTo(59L));
+        Assert.That(withDays.MaxSeconds, Is.EqualTo(59L));
         Assert.That(
-            Duration(null, allowDays: false).Units.HoursMaximum,
-            Is.GreaterThan(1000d),
+            Duration(null, allowDays: false).Input.MaxHours,
+            Is.GreaterThan(1000L),
             "hours have no limit without days"
         );
     }
