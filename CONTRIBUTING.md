@@ -29,6 +29,28 @@ dotnet tool run reportgenerator -reports:"TestResults/coverage.cobertura.xml" -t
 
 The report is written to `coveragereport/index.html`.
 
+The code of the config window (the namespace `ExtensionConfigUi.Ui`) is not part of the measurement, because a window
+cannot be unit-tested. This is only fair if the window code holds no logic: all logic is in the view models
+(`ExtensionConfigUi.ViewModels`), where the tests cover it. A test (`UiBoundaryTests`) checks that the window code does
+not use the storage, the variables or the values.
+
+## Sandbox
+
+The sandbox is a small program that opens the config window without Streamer.bot. Use it to try a change in the window
+and to make the screenshots for the wiki:
+
+```
+dotnet run --project ExtensionConfigUi.Sandbox
+```
+
+It shows a list of sample configs (`ExtensionConfigUi.Sandbox/Samples`). The values that you save stay in memory until
+you close the sandbox. To add a sample, add a method to `SampleCatalog` that builds a config with the public API and a
+line in the list.
+
+The sandbox has a real WPF application. Streamer.bot has none for an action, so the window behaves a little different
+there (for example the theme comes from the library, not from the application). Test a change in the window also in
+Streamer.bot before a release.
+
 ## Code style
 
 Formatting rules live in `.editorconfig` and are independent of any IDE:

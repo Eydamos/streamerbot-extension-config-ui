@@ -26,6 +26,7 @@
 
     <ItemGroup>
         <InternalsVisibleTo Include="ExtensionConfigUi.Tests" />
+        <InternalsVisibleTo Include="ExtensionConfigUi.Sandbox" />
     </ItemGroup>
 
     <!--
