@@ -18,4 +18,17 @@
     <data name="error.selection.max" xml:space="preserve"><value>Select at most {0}.</value></data>
     <data name="control.selected.none" xml:space="preserve"><value>Nothing selected</value></data>
     <data name="control.selected.count" xml:space="preserve"><value>{0} selected</value></data>
+    <data name="notice.unreadable" xml:space="preserve"><value>The variable "{0}" holds data that this library cannot read. Saving backs it up first, to "{1}".</value></data>
+    <data name="notice.invalid" xml:space="preserve"><value>The stored value of "{0}" is not valid. The default is shown.</value></data>
+    <data name="notice.option.removed" xml:space="preserve"><value>Options of "{0}" that no longer exist were removed: {1}.</value></data>
+    <data name="notice.out_of_range" xml:space="preserve"><value>The stored value of "{0}" does not fit the rules of the field. Please check it.</value></data>
+    <data name="notice.version.unknown" xml:space="preserve"><value>The stored version is missing or not valid.</value></data>
+    <data name="notice.version.newer" xml:space="preserve"><value>The stored configuration comes from a newer version ({0}). Saving can lose values.</value></data>
+    <data name="notice.version.mismatch" xml:space="preserve"><value>The values (version {0}) and the schema (version {1}) do not match. A save may have been interrupted.</value></data>
+    <data name="notice.backup" xml:space="preserve"><value>The old content of "{0}" was saved to "{1}".</value></data>
+    <data name="notice.rollback" xml:space="preserve"><value>The schema "{0}" could not be restored: {1}</value></data>
+    <data name="notice.owner" xml:space="preserve"><value>The variable "{0}" belongs to "{1}", not to "{2}".</value></data>
+    <data name="notice.owner.unknown" xml:space="preserve"><value>The variable "{0}" has content of an unknown origin, not of "{1}".</value></data>
+    <data name="notice.version.updated" xml:space="preserve"><value>The configuration was updated to version {0}. Please check new fields.</value></data>
+    <data name="notice.version.major" xml:space="preserve"><value>The configuration has changed fundamentally (version {0}). Please check all values carefully.</value></data>
 </root>
