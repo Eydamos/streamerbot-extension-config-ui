@@ -1,0 +1,55 @@
+using System;
+using System.Globalization;
+using ExtensionConfigUi.Model.Fields;
+using ExtensionConfigUi.Text.Ui;
+using ExtensionConfigUi.Validation.Input.Errors;
+
+namespace ExtensionConfigUi.ViewModels.Fields.Temporal;
+
+/// <summary>A day and a time of day. Without a day the field is empty, without a time the day starts at 00:00.</summary>
+internal sealed class DateTimeFieldViewModel : FieldViewModel
+{
+    private DateTime? _date;
+
+    public DateTimeFieldViewModel(DateTimeFieldNode node, UiText text)
+        : base(node, text)
+    {
+        Time.PropertyChanged += (_, _) => Refresh();
+    }
+
+    public DateTime? Date
+    {
+        get => _date;
+        set
+        {
+            if (Set(ref _date, value?.Date))
+            {
+                Refresh();
+            }
+        }
+    }
+
+    /// <summary>The hours and the minutes. The window binds to them.</summary>
+    public TimeOfDayInput Time { get; } = new();
+
+    /// <summary>Empties the day and the time. Only an optional field has a button for it.</summary>
+    public void Clear()
+    {
+        Time.Clear();
+        Date = null;
+    }
+
+    protected override string InputSignature =>
+        (_date?.ToString("o", CultureInfo.InvariantCulture) ?? string.Empty) + "|" + Time.Signature;
+
+    protected override InputError? FindInputProblem() => Time.FindProblem(Key);
+
+    protected override object? ReadValue() => _date.HasValue ? _date.Value + (Time.Value ?? TimeSpan.Zero) : null;
+
+    protected override void LoadInput(object? value)
+    {
+        var dateTime = (DateTime?)value;
+        Time.Load(dateTime?.TimeOfDay);
+        Date = dateTime;
+    }
+}

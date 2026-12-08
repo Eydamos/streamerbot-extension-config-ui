@@ -307,6 +307,7 @@ public class OwnershipCheckTests
 
         Assert.That(warning.Code, Is.EqualTo(ConfigWarningCode.OwnerMismatch));
         Assert.That(warning.Message, Is.EqualTo("The variable 'demo' belongs to 'bob.other', not to 'anna.demo'."));
+        Assert.That(string.Join("|", warning.Args), Is.EqualTo("demo|bob.other|anna.demo"));
     }
 
     [Test]

@@ -1,0 +1,39 @@
+using System;
+using ExtensionConfigUi.Model.Fields;
+using ExtensionConfigUi.Text.Ui;
+using ExtensionConfigUi.Validation.Input.Errors;
+
+namespace ExtensionConfigUi.ViewModels.Fields.Temporal;
+
+/// <summary>
+/// A duration, typed as days (only with <c>AllowDays</c>), hours, minutes and seconds. Without days, the hours have no
+/// limit, so 48 hours is a valid input. A stored duration keeps its exact value as long as the user changes no part.
+/// </summary>
+internal sealed class DurationFieldViewModel : FieldViewModel
+{
+    private readonly DurationFieldNode _node;
+
+    public DurationFieldViewModel(DurationFieldNode node, UiText text)
+        : base(node, text)
+    {
+        _node = node;
+        Input = new DurationInput(node);
+        Input.PropertyChanged += (_, _) => Refresh();
+    }
+
+    public bool AllowDays => _node.AllowDays;
+
+    /// <summary>The days, hours, minutes and seconds. The window binds to them.</summary>
+    public DurationInput Input { get; }
+
+    /// <summary>Empties the duration. Only an optional field has a button for it.</summary>
+    public void Clear() => Input.Clear();
+
+    protected override string InputSignature => Input.Signature;
+
+    protected override InputError? FindInputProblem() => Input.FindProblem(Key);
+
+    protected override object? ReadValue() => Input.Value;
+
+    protected override void LoadInput(object? value) => Input.Load((TimeSpan?)value);
+}

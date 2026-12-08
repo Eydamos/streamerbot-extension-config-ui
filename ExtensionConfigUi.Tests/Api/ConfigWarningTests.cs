@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using ExtensionConfigUi.Api;
 using NUnit.Framework;
 
@@ -17,6 +18,22 @@ public class ConfigWarningTests
         Assert.That(warning.Code, Is.EqualTo(_anyCode));
         Assert.That(warning.Message, Is.EqualTo("The value was replaced."));
         Assert.That(warning.Key, Is.EqualTo("volume"));
+    }
+
+    [Test]
+    public void Constructor_StoresTheArguments_AndHasNoneByDefault()
+    {
+        var withArgs = new ConfigWarning(_anyCode, "Message.", null, "a", "b");
+        var without = new ConfigWarning(_anyCode, "Message.", "volume");
+
+        Assert.That(withArgs.Args, Is.EqualTo(new List<string> { "a", "b" }));
+        Assert.That(without.Args, Is.Empty);
+    }
+
+    [Test]
+    public void Constructor_RejectsNullArguments()
+    {
+        Assert.Throws<ArgumentNullException>(() => _ = new ConfigWarning(_anyCode, "Message.", null, null!));
     }
 
     [Test]
