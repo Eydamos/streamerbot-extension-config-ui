@@ -15,6 +15,16 @@ are normalized via `.gitattributes`.
 5. Open a pull request. Its title has to follow [Conventional Commits](#commit-messages). The pull request template
    lists what to check. For bugs and feature ideas, please open an issue first using the issue templates.
 
+## AI-assisted development (Claude Code)
+
+The repository includes project-level rules in [`AGENTS.md`](AGENTS.md) and preconfigured plugins in
+[`.claude/settings.json`](.claude/settings.json) (`superpowers`, `dotnet-skills`, and `ponytail`).
+
+- When you open the repository in Claude Code, accept the prompt to enable the repository plugins so AI-assisted edits
+  follow the same TDD, formatting, and architecture rules.
+- Treat AI-generated code like any other contribution: verify that `scripts/format.sh`, `dotnet build`, `dotnet test`,
+  and the 90% coverage threshold pass before opening a pull request.
+
 ## Code coverage
 
 CI collects code coverage with [coverlet](https://github.com/coverlet-coverage/coverlet) and **fails the build if the
@@ -92,9 +102,9 @@ sidebar), the second runs the tests of the checker. The same checks run in CI fo
 
 ## Commit messages
 
-Commits follow [Conventional Commits](https://www.conventionalcommits.org): `<type>[(scope)][!]: <description>`, for
-example `feat(ui): add profile selector` or `fix: handle empty config`. The types are `feat`, `fix`, `perf`, `refactor`,
-`docs`, `style`, `test`, `build`, `ci`, `chore` and `revert`. `feat` bumps the minor version, `fix` and `perf` the patch
+Commits follow [Conventional Commits](https://conventionalcommits.org): `<type>[(scope)][!]: <description>`, for example
+`feat(ui): add profile selector` or `fix: handle empty config`. The types are `feat`, `fix`, `perf`, `refactor`, `docs`,
+`style`, `test`, `build`, `ci`, `chore` and `revert`. `feat` bumps the minor version, `fix` and `perf` the patch
 version, and a `!` after the type (or a `BREAKING CHANGE:` footer) the major version. A Git `commit-msg` hook, activated
 together with the pre-commit hook, rejects other messages. In pull requests, CI checks the title the same way, because
 it becomes the commit message on squash merges.
