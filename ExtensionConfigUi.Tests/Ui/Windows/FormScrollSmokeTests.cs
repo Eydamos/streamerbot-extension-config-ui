@@ -85,8 +85,7 @@ public class FormScrollSmokeTests
                 () => { },
                 () => { }
             );
-            var window = new ConfigWindow(form, dark: null);
-            window.Show();
+            ConfigWindow window = ShowWindow(form);
             form.SelectedPage = form.Pages[0];
             Pump(window, TimeSpan.FromMilliseconds(200));
             ScrollViewer scroller = Descendants<ScrollViewer>(window)

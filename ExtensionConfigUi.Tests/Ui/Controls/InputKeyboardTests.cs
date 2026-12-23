@@ -117,9 +117,7 @@ public class InputKeyboardTests
                 () => { },
                 () => cancelled++
             );
-            var window = new ConfigWindow(form, dark: null);
-            window.Show();
-            window.UpdateLayout();
+            ConfigWindow window = ShowWindow(form);
             test(window, form, () => cancelled);
             window.Close();
         });

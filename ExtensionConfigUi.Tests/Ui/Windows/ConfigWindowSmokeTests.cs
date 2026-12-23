@@ -3,13 +3,17 @@ using System.Linq;
 using System.Threading;
 using System.Windows;
 using System.Windows.Media;
+using ExtensionConfigUi.Flow.Dialogs;
+using ExtensionConfigUi.Flow.Session;
 using ExtensionConfigUi.Storage;
+using ExtensionConfigUi.Tests.Flow.Dialogs;
 using ExtensionConfigUi.Tests.Json;
 using ExtensionConfigUi.Tests.Storage;
 using ExtensionConfigUi.Ui.Windows;
 using ExtensionConfigUi.ViewModels.Form;
 using ExtensionConfigUi.ViewModels.Notices;
 using NUnit.Framework;
+using static ExtensionConfigUi.Tests.Flow.Session.SessionTestData;
 using static ExtensionConfigUi.Tests.Ui.Windows.Support.WindowHarness;
 using static ExtensionConfigUi.Tests.ViewModels.ViewModelTestData;
 using Button = Wpf.Ui.Controls.Button;
@@ -24,19 +28,6 @@ namespace ExtensionConfigUi.Tests.Ui.Windows;
 [Apartment(ApartmentState.STA)]
 public class ConfigWindowSmokeTests
 {
-    private static ConfigFormViewModel NewForm()
-    {
-        ExtensionConfigUi.Model.Containers.ConfigDescription description = ValuesTestData.Description;
-        return FormLoader.Load(
-            description,
-            new ConfigStorage(new FakeVariableStore()).Read(description),
-            StartValues.Defaults,
-            English,
-            () => { },
-            () => { }
-        );
-    }
-
     [Test]
     public void TheWindow_OpensWithoutAnApplication_AndShowsTheTitleAndTheButtons()
     {
@@ -44,10 +35,7 @@ public class ConfigWindowSmokeTests
         {
             Assert.That(System.Windows.Application.Current, Is.Null, "the test must run without an application");
             ConfigFormViewModel form = NewForm();
-            var window = new ConfigWindow(form, dark: null);
-
-            window.Show();
-            window.UpdateLayout();
+            ConfigWindow window = ShowWindow(form);
 
             Assert.That(window.Title, Is.EqualTo("Demo"));
             Assert.That(window.DataContext, Is.SameAs(form));
@@ -62,9 +50,7 @@ public class ConfigWindowSmokeTests
         OnWindowThread(() =>
         {
             ConfigFormViewModel form = NewForm();
-            var window = new ConfigWindow(form, dark: null);
-            window.Show();
-            window.UpdateLayout();
+            ConfigWindow window = ShowWindow(form);
 
             // Wpf.Ui adds the colors of the primary button to the application. Without them the button has no background.
             Wpf.Ui.Controls.Button save = Descendants<Wpf.Ui.Controls.Button>(window)
@@ -94,14 +80,52 @@ public class ConfigWindowSmokeTests
                 () => saved++,
                 () => { }
             );
-            var window = new ConfigWindow(form, dark: null);
-            window.Show();
+            ConfigWindow window = ShowWindow(form);
 
             Assert.That(window.InputBindings, Has.Count.EqualTo(2), "Ctrl+S and Esc");
             form.SaveCommand.Execute(null);
 
             Assert.That(saved, Is.EqualTo(1));
             window.Close();
+        });
+    }
+
+    [Test]
+    public void Open_RunsTheSession_FromTheConflictDialogToClosing()
+    {
+        OnWindowThread(() =>
+        {
+            FakeVariableStore store = ForeignStore();
+            var window = new ConfigWindow(dark: null);
+            ConfigSession session = NewSession(store, window.CreateDialogs(English));
+            session.Prepare();
+            window.Open(session);
+            Press(window, "Keep values");
+
+            // The form shows after the answer. Closing the window then asks the session, which ends without a dialog.
+            window.DataContextChanged += (_, _) => window.Dispatcher.BeginInvoke(new Action(window.Close));
+            window.ShowDialog();
+
+            Assert.That(window.DataContext, Is.InstanceOf<ConfigFormViewModel>());
+            Assert.That(session.Outcome!.Status, Is.EqualTo(SessionStatus.Cancelled));
+        });
+    }
+
+    [Test]
+    public void Open_ShowsTheTitleWhileTheConflictDialogWaits()
+    {
+        OnWindowThread(() =>
+        {
+            var window = new ConfigWindow(dark: null);
+            string? title = null;
+            var dialogs = new FakeDialogs { WhileOpen = () => title = window.Title };
+            ConfigSession session = NewSession(ForeignStore(), dialogs.AnswerConflict(ConflictAnswer.Cancel));
+            session.Prepare();
+            window.Open(session);
+
+            window.ShowDialog();
+
+            Assert.That(title, Is.Not.Empty.And.EqualTo(session.Title));
         });
     }
 
@@ -116,9 +140,7 @@ public class ConfigWindowSmokeTests
                 form.Notices.Add(new FormNotice(NoticeSeverity.Warning, "Please check the value " + number));
             }
 
-            var window = new ConfigWindow(form, dark: null);
-            window.Show();
-            window.UpdateLayout();
+            ConfigWindow window = ShowWindow(form);
 
             Button save = Descendants<Button>(window).Single(button => Equals(button.Content, form.SaveText));
             Rect bounds = save.TransformToAncestor(window)
@@ -132,6 +154,6 @@ public class ConfigWindowSmokeTests
     [Test]
     public void TheWindow_RejectsNoForm()
     {
-        OnWindowThread(() => Assert.Throws<ArgumentNullException>(() => _ = new ConfigWindow(null!, dark: null)));
+        OnWindowThread(() => Assert.Throws<ArgumentNullException>(() => new ConfigWindow(dark: null).ShowForm(null!)));
     }
 }

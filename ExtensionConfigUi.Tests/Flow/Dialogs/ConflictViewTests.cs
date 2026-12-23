@@ -26,4 +26,10 @@ public class ConflictViewTests
         Assert.Throws<ArgumentNullException>(() => _ = new ConflictView(null!, Array.Empty<ConflictInfo>(), false));
         Assert.Throws<ArgumentNullException>(() => _ = new ConflictView("Demo", null!, false));
     }
+
+    [Test]
+    public void Constructor_WithoutConflicts_Throws()
+    {
+        Assert.Throws<ArgumentException>(() => _ = new ConflictView("Demo", Array.Empty<ConflictInfo>(), false));
+    }
 }

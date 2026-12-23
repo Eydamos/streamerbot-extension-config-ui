@@ -62,6 +62,9 @@ internal sealed class ConfigSession
 
     public bool IsFinished => Outcome is not null;
 
+    /// <summary>The title of the config in the language of the user. The window shows it before the form exists.</summary>
+    public string Title => TitleCase.Of(_description, _localizer.Culture);
+
     /// <summary>
     /// Reads the variables. If reading fails or the stored format is too new, the session ends here and no window is
     /// needed.
@@ -95,11 +98,7 @@ internal sealed class ConfigSession
         OwnershipReport owners = read.Owners!;
         if (owners.HasConflict)
         {
-            var view = new ConflictView(
-                TitleCase.Of(_description, _localizer.Culture),
-                ConflictInfo.ListOf(owners),
-                canKeep: owners.StoredValues is not null
-            );
+            var view = new ConflictView(Title, ConflictInfo.ListOf(owners), canKeep: owners.StoredValues is not null);
             ConflictResolution? answer = Ask(view);
             if (answer is null)
             {
