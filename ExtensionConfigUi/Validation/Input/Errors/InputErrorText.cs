@@ -22,6 +22,7 @@ internal static class InputErrorText
         code switch
         {
             InputErrorCode.Required => ErrorKeys.Required,
+            InputErrorCode.MissingDate => ErrorKeys.MissingDate,
             InputErrorCode.NotANumber => ErrorKeys.NotANumber,
             InputErrorCode.NotAWholeNumber => ErrorKeys.NotAWholeNumber,
             InputErrorCode.BelowMin => ErrorKeys.BelowMin,

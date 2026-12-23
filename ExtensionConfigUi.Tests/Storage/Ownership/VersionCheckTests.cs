@@ -25,6 +25,7 @@ public class VersionCheckTests
         Assert.That(warning, Is.Not.Null);
         Assert.That(warning!.Code, Is.EqualTo(ConfigWarningCode.StoredVersionNewer));
         Assert.That(warning.Message, Does.Contain(stored).And.Contain("1.2.0"));
+        Assert.That(string.Join("|", warning.Args), Is.EqualTo(stored + "|1.2.0"));
     }
 
     [TestCase("1.2.0", Description = "same")]
@@ -52,6 +53,7 @@ public class VersionCheckTests
         Assert.That(warning, Is.Not.Null);
         Assert.That(warning!.Code, Is.EqualTo(ConfigWarningCode.VersionMismatch));
         Assert.That(warning.Message, Does.Contain("1.2.0").And.Contain("1.1.0"));
+        Assert.That(string.Join("|", warning.Args), Is.EqualTo("1.2.0|1.1.0"));
     }
 
     [Test]

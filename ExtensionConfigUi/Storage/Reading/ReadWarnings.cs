@@ -18,7 +18,9 @@ internal static class ReadWarnings
                     ConfigWarningCode.UnreadableValues,
                     "The variable '"
                         + report.Values.VariableName
-                        + "' holds data that this library cannot read. Saving backs it up first."
+                        + "' holds data that this library cannot read. Saving backs it up first.",
+                    null,
+                    report.Values.VariableName
                 )
             );
         }
