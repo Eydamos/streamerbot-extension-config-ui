@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using ExtensionConfigUi.Api;
@@ -197,6 +198,19 @@ public class ConfigSessionSaveTests
 
         Assert.That(store.Writes().Count(name => name == ValuesName), Is.EqualTo(1));
         Assert.That(finished.Single()!.Status, Is.EqualTo(SessionStatus.Saved));
+    }
+
+    [Test]
+    public void Save_BackupDialogFails_StillEndsWithSaved()
+    {
+        FakeVariableStore store = ForeignStore();
+        FakeDialogs dialogs = new FakeDialogs().AnswerConflict(ConflictAnswer.Replace);
+        (ConfigSession session, _) = Opened(store, dialogs);
+        dialogs.WhileOpen = () => throw new InvalidOperationException("The dialog failed.");
+
+        Assert.Throws<InvalidOperationException>(() => session.Save());
+
+        Assert.That(session.Outcome!.Status, Is.EqualTo(SessionStatus.Saved), "the values are written");
     }
 
     [Test]

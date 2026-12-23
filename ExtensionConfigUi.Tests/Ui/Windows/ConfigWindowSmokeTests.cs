@@ -3,10 +3,8 @@ using System.Linq;
 using System.Threading;
 using System.Windows;
 using System.Windows.Media;
-using ExtensionConfigUi.Flow.Dialogs;
 using ExtensionConfigUi.Flow.Session;
 using ExtensionConfigUi.Storage;
-using ExtensionConfigUi.Tests.Flow.Dialogs;
 using ExtensionConfigUi.Tests.Json;
 using ExtensionConfigUi.Tests.Storage;
 using ExtensionConfigUi.Ui.Windows;
@@ -97,9 +95,9 @@ public class ConfigWindowSmokeTests
         {
             FakeVariableStore store = ForeignStore();
             var window = new ConfigWindow(dark: null);
-            ConfigSession session = NewSession(store, window.CreateDialogs(English));
+            ConfigSession session = NewSession(store);
             session.Prepare();
-            window.Open(session);
+            window.Open(session, English);
             Press(window, "Keep values");
 
             // The form shows after the answer. Closing the window then asks the session, which ends without a dialog.
@@ -118,10 +116,12 @@ public class ConfigWindowSmokeTests
         {
             var window = new ConfigWindow(dark: null);
             string? title = null;
-            var dialogs = new FakeDialogs { WhileOpen = () => title = window.Title };
-            ConfigSession session = NewSession(ForeignStore(), dialogs.AnswerConflict(ConflictAnswer.Cancel));
+            ConfigSession session = NewSession(ForeignStore());
+            // Cancelling ends the session before a form exists, so this is the title that stood over the dialog.
+            session.Finished += (_, _) => title = window.Title;
             session.Prepare();
-            window.Open(session);
+            window.Open(session, English);
+            Press(window, "Cancel");
 
             window.ShowDialog();
 
