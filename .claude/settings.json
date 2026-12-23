@@ -5,40 +5,22 @@
             "Bash(dd *)",
             "Bash(git push --force *)",
             "Bash(git push -f *)",
-            "Read(~/.ssh/*)"
+            "Read(~/.ssh/*)",
+            "Read(.env*)",
+            "Read(**/*secrets*.json)"
         ],
         "ask": ["Bash(rm *)", "Bash(git reset *)", "Bash(git clean *)"],
         "allow": [
             "Read",
             "Grep",
             "Glob",
-
-            "Bash(cat *)",
-            "Bash(head *)",
-            "Bash(tail *)",
-            "Bash(less *)",
-            "Bash(more *)",
-            "Bash(grep *)",
-            "Bash(find *)",
-            "Bash(ls *)",
-            "Bash(wc *)",
-            "Bash(diff *)",
-            "Bash(file *)",
-            "Bash(stat *)",
-            "Bash(du *)",
-            "Bash(tree *)",
-            "Bash(echo *)",
-            "Bash(cd *)",
-            "Bash(pwd)",
-            "Bash(which *)",
-            "Bash(command *)",
-            "Bash(date *)",
-            "Bash(touch *)",
-            "Bash(export *)",
-            "Bash(mkdir *)",
-            "Bash(cp *)",
-            "Bash(curl http://127.0.0.1:*)",
-
+            "Bash(dotnet build *)",
+            "Bash(dotnet test *)",
+            "Bash(dotnet restore *)",
+            "Bash(dotnet tool run reportgenerator *)",
+            "Bash(scripts/format.sh *)",
+            "Bash(node scripts/wiki/check.mjs *)",
+            "Bash(node --test scripts/wiki *)",
             "Bash(git log *)",
             "Bash(git diff *)",
             "Bash(git show *)",
@@ -65,8 +47,6 @@
             "Bash(git worktree *)",
             "Bash(git apply *)",
             "Bash(git am *)",
-
-            "Bash(claude *)",
 
             "Bash(gh pr list *)",
             "Bash(gh pr view *)",
@@ -106,11 +86,27 @@
             "Bash(gh stack up *)",
             "Bash(gh stack down *)",
             "Bash(gh stack switch *)",
-            "Bash(gh stack trunk *)",
-
-            "Bash(plannotator annotate *)",
-            "Bash(xargs sed -n '*p')"
+            "Bash(gh stack trunk *)"
         ]
     },
-    "outputStyle": "default"
+    "outputStyle": "default",
+    "extraKnownMarketplaces": {
+        "dotnet-skills": {
+            "source": {
+                "source": "github",
+                "repo": "Aaronontheweb/dotnet-skills"
+            }
+        },
+        "ponytail": {
+            "source": {
+                "source": "github",
+                "repo": "DietrichGebert/ponytail"
+            }
+        }
+    },
+    "enabledPlugins": {
+        "superpowers@claude-plugins-official": true,
+        "dotnet-skills@dotnet-skills": true,
+        "ponytail@ponytail": true
+    }
 }
