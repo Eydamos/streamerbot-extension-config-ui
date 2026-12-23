@@ -1,0 +1,47 @@
+using System.Collections.Generic;
+using ExtensionConfigUi.Flow.Session;
+using ExtensionConfigUi.Storage;
+using ExtensionConfigUi.Tests.Flow.Dialogs;
+using ExtensionConfigUi.Tests.Storage;
+using ExtensionConfigUi.ViewModels.Fields;
+using ExtensionConfigUi.ViewModels.Form;
+using static ExtensionConfigUi.Tests.ViewModels.ViewModelTestData;
+
+namespace ExtensionConfigUi.Tests.Flow.Session;
+
+/// <summary>Builds sessions on the description of <see cref="StorageTestData"/> for the tests of <see cref="ConfigSession"/>.</summary>
+internal static class SessionTestData
+{
+    /// <summary>A values text of another extension, in our format, so its values can be read.</summary>
+    public static string ForeignValues() => StorageTestData.Values("1.0.0", "bob.other");
+
+    /// <summary>Our schema and the values of another extension.</summary>
+    public static FakeVariableStore ForeignStore() =>
+        StorageTestData.OurStore().With(StorageTestData.ValuesName, ForeignValues());
+
+    /// <summary>An empty store in which writing the values fails.</summary>
+    public static FakeVariableStore FailingStore() => new FakeVariableStore().FailSet(StorageTestData.ValuesName);
+
+    public static ConfigSession NewSession(FakeVariableStore store, FakeDialogs dialogs) =>
+        new(StorageTestData.Description, new ConfigStorage(store), English, dialogs);
+
+    /// <summary>A session after <see cref="ConfigSession.Prepare"/> and <see cref="ConfigSession.Start"/>, with its form.</summary>
+    public static (ConfigSession Session, ConfigFormViewModel Form) Opened(FakeVariableStore store, FakeDialogs dialogs)
+    {
+        ConfigSession session = NewSession(store, dialogs);
+        session.Prepare();
+        return (session, session.Start()!);
+    }
+
+    /// <summary>Counts how often <see cref="ConfigSession.Finished"/> comes.</summary>
+    public static List<SessionOutcome?> RecordFinished(ConfigSession session)
+    {
+        var outcomes = new List<SessionOutcome?>();
+        session.Finished += (_, _) => outcomes.Add(session.Outcome);
+        return outcomes;
+    }
+
+    /// <summary>Changes the text field "greeting", so the form has a change since it was opened.</summary>
+    public static void ChangeGreeting(ConfigFormViewModel form, string value) =>
+        Field<TextFieldViewModel>(form, "greeting").Value = value;
+}

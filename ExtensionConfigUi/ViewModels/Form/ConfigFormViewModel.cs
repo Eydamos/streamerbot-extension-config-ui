@@ -4,6 +4,7 @@ using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Linq;
 using System.Windows.Input;
+using ExtensionConfigUi.Api;
 using ExtensionConfigUi.Internal;
 using ExtensionConfigUi.Json.Values;
 using ExtensionConfigUi.Model.Containers;
@@ -24,6 +25,10 @@ namespace ExtensionConfigUi.ViewModels.Form;
 internal sealed class ConfigFormViewModel : ObservableObject
 {
     private readonly ConfigDescription _description;
+    private readonly UiLocalizer _localizer;
+
+    // The notices of the last failed save. A new failure replaces them, so the info bar does not repeat itself.
+    private readonly List<FormNotice> _saveFailureNotices = new();
     private readonly Dictionary<FieldViewModel, (PageViewModel? Page, GroupViewModel? Group)> _places = new();
 
     // The folder of each page, or null for a page at the top.
@@ -46,10 +51,10 @@ internal sealed class ConfigFormViewModel : ObservableObject
         Roots = Guard.NotNull(roots, nameof(roots));
         Pages = roots.OfType<PageViewModel>().ToList();
         Fields = Guard.NotNull(fields, nameof(fields));
-        Guard.NotNull(localizer, nameof(localizer));
+        _localizer = Guard.NotNull(localizer, nameof(localizer));
         SaveText = localizer.Get(ButtonKeys.Save);
         CancelText = localizer.Get(ButtonKeys.Cancel);
-        Title = description.Title?.Resolve(localizer.Culture) ?? TitleCase.FromName(description.Name);
+        Title = TitleCase.Of(description, localizer.Culture);
         SaveCommand = new RelayCommand(Guard.NotNull(onSave, nameof(onSave)));
         CancelCommand = new RelayCommand(Guard.NotNull(onCancel, nameof(onCancel)));
         foreach (NodeViewModel root in roots)
@@ -126,6 +131,44 @@ internal sealed class ConfigFormViewModel : ObservableObject
         }
 
         return first;
+    }
+
+    /// <summary>
+    /// Shows why saving failed and the warnings of the write in the info bar. They replace the notices of an earlier failed
+    /// save.
+    /// </summary>
+    public void ShowSaveFailure(string message, IEnumerable<ConfigWarning> warnings)
+    {
+        foreach (FormNotice old in _saveFailureNotices)
+        {
+            Notices.Remove(old);
+        }
+
+        _saveFailureNotices.Clear();
+        _saveFailureNotices.Add(new FormNotice(NoticeSeverity.Error, _localizer.Get(NoticeKeys.SaveFailed, message)));
+        _saveFailureNotices.AddRange(
+            warnings.Select(warning => NoticeBuilder.FromWarning(warning, _description, _localizer))
+        );
+        AddNotices(_saveFailureNotices);
+    }
+
+    /// <summary>
+    /// Adds messages to the info bar. Errors stand before warnings, and warnings before notes. Within one kind, the new
+    /// messages stand on top, in the order they are given in.
+    /// </summary>
+    public void AddNotices(IEnumerable<FormNotice> notices)
+    {
+        // From the last to the first, so that each one lands above the one that was inserted before it.
+        foreach (FormNotice notice in Guard.NotNull(notices, nameof(notices)).Reverse())
+        {
+            int index = 0;
+            while (index < Notices.Count && Notices[index].Severity > notice.Severity)
+            {
+                index++;
+            }
+
+            Notices.Insert(index, notice);
+        }
     }
 
     /// <summary>

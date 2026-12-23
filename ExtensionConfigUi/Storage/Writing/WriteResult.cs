@@ -1,6 +1,8 @@
 using System.Collections.Generic;
+using System.Linq;
 using ExtensionConfigUi.Api;
 using ExtensionConfigUi.Internal;
+using ExtensionConfigUi.Storage.Ownership;
 
 namespace ExtensionConfigUi.Storage.Writing;
 
@@ -33,6 +35,10 @@ internal sealed class ConflictInfo
 
     /// <summary>The <c>$author</c> of the extension that wants to write.</summary>
     public string NewAuthor { get; }
+
+    /// <summary>The variables of the report that belong to someone else, in the order values, schema.</summary>
+    public static IReadOnlyList<ConflictInfo> ListOf(OwnershipReport report) =>
+        report.Conflicting.Select(owner => new ConflictInfo(owner.VariableName, owner.Author, report.OwnerId)).ToList();
 }
 
 /// <summary>The outcome of writing a config.</summary>
@@ -42,13 +48,15 @@ internal sealed class WriteResult
         WriteStatus status,
         string? message,
         IEnumerable<ConflictInfo> conflicts,
-        IEnumerable<ConfigWarning> warnings
+        IEnumerable<ConfigWarning> warnings,
+        (string VariableName, string BackupName)? backup = null
     )
     {
         Status = status;
         Message = message;
         Conflicts = ReadOnlyLists.Copy(conflicts);
         Warnings = ReadOnlyLists.Copy(warnings);
+        Backup = backup;
     }
 
     public WriteStatus Status { get; }
@@ -62,8 +70,16 @@ internal sealed class WriteResult
     /// <summary>Warnings such as <see cref="ConfigWarningCode.BackupCreated"/>, already written to the log.</summary>
     public IReadOnlyList<ConfigWarning> Warnings { get; }
 
-    public static WriteResult Written(IEnumerable<ConfigWarning> warnings) =>
-        new(WriteStatus.Written, null, new List<ConflictInfo>(), warnings);
+    /// <summary>
+    /// The variable that was backed up and the name of its backup, or <c>null</c> if the write made no backup. Set only
+    /// for <see cref="WriteStatus.Written"/>.
+    /// </summary>
+    public (string VariableName, string BackupName)? Backup { get; }
+
+    public static WriteResult Written(
+        IEnumerable<ConfigWarning> warnings,
+        (string VariableName, string BackupName)? backup
+    ) => new(WriteStatus.Written, null, new List<ConflictInfo>(), warnings, backup);
 
     public static WriteResult Conflicted(IEnumerable<ConflictInfo> conflicts) =>
         new(WriteStatus.Conflict, StorageMessages.Conflict, conflicts, new List<ConfigWarning>());

@@ -64,6 +64,8 @@ pages and in closed groups:
 
 ## Messages at the top
 
+Errors stand before warnings, and warnings before notes. A new message stands on top of its kind.
+
 Above the fields, the window shows messages about the stored values. Examples:
 
 - A stored value is not valid, so the field shows its default.
