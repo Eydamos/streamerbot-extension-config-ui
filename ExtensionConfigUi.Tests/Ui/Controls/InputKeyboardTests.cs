@@ -1,12 +1,10 @@
 using System;
-using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Input;
-using System.Windows.Media;
 using System.Windows.Threading;
 using ExtensionConfigUi.Api;
 using ExtensionConfigUi.Model.Containers;
@@ -17,6 +15,7 @@ using ExtensionConfigUi.Ui.Windows;
 using ExtensionConfigUi.ViewModels.Fields.Temporal;
 using ExtensionConfigUi.ViewModels.Form;
 using NUnit.Framework;
+using static ExtensionConfigUi.Tests.Ui.Windows.Support.WindowHarness;
 using static ExtensionConfigUi.Tests.ViewModels.ViewModelTestData;
 
 namespace ExtensionConfigUi.Tests.Ui.Controls;
@@ -32,8 +31,8 @@ public class InputKeyboardTests
         WithWindow(
             (window, form, _) =>
             {
-                Wpf.Ui.Controls.NumberBox minutes = All<NumberPart>(window)
-                    .SelectMany(All<Wpf.Ui.Controls.NumberBox>)
+                Wpf.Ui.Controls.NumberBox minutes = Descendants<NumberPart>(window)
+                    .SelectMany(Descendants<Wpf.Ui.Controls.NumberBox>)
                     .Last();
                 minutes.Text = "45";
 
@@ -107,47 +106,28 @@ public class InputKeyboardTests
             .Date("date", f => f.Label("Date").Default(new DateTime(2026, 5, 10)))
             .Build()
             .Description;
-        Exception? failure = null;
-        var thread = new Thread(() =>
+        OnWindowThread(() =>
         {
-            try
-            {
-                int cancelled = 0;
-                ConfigFormViewModel form = FormLoader.Load(
-                    description,
-                    new ConfigStorage(new FakeVariableStore()).Read(description),
-                    StartValues.Defaults,
-                    English,
-                    () => { },
-                    () => cancelled++
-                );
-                var window = new ConfigWindow(form);
-                window.Show();
-                window.UpdateLayout();
-                test(window, form, () => cancelled);
-                window.Close();
-            }
-            catch (Exception exception)
-            {
-                failure = exception;
-            }
-            finally
-            {
-                Dispatcher.CurrentDispatcher.InvokeShutdown();
-            }
+            int cancelled = 0;
+            ConfigFormViewModel form = FormLoader.Load(
+                description,
+                new ConfigStorage(new FakeVariableStore()).Read(description),
+                StartValues.Defaults,
+                English,
+                () => { },
+                () => cancelled++
+            );
+            var window = new ConfigWindow(form, dark: null);
+            window.Show();
+            window.UpdateLayout();
+            test(window, form, () => cancelled);
+            window.Close();
         });
-        thread.SetApartmentState(ApartmentState.STA);
-        thread.Start();
-        Assert.That(thread.Join(TimeSpan.FromSeconds(60)), Is.True, "the window thread did not finish");
-        if (failure is not null)
-        {
-            throw new AssertionException("The window failed: " + failure, failure);
-        }
     }
 
     private static (DropDownBox, Calendar) OpenCalendar(ConfigWindow window)
     {
-        DropDownBox box = All<DateDropDown>(window).SelectMany(All<DropDownBox>).Single();
+        DropDownBox box = Descendants<DateDropDown>(window).SelectMany(Descendants<DropDownBox>).Single();
         var calendar = (Calendar)box.DropContent!;
         box.IsOpen = true;
         window.Dispatcher.Invoke(() => { }, DispatcherPriority.ApplicationIdle);
@@ -155,7 +135,7 @@ public class InputKeyboardTests
     }
 
     private static CalendarDayButton DayButton(Calendar calendar, int day) =>
-        All<CalendarDayButton>(calendar)
+        Descendants<CalendarDayButton>(calendar)
             .First(button => button.DataContext is DateTime date && date == new DateTime(2026, 5, day));
 
     // The way of a real key: first the preview event, then the event itself, which also runs the key bindings.
@@ -172,24 +152,6 @@ public class InputKeyboardTests
             target.RaiseEvent(
                 new KeyEventArgs(Keyboard.PrimaryDevice, source, 0, key) { RoutedEvent = Keyboard.KeyDownEvent }
             );
-        }
-    }
-
-    private static IEnumerable<T> All<T>(DependencyObject root)
-        where T : DependencyObject
-    {
-        for (int index = 0; index < VisualTreeHelper.GetChildrenCount(root); index++)
-        {
-            DependencyObject child = VisualTreeHelper.GetChild(root, index);
-            if (child is T match)
-            {
-                yield return match;
-            }
-
-            foreach (T inner in All<T>(child))
-            {
-                yield return inner;
-            }
         }
     }
 }

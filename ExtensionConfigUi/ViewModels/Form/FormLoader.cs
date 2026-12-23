@@ -55,8 +55,9 @@ internal static class FormLoader
             localizer
         );
 
+        var selection = new PageSelection();
         List<GroupViewModel> groups = new();
-        var roots = description.Root.Select(node => Build(node, fields, localizer, groups)).ToList();
+        var roots = description.Root.Select(node => Build(node, fields, localizer, groups, selection)).ToList();
         foreach (GroupViewModel group in groups)
         {
             group.UpdateActivity();
@@ -68,7 +69,8 @@ internal static class FormLoader
             roots,
             description.Fields().Select(node => fields[node.Key]).ToList(),
             onSave,
-            onCancel
+            onCancel,
+            selection
         );
         foreach (FormNotice notice in NoticesOf(description, warnings, owners, baseline is not null, localizer))
         {
@@ -156,7 +158,8 @@ internal static class FormLoader
         Node node,
         Dictionary<string, FieldViewModel> fields,
         UiLocalizer localizer,
-        List<GroupViewModel> groups
+        List<GroupViewModel> groups,
+        PageSelection selection
     )
     {
         switch (node)
@@ -179,7 +182,8 @@ internal static class FormLoader
                 return new PageViewModel(
                     page,
                     localizer,
-                    page.Children.Select(child => Build(child, fields, localizer, groups)).ToList()
+                    page.Children.Select(child => Build(child, fields, localizer, groups, selection)).ToList(),
+                    selection
                 );
             default:
                 throw new ArgumentException("Unknown type of node: " + node.GetType().Name, nameof(node));

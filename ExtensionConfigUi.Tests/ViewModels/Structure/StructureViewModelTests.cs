@@ -191,4 +191,36 @@ public class StructureViewModelTests
         Assert.That(group.HasChanged, Is.True);
         Assert.That(group.Fields.Select(item => item.Key), Is.EqualTo(new List<string> { "a" }));
     }
+
+    [Test]
+    public void EveryNode_CarriesTheTextsOfItsMarks_InTheLanguageOfTheUser()
+    {
+        var field = new TextFieldViewModel(TextField("a"), German);
+        var group = new GroupViewModel(ModelTestData_Group(false), German, null, new List<FieldViewModel> { field });
+        var page = new PageViewModel(Page("p"), German, new List<NodeViewModel> { group });
+
+        var expected = new MarkTexts(German);
+        foreach (NodeViewModel node in new NodeViewModel[] { field, group, page })
+        {
+            Assert.That(
+                new[] { node.Marks.New, node.Marks.Error, node.Marks.Changed },
+                Is.EqualTo(new[] { expected.New, expected.Error, expected.Changed }),
+                node.Key
+            );
+        }
+    }
+
+    [Test]
+    public void MarkTexts_AreInTheLanguageOfTheUser()
+    {
+        var english = new MarkTexts(English);
+        var german = new MarkTexts(German);
+
+        Assert.That(english.New, Is.EqualTo("New"));
+        Assert.That(english.Error, Is.EqualTo("Contains errors"));
+        Assert.That(english.Changed, Is.EqualTo("Changed"));
+        Assert.That(german.New, Is.EqualTo("Neu"));
+        Assert.That(german.Error, Is.EqualTo("Enthält Fehler"));
+        Assert.That(german.Changed, Is.EqualTo("Geändert"));
+    }
 }

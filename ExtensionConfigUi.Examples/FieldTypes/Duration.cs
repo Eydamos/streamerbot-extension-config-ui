@@ -3,18 +3,44 @@ using ExtensionConfigUi.Api;
 
 public static class DurationExamples
 {
-    public static ConfigDefinition Basic()
+    public static ConfigDefinition Plain()
     {
-        // region wiki:basic
+        // region wiki:plain
         ConfigDefinition definition = ConfigBuilder
-            .Create("anna", "timers")
-            .Duration("cooldown", f =>
-                f.Label("Cooldown")
-                    .Min(TimeSpan.FromSeconds(10))
-                    .Max(TimeSpan.FromHours(1))
-                    .Default(TimeSpan.FromMinutes(5))
+            .Create("anna", "durations")
+            .Duration("cooldown", f => f.Label("Cooldown"))
+            .Build();
+        // endregion
+
+        return definition;
+    }
+
+    public static ConfigDefinition WithDays()
+    {
+        // region wiki:with-days
+        ConfigDefinition definition = ConfigBuilder
+            .Create("anna", "durations")
+            .Duration("retention", f => f.Label("Keep for").AllowDays())
+            .Build();
+        // endregion
+
+        return definition;
+    }
+
+    public static ConfigDefinition AllOptions()
+    {
+        // region wiki:all-options
+        ConfigDefinition definition = ConfigBuilder
+            .Create("anna", "durations")
+            .Duration("retention", f =>
+                f.Label("Keep for")
+                    .Help("How long the bot keeps the points of a viewer.")
+                    .Min(TimeSpan.FromHours(1))
+                    .Max(TimeSpan.FromDays(30))
+                    .Default(new TimeSpan(7, 12, 0, 0))
+                    .AllowDays()
+                    .Optional()
             )
-            .Duration("break_length", f => f.Label("Break length").AllowDays().Optional())
             .Build();
         // endregion
 

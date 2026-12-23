@@ -12,6 +12,8 @@
 
     <ItemGroup>
         <ProjectReference Include="..\ExtensionConfigUi\ExtensionConfigUi.csproj" />
+        <!-- The screenshots of the wiki show the examples of the wiki. -->
+        <ProjectReference Include="..\ExtensionConfigUi.Examples\ExtensionConfigUi.Examples.csproj" />
     </ItemGroup>
 
     <ItemGroup>

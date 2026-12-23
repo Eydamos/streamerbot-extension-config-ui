@@ -16,7 +16,7 @@ internal sealed class DateTimeFieldViewModel : FieldViewModel
     public DateTimeFieldViewModel(DateTimeFieldNode node, UiLocalizer localizer)
         : base(node, localizer)
     {
-        Units = new UnitLabels(localizer, TimePartRules.MaxHoursOfTime);
+        Units = new UnitLabels(localizer);
         Time.PropertyChanged += (_, _) => Refresh();
         Min = node.Min?.Date;
         Max = node.Max?.Date;

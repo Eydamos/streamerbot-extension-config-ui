@@ -33,8 +33,12 @@ merge to `master`. This `README.md` is **not** copied, it is only for people who
 
 ## Images
 
-Screenshots go to `images/` with fixed, descriptive names (`page-topic.png`) and are linked as
-`![Alt text](images/page-topic.png)`. Update them in the same pull request when the UI changes.
+Screenshots go to `images/`, in a folder with the path of their page: the images of `Field-Types/Bool.md` are in
+`images/Field-Types/Bool/`, the images of `Config-Window.md` are in `images/Config-Window/`. The file names are fixed
+and descriptive (`plain.png`, `all-options.png`). Link them from the wiki root, also from a page in a folder:
+`![Alt text](images/Field-Types/Bool/plain.png)`. GitHub shows every page at the top level of the wiki, so this path
+works for every page. The preview of the repository cannot show the images of pages in folders. Update the images in the
+same pull request when the UI changes. Most images come from the sandbox (see `CONTRIBUTING.md`).
 
 ## Code examples
 

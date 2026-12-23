@@ -28,7 +28,7 @@ internal abstract class FieldViewModel : NodeViewModel
     private ICommand? _clearCommand;
 
     protected FieldViewModel(FieldNode node, UiLocalizer localizer)
-        : base(Guard.NotNull(node, nameof(node)).Key)
+        : base(Guard.NotNull(node, nameof(node)).Key, localizer)
     {
         Node = node;
         Localizer = Guard.NotNull(localizer, nameof(localizer));
