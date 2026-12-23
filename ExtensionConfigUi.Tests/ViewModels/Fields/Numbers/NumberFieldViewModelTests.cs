@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using ExtensionConfigUi.Model.Fields;
 using ExtensionConfigUi.Text.Ui;
 using ExtensionConfigUi.Validation.Input.Errors;
@@ -240,6 +241,59 @@ public class NumberFieldViewModelTests
         Assert.That(field.InputText, Is.Empty);
         Assert.That(field.TryGetValue(out object? value), Is.True);
         Assert.That(value, Is.Null);
+    }
+
+    [Test]
+    public void SliderValue_AtZeroKeepsTheZero()
+    {
+        // The slider wrote null at the value 0 once, so the box was empty. The slider has a double and never null.
+        NumberFieldViewModel field = Decimal(0.5m, English, 0m, 1m, 0.1m);
+
+        field.SliderValue = 0;
+
+        Assert.That(field.InputText, Is.EqualTo("0"));
+        Assert.That(field.Value, Is.EqualTo(0m));
+        Assert.That(field.TryGetValue(out object? value), Is.True);
+        Assert.That(value, Is.EqualTo(0m));
+    }
+
+    [Test]
+    public void SliderValue_FollowsTheInputAndIsTheMinimumForAnEmptyInput()
+    {
+        NumberFieldViewModel field = Integer(40L, min: 10, max: 90);
+        List<string> changes = ExtensionConfigUi.Tests.ViewModels.ViewModelTestData.RecordChanges(field);
+
+        Assert.That(field.SliderValue, Is.EqualTo(40d));
+        Assert.That(field.SliderMinimum, Is.EqualTo(10d));
+        Assert.That(field.SliderMaximum, Is.EqualTo(90d));
+        field.InputText = "55";
+        Assert.That(changes, Does.Contain("SliderValue"));
+        Assert.That(field.SliderValue, Is.EqualTo(55d));
+        field.InputText = "";
+
+        Assert.That(field.SliderValue, Is.EqualTo(10d));
+    }
+
+    [Test]
+    public void SliderValue_WithoutLimitsUsesZeroToOne()
+    {
+        NumberFieldViewModel field = Integer(null, min: null, max: null);
+
+        Assert.That(field.SliderMinimum, Is.EqualTo(0d));
+        Assert.That(field.SliderMaximum, Is.EqualTo(1d));
+        Assert.That(field.SliderValue, Is.EqualTo(0d));
+    }
+
+    [Test]
+    public void ClearCommand_EmptiesTheInput()
+    {
+        NumberFieldViewModel field = Integer(5L, required: false);
+
+        field.ClearCommand.Execute(null);
+
+        Assert.That(field.InputText, Is.Empty);
+        Assert.That(field.CanClear, Is.True);
+        Assert.That(Integer(5L).CanClear, Is.False);
     }
 
     [Test]

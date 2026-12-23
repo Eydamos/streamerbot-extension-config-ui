@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using ExtensionConfigUi.Model.Fields;
 using ExtensionConfigUi.Validation.Input.Errors;
 using ExtensionConfigUi.ViewModels.Fields;
 using NUnit.Framework;
@@ -204,6 +205,55 @@ public class FieldViewModelTests
         field.Value = null!;
 
         Assert.That(field.Value, Is.Empty);
+    }
+
+    [Test]
+    public void ATextOfOneLine_HasOneLine()
+    {
+        TextFieldViewModel field = Required();
+
+        Assert.That(field.IsMultiline, Is.False);
+        Assert.That(field.MinLines, Is.EqualTo(1));
+        Assert.That(field.MaxLines, Is.EqualTo(1));
+    }
+
+    [TestCase(4, 10)]
+    [TestCase(8, 16)]
+    [TestCase(1, 10)]
+    public void AMultilineText_StartsWithItsLinesAndGrowsToTwiceThatButAtLeastTen(int lines, int expectedMax)
+    {
+        var node = new TextFieldNode(
+            "t",
+            ExtensionConfigUi.Tests.Model.ModelTestData.Localized("t"),
+            null,
+            true,
+            null,
+            lines
+        );
+
+        var field = new TextFieldViewModel(node, English);
+
+        Assert.That(field.IsMultiline, Is.True);
+        Assert.That(field.MinLines, Is.EqualTo(lines));
+        Assert.That(field.MaxLines, Is.EqualTo(expectedMax));
+    }
+
+    [Test]
+    public void Clear_EmptiesAnOptionalTextButNotARequiredOne()
+    {
+        TextFieldViewModel required = Required("x");
+        var optional = new TextFieldViewModel(TextOf(false), English);
+        optional.Load("y");
+
+        required.ClearCommand.Execute(null);
+        optional.ClearCommand.Execute(null);
+
+        Assert.That(required.Value, Is.EqualTo("x"));
+        Assert.That(required.CanClear, Is.False, "a required field has no button");
+        Assert.That(optional.Value, Is.Empty);
+        Assert.That(optional.CanClear, Is.True);
+        Assert.That(required.ClearCommand, Is.SameAs(required.ClearCommand));
+        Assert.That(required.ClearText, Is.EqualTo("Clear"));
     }
 
     [Test]

@@ -149,6 +149,57 @@ public class ChoiceFieldViewModelTests
     }
 
     [Test]
+    public void Search_HidesTheOptionsThatDoNotContainTheTextAndKeepsTheChosenOnes()
+    {
+        MultiChoiceFieldViewModel field = Multi(Strs("b"), options: Strs("Apple", "Banana", "Cherry"));
+        List<string> changes = RecordChanges(field.Options[0]);
+
+        field.SearchText = "an";
+
+        Assert.That(
+            field.Options.Select(option => option.IsVisible),
+            Is.EqualTo(new List<bool> { false, true, false })
+        );
+        Assert.That(changes, Does.Contain("IsVisible"));
+        field.SearchText = "";
+        Assert.That(field.Options.All(option => option.IsVisible), Is.True);
+        Assert.That(field.SearchPlaceholder, Is.EqualTo("Search"));
+    }
+
+    [Test]
+    public void Search_IgnoresTheCaseAndAnUnchangedText()
+    {
+        MultiChoiceFieldViewModel field = Multi(null, options: Strs("Apple", "Banana"));
+        List<string> changes = RecordChanges(field);
+
+        field.SearchText = "APPLE";
+        field.SearchText = "APPLE";
+        field.SearchText = null!;
+
+        Assert.That(field.Options.All(option => option.IsVisible), Is.True);
+        Assert.That(changes.Count(name => name == "SearchText"), Is.EqualTo(2));
+    }
+
+    [Test]
+    public void Clear_UnchoosesAllOptionsOfAnOptionalMultipleChoice_AndEmptiesAChoice()
+    {
+        MultiChoiceFieldViewModel optional = Multi(Strs("a", "b"));
+        MultiChoiceFieldViewModel required = Multi(Strs("a"), required: true);
+        ChoiceFieldViewModel choice = Choice(false, "a");
+
+        optional.ClearCommand.Execute(null);
+        required.ClearCommand.Execute(null);
+        choice.ClearCommand.Execute(null);
+
+        Assert.That(optional.Options.Any(option => option.IsSelected), Is.False);
+        Assert.That(optional.CanClear, Is.True);
+        Assert.That(required.Options[0].IsSelected, Is.True, "a required field keeps its choice");
+        Assert.That(required.CanClear, Is.False);
+        Assert.That(choice.SelectedValue, Is.Null);
+        Assert.That(choice.CanClear, Is.True);
+    }
+
+    [Test]
     public void Option_ReportsChanges()
     {
         var option = new OptionViewModel("a", "A");

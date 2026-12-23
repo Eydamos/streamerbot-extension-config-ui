@@ -12,6 +12,7 @@ internal sealed class OptionViewModel : ObservableObject
 {
     private bool _isSelected;
     private bool _isEnabled = true;
+    private bool _isVisible = true;
 
     public OptionViewModel(string value, string label)
     {
@@ -33,6 +34,13 @@ internal sealed class OptionViewModel : ObservableObject
     {
         get => _isSelected;
         set => Set(ref _isSelected, value);
+    }
+
+    /// <summary>False if the search of the multiple choice does not find the option. The window hides it then.</summary>
+    public bool IsVisible
+    {
+        get => _isVisible;
+        set => Set(ref _isVisible, value);
     }
 
     /// <summary>False if the option cannot be chosen, because the maximum number of options is chosen already.</summary>
