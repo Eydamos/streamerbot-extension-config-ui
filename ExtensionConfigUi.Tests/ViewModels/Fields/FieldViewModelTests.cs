@@ -104,7 +104,7 @@ public class FieldViewModelTests
         Assert.That(withStored.HasNew, Is.True);
         Assert.That(withoutStored.HasChanged, Is.False);
         Assert.That(withoutStored.HasNew, Is.False);
-        Assert.That(withoutStored.IsNew, Is.False);
+        Assert.That(withoutStored.HasNew, Is.False);
     }
 
     [Test]

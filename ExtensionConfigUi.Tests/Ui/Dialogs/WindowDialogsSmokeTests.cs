@@ -4,6 +4,7 @@ using System.Threading;
 using System.Windows;
 using System.Windows.Input;
 using System.Windows.Threading;
+using ExtensionConfigUi.Api.Results;
 using ExtensionConfigUi.Flow.Dialogs;
 using ExtensionConfigUi.Storage;
 using ExtensionConfigUi.Storage.Writing;
@@ -41,7 +42,7 @@ public class WindowDialogsSmokeTests
         });
 
     private static ConflictView Conflict(bool canKeep) =>
-        new("Demo", new[] { new ConflictInfo("demo", "bob.other", "anna.demo") }, canKeep);
+        new("Demo", new[] { new ConfigConflict("demo", "bob.other", "anna.demo") }, canKeep);
 
     [Test]
     public void ConfirmConflict_WithKeep_HasThreeButtonsAndAnswersWithTheSecond()

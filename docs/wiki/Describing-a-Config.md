@@ -4,8 +4,8 @@ You describe a config in C# with a builder. The builder collects your fields, pa
 returns a `ConfigDefinition`: a finished, unchangeable description of the config. Nothing is stored or shown yet, the
 description is what the other parts of the library work with.
 
-This page explains the builder. The field types are in [Field Types](Field-Types), pages and groups in
-[Pages and Groups](Pages-and-Groups), texts in several languages in [Localization](Localization), and the errors that
+This page explains the builder. The field types are in [Field Types](Field-Types), groups and pages in
+[Groups and Pages](Groups-and-Pages), texts in several languages in [Localization](Localization), and the errors that
 `Build()` reports in [Config Errors](Config-Errors).
 
 ## Use it in an inline action
@@ -69,7 +69,8 @@ reports it.
 `Version("1.2.0")` sets the version of your config as a [semantic version](https://semver.org). Raise it when you change
 the config. Without the call the version is `1.0.0`.
 
-`RequireLibrary("1.0.0")` says that the config needs at least this version of the library.
+`RequireLibrary("1.0.0")` says that the config needs at least this version of the library. With an older library, the
+config window does not open (see [Showing the Config Window](Showing-the-Config-Window#library-too-old)).
 
 ```csharp
 <!-- include: DescribingAConfig.cs#version-and-library -->

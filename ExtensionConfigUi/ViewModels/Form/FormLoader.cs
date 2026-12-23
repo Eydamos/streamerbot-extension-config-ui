@@ -56,12 +56,7 @@ internal static class FormLoader
         );
 
         var selection = new PageSelection();
-        List<GroupViewModel> groups = new();
-        var roots = description.Root.Select(node => Build(node, fields, localizer, groups, selection)).ToList();
-        foreach (GroupViewModel group in groups)
-        {
-            group.UpdateActivity();
-        }
+        var roots = description.Root.Select(node => Build(node, fields, localizer, selection)).ToList();
 
         var form = new ConfigFormViewModel(
             description,
@@ -70,7 +65,7 @@ internal static class FormLoader
             description.Fields().Select(node => fields[node.Key]).ToList(),
             onSave,
             onCancel,
-            selection
+            new FormNavigation(selection, roots)
         );
         form.AddNotices(NoticesOf(description, warnings, owners, baseline is not null, localizer));
 
@@ -155,7 +150,6 @@ internal static class FormLoader
         Node node,
         Dictionary<string, FieldViewModel> fields,
         UiLocalizer localizer,
-        List<GroupViewModel> groups,
         PageSelection selection
     )
     {
@@ -167,19 +161,17 @@ internal static class FormLoader
                 BoolFieldViewModel? groupSwitch = group.Switch is null
                     ? null
                     : (BoolFieldViewModel)fields[group.Switch.Key];
-                var groupModel = new GroupViewModel(
+                return new GroupViewModel(
                     group,
                     localizer,
                     groupSwitch,
                     group.Children.Select(child => fields[child.Key]).ToList()
                 );
-                groups.Add(groupModel);
-                return groupModel;
             case PageNode page:
                 return new PageViewModel(
                     page,
                     localizer,
-                    page.Children.Select(child => Build(child, fields, localizer, groups, selection)).ToList(),
+                    page.Children.Select(child => Build(child, fields, localizer, selection)).ToList(),
                     selection
                 );
             default:

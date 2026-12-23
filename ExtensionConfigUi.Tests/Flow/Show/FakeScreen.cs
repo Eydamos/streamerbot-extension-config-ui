@@ -1,9 +1,11 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using ExtensionConfigUi.Flow.Session;
 using ExtensionConfigUi.Flow.Show;
 using ExtensionConfigUi.Tests.Flow.Dialogs;
 using ExtensionConfigUi.Text.Ui;
+using ExtensionConfigUi.ViewModels.Library;
 
 namespace ExtensionConfigUi.Tests.Flow.Show;
 
@@ -22,12 +24,21 @@ internal sealed class FakeScreen : IConfigScreen
 
     public Exception? FailOnTooOld { get; set; }
 
+    public Exception? FailOnError { get; set; }
+
     public int ShownWindows { get; private set; }
 
-    /// <summary>The versions of each message that the library is too old, as <c>installed -> required</c>.</summary>
-    public List<string> TooOld { get; } = new();
+    /// <summary>The lines of each warning that the library is too old.</summary>
+    public IEnumerable<string> TooOld =>
+        Messages.Where(message => !message.IsCritical).Select(message => string.Join(" | ", message.Lines));
 
-    public void ShowConfig(ConfigSession session, UiLocalizer localizer)
+    /// <summary>The details of each error window.</summary>
+    public IEnumerable<string> Errors =>
+        Messages.Where(message => message.IsCritical).Select(message => message.Details!);
+
+    private List<MessageViewModel> Messages { get; } = new();
+
+    public void Show(ConfigSession session, UiLocalizer localizer)
     {
         if (FailOnShow is not null)
         {
@@ -41,12 +52,13 @@ internal sealed class FakeScreen : IConfigScreen
         }
     }
 
-    public void ShowLibraryTooOld(UiLocalizer localizer, string installed, string required)
+    public void ShowMessage(MessageViewModel message)
     {
-        TooOld.Add(installed + " -> " + required);
-        if (FailOnTooOld is not null)
+        Messages.Add(message);
+        Exception? failure = message.IsCritical ? FailOnError : FailOnTooOld;
+        if (failure is not null)
         {
-            throw FailOnTooOld;
+            throw failure;
         }
     }
 }

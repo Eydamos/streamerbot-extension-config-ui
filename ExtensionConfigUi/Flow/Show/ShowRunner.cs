@@ -8,6 +8,8 @@ using ExtensionConfigUi.Storage;
 using ExtensionConfigUi.Storage.Host;
 using ExtensionConfigUi.Text;
 using ExtensionConfigUi.Text.Ui;
+using ExtensionConfigUi.Text.Ui.Keys;
+using ExtensionConfigUi.ViewModels.Library;
 
 namespace ExtensionConfigUi.Flow.Show;
 
@@ -37,43 +39,53 @@ internal static class ShowRunner
         SemanticVersion installed
     )
     {
+        Guard.NotNull(description, nameof(description));
+        Guard.NotNull(store, nameof(store));
         Guard.NotNull(screen, nameof(screen));
-        var session = new ConfigSession(description, new ConfigStorage(store), localizer, installed);
-
+        Guard.NotNull(localizer, nameof(localizer));
+        Guard.NotNull(installed, nameof(installed));
+        var storage = new ConfigStorage(store);
+        ConfigSession? session = null;
+        EndedWithMessage? ended = null;
         bool ran = HostCall.TryRun(
             () =>
             {
-                session.Prepare();
-                if (session.Outcome is null)
+                if (ConfigSession.TryOpen(description, storage, localizer, installed, out session, out ended))
                 {
-                    screen.ShowConfig(session, localizer);
+                    screen.Show(session, localizer);
                 }
-                else if (session.Outcome.Status == SessionStatus.LibraryTooOld)
+                else
                 {
-                    screen.ShowLibraryTooOld(
-                        localizer,
-                        session.Outcome.InstalledVersion!,
-                        session.Outcome.RequiredVersion!
-                    );
+                    screen.ShowMessage(ended.Message);
                 }
             },
             out string error
         );
 
         // An error after the end of the session is logged, but the outcome stays: saved values stay saved.
-        SessionOutcome? outcome = session.Outcome;
-        string? problem = ran ? null : ShowMessages.WindowFailed(error);
+        LocalizableText? problem = ran ? null : new LocalizableText(FailureKeys.Window, error);
+        ConfigUiResult? outcome = session?.Outcome ?? ended?.Result;
         if (outcome is null)
         {
-            problem ??= ShowMessages.ClosedWithoutResult;
-            outcome = SessionOutcome.Failed(problem, Array.Empty<ConfigWarning>());
+            LocalizableText reason = problem ?? new LocalizableText(FailureKeys.ClosedWithoutResult);
+
+            // The error window needs a working window system, so it can fail like the config window. The error is logged below.
+            HostCall.TryRun(() => screen.ShowMessage(MessageViewModel.Failed(localizer, reason.In(localizer))), out _);
+            return Failed(store, reason);
         }
 
         if (problem is not null)
         {
-            WarningLog.Write(store, problem);
+            WarningLog.Write(store, problem.In(UiLocalizer.English));
         }
 
-        return ResultMapper.Map(outcome);
+        return outcome;
+    }
+
+    public static ConfigUiResult Failed(IVariableStore store, LocalizableText reason)
+    {
+        var failed = ConfigUiResult.Failed(reason.In(UiLocalizer.English), Array.Empty<ConfigWarning>());
+        WarningLog.Write(store, failed.Message!);
+        return failed;
     }
 }

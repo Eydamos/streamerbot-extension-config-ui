@@ -50,8 +50,8 @@ internal sealed class SandboxWindow : FluentWindow
             HorizontalAlignment = HorizontalAlignment.Stretch,
         };
         tooOld.Click += (_, _) =>
-            new LibraryTooOldWindow(
-                new LibraryTooOldViewModel(UiLocalizer.ForWindowsUiCulture(), "0.4.0", "1.2.0"),
+            new MessageWindow(
+                MessageViewModel.LibraryTooOld(UiLocalizer.ForWindowsUiCulture(), "0.4.0", "1.2.0"),
                 dark
             ).ShowDialog();
         list.Children.Add(tooOld);

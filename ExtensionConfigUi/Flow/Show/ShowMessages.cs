@@ -1,9 +1,8 @@
 namespace ExtensionConfigUi.Flow.Show;
 
-/// <summary>The messages of <see cref="ShowRunner"/>, in English.</summary>
+/// <summary>The messages of the show flow that only the log gets, in English.</summary>
 internal static class ShowMessages
 {
-    public const string ClosedWithoutResult = "The config window closed without a result.";
-
-    public static string WindowFailed(string error) => "The config window failed: " + error;
+    public const string MainWindowNotFound =
+        "The main window of Streamer.bot was not found. The window opens without locking it.";
 }

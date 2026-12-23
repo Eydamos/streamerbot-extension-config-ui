@@ -47,7 +47,7 @@ A field is empty when:
 
 - it is optional and has no default,
 - it is required and has no value yet (the config was never saved, and the field has no default),
-- it is in a [group](Pages-and-Groups) whose switch is off. The saved value stays in the config, but the reader does not
+- it is in a [group](Groups-and-Pages) whose switch is off. The saved value stays in the config, but the reader does not
   return it. The switch itself stays readable (`Get<bool>("emotes_enabled")`).
 
 A multiple choice without a selection is **not** empty. The reader returns an empty `string[]`.

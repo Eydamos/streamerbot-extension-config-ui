@@ -24,6 +24,7 @@ public class ExamplesTests
         "using System;",
         "using ExtensionConfigUi.Api;",
         "using ExtensionConfigUi.Api.Exceptions;",
+        "using ExtensionConfigUi.Api.Results;",
         "using Streamer.bot.Plugin.Interface;",
     };
     private static readonly Assembly _examples = typeof(DescribingAConfig).Assembly;

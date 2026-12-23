@@ -15,17 +15,16 @@ namespace ExtensionConfigUi.ViewModels.Structure;
 internal sealed class PageViewModel : ContainerViewModel
 {
     private readonly PageSelection _selection;
-    private bool _isExpanded;
 
     public PageViewModel(
         PageNode node,
         UiLocalizer localizer,
         IReadOnlyList<NodeViewModel> children,
-        PageSelection? selection = null
+        PageSelection selection
     )
         : base(Guard.NotNull(node, nameof(node)).Key, localizer, children)
     {
-        _selection = selection ?? new PageSelection();
+        _selection = Guard.NotNull(selection, nameof(selection));
         _selection.Changed += (_, _) => Raise(nameof(IsSelected));
         Title = node.Title.Resolve(localizer.Culture);
         Subtitle = node.Subtitle?.Resolve(localizer.Culture);
@@ -49,13 +48,6 @@ internal sealed class PageViewModel : ContainerViewModel
                 _selection.Select(this);
             }
         }
-    }
-
-    /// <summary>The pages of this folder are shown in the navigation.</summary>
-    public bool IsExpanded
-    {
-        get => _isExpanded;
-        set => Set(ref _isExpanded, value);
     }
 
     /// <summary>Selects the page. The overview of a folder uses it for the cards of its pages.</summary>

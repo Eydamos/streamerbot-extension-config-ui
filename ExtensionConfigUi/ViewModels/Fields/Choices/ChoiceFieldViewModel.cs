@@ -22,13 +22,7 @@ internal sealed class ChoiceFieldViewModel : FieldViewModel
     public string? SelectedValue
     {
         get => _selectedValue;
-        set
-        {
-            if (Set(ref _selectedValue, value))
-            {
-                Refresh();
-            }
-        }
+        set { SetInput(ref _selectedValue, value); }
     }
 
     /// <summary>Empties the choice. Only an optional field has a button for it.</summary>

@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Linq;
+using ExtensionConfigUi.Api.Results;
 using ExtensionConfigUi.Flow.Dialogs;
 using ExtensionConfigUi.Flow.Session;
 using ExtensionConfigUi.Tests.Flow.Dialogs;
@@ -20,12 +21,12 @@ public class ConfigSessionCloseTests
         FakeVariableStore store = OurStore();
         var dialogs = new FakeDialogs();
         (ConfigSession session, ConfigFormViewModel form) = Opened(store, dialogs);
-        List<SessionOutcome?> finished = RecordFinished(session);
+        List<ConfigUiResult?> finished = RecordFinished(session);
 
         form.CancelCommand.Execute(null);
 
         Assert.That(dialogs.DiscardQuestions, Is.Zero);
-        Assert.That(finished.Single()!.Status, Is.EqualTo(SessionStatus.Cancelled));
+        Assert.That(finished.Single()!.Status, Is.EqualTo(ConfigUiStatus.Cancelled));
         Assert.That(session.Outcome!.Message, Is.Null);
         Assert.That(store.Writes(), Is.Empty);
     }
@@ -39,7 +40,7 @@ public class ConfigSessionCloseTests
         session.RequestClose();
 
         Assert.That(dialogs.DiscardQuestions, Is.Zero);
-        Assert.That(session.Outcome!.Status, Is.EqualTo(SessionStatus.Cancelled));
+        Assert.That(session.Outcome!.Status, Is.EqualTo(ConfigUiStatus.Cancelled));
     }
 
     [Test]
@@ -52,7 +53,7 @@ public class ConfigSessionCloseTests
         session.RequestClose();
 
         Assert.That(dialogs.DiscardQuestions, Is.Zero);
-        Assert.That(session.Outcome!.Status, Is.EqualTo(SessionStatus.Cancelled));
+        Assert.That(session.Outcome!.Status, Is.EqualTo(ConfigUiStatus.Cancelled));
     }
 
     [Test]
@@ -65,7 +66,7 @@ public class ConfigSessionCloseTests
         session.RequestClose();
 
         Assert.That(dialogs.DiscardQuestions, Is.EqualTo(1));
-        Assert.That(session.Outcome!.Status, Is.EqualTo(SessionStatus.Cancelled));
+        Assert.That(session.Outcome!.Status, Is.EqualTo(ConfigUiStatus.Cancelled));
     }
 
     [Test]
@@ -89,7 +90,7 @@ public class ConfigSessionCloseTests
 
         session.RequestClose();
 
-        Assert.That(session.Outcome!.Status, Is.EqualTo(SessionStatus.Failed));
+        Assert.That(session.Outcome!.Status, Is.EqualTo(ConfigUiStatus.Failed));
         Assert.That(session.Outcome.Message, Does.StartWith("Saving the values failed"));
     }
 
@@ -104,12 +105,12 @@ public class ConfigSessionCloseTests
             session.RequestClose();
             session.Save();
         };
-        List<SessionOutcome?> finished = RecordFinished(session);
+        List<ConfigUiResult?> finished = RecordFinished(session);
 
         session.RequestClose();
 
         Assert.That(dialogs.DiscardQuestions, Is.EqualTo(1));
         Assert.That(finished, Has.Count.EqualTo(1));
-        Assert.That(session.Outcome!.Status, Is.EqualTo(SessionStatus.Cancelled));
+        Assert.That(session.Outcome!.Status, Is.EqualTo(ConfigUiStatus.Cancelled));
     }
 }

@@ -289,7 +289,8 @@ public class ConfigFormViewModelTests
         var stranger = new PageViewModel(
             ExtensionConfigUi.Tests.Model.ModelTestData.Page("x"),
             English,
-            new List<NodeViewModel>()
+            new List<NodeViewModel>(),
+            new PageSelection()
         );
 
         form.SelectedPage = stranger;
@@ -344,24 +345,28 @@ public class ConfigFormViewModelTests
         ConfigDescription description = Build(b => b.Text("a", f => f.Label("A").Default("x")));
         var none = new List<NodeViewModel>();
         var noFields = new List<FieldViewModel>();
+        var navigation = new FormNavigation(new PageSelection(), none);
 
         Assert.Throws<ArgumentNullException>(() =>
-            _ = new ConfigFormViewModel(null!, English, none, noFields, () => { }, () => { })
+            _ = new ConfigFormViewModel(null!, English, none, noFields, () => { }, () => { }, navigation)
         );
         Assert.Throws<ArgumentNullException>(() =>
-            _ = new ConfigFormViewModel(description, null!, none, noFields, () => { }, () => { })
+            _ = new ConfigFormViewModel(description, null!, none, noFields, () => { }, () => { }, navigation)
         );
         Assert.Throws<ArgumentNullException>(() =>
-            _ = new ConfigFormViewModel(description, English, null!, noFields, () => { }, () => { })
+            _ = new ConfigFormViewModel(description, English, null!, noFields, () => { }, () => { }, navigation)
         );
         Assert.Throws<ArgumentNullException>(() =>
-            _ = new ConfigFormViewModel(description, English, none, null!, () => { }, () => { })
+            _ = new ConfigFormViewModel(description, English, none, null!, () => { }, () => { }, navigation)
         );
         Assert.Throws<ArgumentNullException>(() =>
-            _ = new ConfigFormViewModel(description, English, none, noFields, null!, () => { })
+            _ = new ConfigFormViewModel(description, English, none, noFields, null!, () => { }, navigation)
         );
         Assert.Throws<ArgumentNullException>(() =>
-            _ = new ConfigFormViewModel(description, English, none, noFields, () => { }, null!)
+            _ = new ConfigFormViewModel(description, English, none, noFields, () => { }, null!, navigation)
+        );
+        Assert.Throws<ArgumentNullException>(() =>
+            _ = new ConfigFormViewModel(description, English, none, noFields, () => { }, () => { }, null!)
         );
     }
 }

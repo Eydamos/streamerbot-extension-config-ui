@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using ExtensionConfigUi.Internal;
 
@@ -24,6 +25,31 @@ public sealed class ConfigUiResult
     }
 
     public ConfigUiStatus Status { get; }
+
+    internal static ConfigUiResult Saved(IEnumerable<ConfigWarning> warnings) =>
+        new(ConfigUiStatus.Saved, null, warnings, Array.Empty<ConfigConflict>(), null, null);
+
+    internal static ConfigUiResult Cancelled(IEnumerable<ConfigWarning> warnings) =>
+        new(ConfigUiStatus.Cancelled, null, warnings, Array.Empty<ConfigConflict>(), null, null);
+
+    internal static ConfigUiResult Conflict(
+        string message,
+        IEnumerable<ConfigConflict> conflicts,
+        IEnumerable<ConfigWarning> warnings
+    ) => new(ConfigUiStatus.Conflict, message, warnings, conflicts, null, null);
+
+    internal static ConfigUiResult Failed(string message, IEnumerable<ConfigWarning> warnings) =>
+        new(ConfigUiStatus.Failed, message, warnings, Array.Empty<ConfigConflict>(), null, null);
+
+    internal static ConfigUiResult LibraryTooOld(string message, string installedVersion, string requiredVersion) =>
+        new(
+            ConfigUiStatus.LibraryTooOld,
+            message,
+            Array.Empty<ConfigWarning>(),
+            Array.Empty<ConfigConflict>(),
+            installedVersion,
+            requiredVersion
+        );
 
     /// <summary><c>true</c> if the user saved.</summary>
     public bool IsSaved => Status == ConfigUiStatus.Saved;
