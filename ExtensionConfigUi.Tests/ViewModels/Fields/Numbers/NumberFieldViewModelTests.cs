@@ -168,6 +168,14 @@ public class NumberFieldViewModelTests
     }
 
     [Test]
+    public void Load_AValueThatBreaksARuleShowsItsErrorAtOnce_AnEmptyRequiredNumberDoesNot()
+    {
+        Assert.That(Integer(500L).Error, Is.Not.Null);
+        Assert.That(Integer(null).Error, Is.Null);
+        Assert.That(Integer(5L).Error, Is.Null);
+    }
+
+    [Test]
     public void Error_ARequiredNumberCannotBeEmpty_AnOptionalOneCan()
     {
         Assert.That(Integer(null).Validate()!.Code, Is.EqualTo(InputErrorCode.Required));
