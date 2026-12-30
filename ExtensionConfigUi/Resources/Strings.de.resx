@@ -6,4 +6,14 @@
     <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
     <data name="button.save" xml:space="preserve"><value>Speichern</value></data>
     <data name="button.cancel" xml:space="preserve"><value>Abbrechen</value></data>
+    <data name="error.required" xml:space="preserve"><value>Dieses Feld ist erforderlich.</value></data>
+    <data name="error.number.invalid" xml:space="preserve"><value>Ungültige Zahl.</value></data>
+    <data name="error.number.not_whole" xml:space="preserve"><value>Geben Sie eine ganze Zahl ein.</value></data>
+    <data name="error.range.min" xml:space="preserve"><value>Muss mindestens {0} sein.</value></data>
+    <data name="error.range.max" xml:space="preserve"><value>Darf höchstens {0} sein.</value></data>
+    <data name="error.range.between" xml:space="preserve"><value>Muss zwischen {0} und {1} liegen.</value></data>
+    <data name="error.step" xml:space="preserve"><value>Muss zum Schritt {0} passen, gezählt ab {1}.</value></data>
+    <data name="error.option.invalid" xml:space="preserve"><value>Wählen Sie eine der Optionen.</value></data>
+    <data name="error.selection.min" xml:space="preserve"><value>Wählen Sie mindestens {0} aus.</value></data>
+    <data name="error.selection.max" xml:space="preserve"><value>Wählen Sie höchstens {0} aus.</value></data>
 </root>

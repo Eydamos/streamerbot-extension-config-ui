@@ -1,11 +1,11 @@
 using System;
-using System.Collections.Generic;
 using ExtensionConfigUi.Api;
 using ExtensionConfigUi.Api.Exceptions;
 using ExtensionConfigUi.Internal;
 using ExtensionConfigUi.Json.Values;
 using ExtensionConfigUi.Model.Containers;
 using ExtensionConfigUi.Model.Fields;
+using ExtensionConfigUi.Validation;
 
 namespace ExtensionConfigUi.Snapshot;
 
@@ -18,22 +18,13 @@ internal sealed class SnapshotValues
 {
     private readonly ConfigDescription _description;
     private readonly ConfigValues _values;
-    private readonly Dictionary<string, string> _switchOfField = new(StringComparer.Ordinal);
+    private readonly FieldActivity _activity;
 
     public SnapshotValues(ConfigDescription description, ConfigValues values)
     {
         _description = Guard.NotNull(description, nameof(description));
         _values = Guard.NotNull(values, nameof(values));
-        foreach (Node node in description.AllNodes())
-        {
-            if (node is GroupNode { Switch: { } groupSwitch } group)
-            {
-                foreach (FieldNode child in group.Children)
-                {
-                    _switchOfField[child.Key] = groupSwitch.Key;
-                }
-            }
-        }
+        _activity = new FieldActivity(description);
     }
 
     /// <summary>
@@ -56,7 +47,7 @@ internal sealed class SnapshotValues
 
     private object? StoredValue(FieldNode field)
     {
-        if (_switchOfField.TryGetValue(field.Key, out string? switchKey) && !(bool)_values[switchKey]!)
+        if (!_activity.IsActive(field, _values))
         {
             return null;
         }
