@@ -97,7 +97,10 @@ internal sealed class WriteOperation
         _warnings.Add(
             new ConfigWarning(
                 ConfigWarningCode.BackupCreated,
-                "The old content of '" + values.VariableName + "' was saved to '" + backupName + "'."
+                "The old content of '" + values.VariableName + "' was saved to '" + backupName + "'.",
+                null,
+                values.VariableName,
+                backupName
             )
         );
     }
@@ -112,7 +115,10 @@ internal sealed class WriteOperation
             _warnings.Add(
                 new ConfigWarning(
                     ConfigWarningCode.RollbackFailed,
-                    "The schema '" + schema.VariableName + "' could not be restored: " + error
+                    "The schema '" + schema.VariableName + "' could not be restored: " + error,
+                    null,
+                    schema.VariableName,
+                    error
                 )
             );
         }

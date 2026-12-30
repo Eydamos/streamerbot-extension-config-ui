@@ -5,6 +5,8 @@ internal static class ErrorKeys
 {
     public const string Required = "error.required";
 
+    public const string MissingDate = "error.date.missing";
+
     public const string NotANumber = "error.number.invalid";
 
     public const string NotAWholeNumber = "error.number.not_whole";
