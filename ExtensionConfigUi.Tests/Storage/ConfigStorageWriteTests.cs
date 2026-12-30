@@ -9,6 +9,7 @@ using ExtensionConfigUi.Storage;
 using ExtensionConfigUi.Storage.Reading;
 using ExtensionConfigUi.Storage.Writing;
 using NUnit.Framework;
+using static ExtensionConfigUi.Tests.ViewModels.ViewModelTestData;
 
 namespace ExtensionConfigUi.Tests.Storage;
 
@@ -83,7 +84,7 @@ public class ConfigStorageWriteTests
         Assert.That(result.Status, Is.EqualTo(WriteStatus.Conflict));
         Assert.That(result.Message, Is.Not.Empty);
         Assert.That(result.Conflicts, Has.Count.EqualTo(1));
-        Assert.That(result.Conflicts[0].VariableName, Is.EqualTo("demo"));
+        Assert.That(result.Conflicts[0].Variable, Is.EqualTo("demo"));
         Assert.That(result.Conflicts[0].StoredAuthor, Is.EqualTo("bob.other"));
         Assert.That(result.Conflicts[0].NewAuthor, Is.EqualTo("anna.demo"));
         Assert.That(store.Writes(), Is.Empty);
@@ -99,7 +100,7 @@ public class ConfigStorageWriteTests
 
         WriteResult result = Write(store);
 
-        Assert.That(result.Conflicts.Select(c => c.VariableName), Is.EqualTo(_bothConflicts));
+        Assert.That(result.Conflicts.Select(c => c.Variable), Is.EqualTo(_bothConflicts));
         Assert.That(result.Conflicts[0].StoredAuthor, Is.EqualTo("bob.other"));
         Assert.That(result.Conflicts[1].StoredAuthor, Is.Null);
         Assert.That(store.Writes(), Is.Empty);
@@ -115,7 +116,7 @@ public class ConfigStorageWriteTests
         WriteResult result = Write(store);
 
         Assert.That(result.Status, Is.EqualTo(WriteStatus.Conflict));
-        Assert.That(result.Conflicts.Select(c => c.VariableName), Is.EqualTo(_schemaOnlyWrite));
+        Assert.That(result.Conflicts.Select(c => c.Variable), Is.EqualTo(_schemaOnlyWrite));
     }
 
     [Test]
@@ -311,6 +312,19 @@ public class ConfigStorageWriteTests
     }
 
     [Test]
+    public void Write_FailureOfTheHost_KeepsTheTextOfTheHostApartFromTheMessage()
+    {
+        FakeVariableStore store = new FakeVariableStore().FailSet("demo");
+
+        WriteResult result = Write(store);
+
+        Assert.That(result.Message, Does.StartWith("Saving the values failed: "));
+        string shown = result.Reason!.In(German);
+        Assert.That(shown, Is.Not.Empty.And.Not.Contain("Saving the values failed"));
+        Assert.That(result.Message, Does.EndWith(shown));
+    }
+
+    [Test]
     public void Write_FailureIsLoggedOnce()
     {
         FakeVariableStore store = new FakeVariableStore().FailSet("demo");
@@ -329,6 +343,11 @@ public class ConfigStorageWriteTests
 
         Assert.That(result.Status, Is.EqualTo(WriteStatus.Failed));
         Assert.That(result.Message, Does.Contain("newer version of the library"));
+        Assert.That(
+            result.Reason!.In(German),
+            Does.StartWith("Die gespeicherten Daten"),
+            "the library translates its own reason"
+        );
         Assert.That(store.Writes(), Is.Empty);
     }
 

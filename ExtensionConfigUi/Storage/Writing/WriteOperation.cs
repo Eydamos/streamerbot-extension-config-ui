@@ -2,12 +2,16 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using ExtensionConfigUi.Api;
+using ExtensionConfigUi.Api.Results;
 using ExtensionConfigUi.Internal;
 using ExtensionConfigUi.Json.Schema;
 using ExtensionConfigUi.Json.Values;
 using ExtensionConfigUi.Model.Containers;
 using ExtensionConfigUi.Storage.Host;
 using ExtensionConfigUi.Storage.Ownership;
+using ExtensionConfigUi.Text;
+using ExtensionConfigUi.Text.Ui;
+using ExtensionConfigUi.Text.Ui.Keys;
 
 namespace ExtensionConfigUi.Storage.Writing;
 
@@ -23,6 +27,7 @@ internal sealed class WriteOperation
     private readonly ConfigValues _values;
     private readonly ConflictResolution _resolution;
     private readonly List<ConfigWarning> _warnings = new();
+    private (string VariableName, string BackupName)? _backup;
 
     public WriteOperation(
         IVariableStore store,
@@ -40,21 +45,20 @@ internal sealed class WriteOperation
     public WriteResult Run() =>
         HostCall.TryRun(Execute, out WriteResult? result, out string error)
             ? result
-            : Fail(StorageMessages.WritingFailed(error));
+            : Fail(StorageMessages.WritingFailed(error), LocalizableText.Verbatim(error));
 
     private WriteResult Execute()
     {
         OwnershipReport report = OwnershipCheck.Inspect(_store, _description);
         if (report.FormatTooNew)
         {
-            return Fail(StorageMessages.LibraryTooOld);
+            var tooOld = new LocalizableText(FailureKeys.LibraryTooOld);
+            return Fail(tooOld.In(UiLocalizer.English), tooOld);
         }
 
         if (report.HasConflict && _resolution == ConflictResolution.None)
         {
-            return WriteResult.Conflicted(
-                report.Conflicting.Select(owner => new ConflictInfo(owner.VariableName, owner.Author, report.OwnerId))
-            );
+            return WriteResult.Conflicted(report.ToConflicts());
         }
 
         // Both texts exist before the first write, so a serialization error changes nothing.
@@ -75,11 +79,11 @@ internal sealed class WriteOperation
         if (!HostCall.TryRun(() => _store.Set(report.Values.VariableName, valuesText), out string error))
         {
             RestoreSchema(report.Schema);
-            return Fail(StorageMessages.WritingValuesFailed(error));
+            return Fail(StorageMessages.WritingValuesFailed(error), LocalizableText.Verbatim(error));
         }
 
         WarningLog.WriteAll(_store, _warnings);
-        return WriteResult.Written(_warnings);
+        return WriteResult.Written(_warnings, _backup);
     }
 
     /// <summary>
@@ -94,6 +98,7 @@ internal sealed class WriteOperation
     {
         string backupName = VariableNames.Backup(_description.Name);
         _store.Set(backupName, values.Text!);
+        _backup = (values.VariableName, backupName);
         _warnings.Add(
             new ConfigWarning(
                 ConfigWarningCode.BackupCreated,
@@ -124,10 +129,10 @@ internal sealed class WriteOperation
         }
     }
 
-    private WriteResult Fail(string message)
+    private WriteResult Fail(string message, LocalizableText reason)
     {
         WarningLog.Write(_store, message);
         WarningLog.WriteAll(_store, _warnings);
-        return WriteResult.Failure(message, _warnings);
+        return WriteResult.Failure(message, _warnings, reason);
     }
 }

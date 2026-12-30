@@ -55,6 +55,13 @@ public sealed class FakeVariableStore : IVariableStore
         return this;
     }
 
+    /// <summary>Lets a set of the variable work again, for example to save again after a failed save.</summary>
+    public FakeVariableStore AllowSet(string name)
+    {
+        _failingSets.Remove(name);
+        return this;
+    }
+
     public FakeVariableStore FailLog()
     {
         _failingLog = true;

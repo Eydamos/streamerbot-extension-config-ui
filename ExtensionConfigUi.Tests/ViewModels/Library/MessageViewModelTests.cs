@@ -37,10 +37,25 @@ public class MessageViewModelTests
     }
 
     [Test]
+    public void Failed_HoldsTheReasonAndHasNoLink()
+    {
+        var texts = MessageViewModel.Failed(English, "Reading failed.");
+
+        Assert.That(texts.Title, Is.EqualTo("The configuration could not be opened"));
+        Assert.That(texts.Details, Is.EqualTo("Details: Reading failed."));
+        Assert.That(texts.Lines, Is.Empty);
+        Assert.That(texts.LinkText, Is.Null);
+        Assert.That(texts.LinkAddress, Is.Null);
+        Assert.That(texts.IsCritical, Is.True);
+    }
+
+    [Test]
     public void TheFactories_RejectNoTextsAndNoValues()
     {
         Assert.Throws<ArgumentNullException>(() => _ = MessageViewModel.LibraryTooOld(null!, "1", "2"));
         Assert.Throws<ArgumentNullException>(() => _ = MessageViewModel.LibraryTooOld(English, null!, "2"));
         Assert.Throws<ArgumentNullException>(() => _ = MessageViewModel.LibraryTooOld(English, "1", null!));
+        Assert.Throws<ArgumentNullException>(() => _ = MessageViewModel.Failed(null!, "x"));
+        Assert.Throws<ArgumentNullException>(() => _ = MessageViewModel.Failed(English, null!));
     }
 }
