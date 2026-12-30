@@ -276,6 +276,56 @@ public class CPHInline
         Assert.That(errors, Is.Empty, string.Join(Environment.NewLine, errors));
     }
 
+    // The config window is shown from an action too. The result has to be usable without a reference to WPF.
+    [Test]
+    public void Example_ShowingTheConfigWindowInAnAction_Compiles()
+    {
+        const string source =
+            @"
+using System;
+using ExtensionConfigUi.Api;
+using ExtensionConfigUi.Api.Results;
+using Streamer.bot.Plugin.Interface;
+
+public class CPHInline
+{
+    public IInlineInvokeProxy CPH;
+
+    public bool Execute()
+    {
+        ConfigDefinition definition = ConfigBuilder
+            .Create(""anna"", ""subathon"")
+            .RequireLibrary(""0.5.0"")
+            .Text(""greeting"", f => f.Label(""Greeting""))
+            .Build();
+
+        ConfigUiResult result = ConfigUi.Show(definition, CPH);
+        if (result.Status == ConfigUiStatus.Conflict)
+        {
+            foreach (ConfigConflict conflict in result.Conflicts)
+            {
+                Console.WriteLine(conflict.Variable + "": "" + conflict.StoredAuthor);
+            }
+        }
+        else if (result.Status == ConfigUiStatus.LibraryTooOld)
+        {
+            Console.WriteLine(result.InstalledVersion + "" < "" + result.RequiredVersion);
+        }
+
+        foreach (ConfigWarning warning in result.Warnings)
+        {
+            Console.WriteLine(warning.Code + "": "" + warning.Message);
+        }
+
+        return result.IsSaved;
+    }
+}";
+
+        List<string> errors = Compile(source);
+
+        Assert.That(errors, Is.Empty, string.Join(Environment.NewLine, errors));
+    }
+
     // Controls for the harness: it has to reject assemblies the inline compiler does not know, otherwise a passing
     // test would prove nothing.
 

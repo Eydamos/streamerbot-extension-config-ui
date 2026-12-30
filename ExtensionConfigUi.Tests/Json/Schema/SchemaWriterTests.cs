@@ -26,6 +26,10 @@ public class SchemaWriterTests
 
     private static JObject Node(JObject schema, int index) => (JObject)schema["nodes"]![index]!;
 
+    /// <summary>Writes a config with the one field that <paramref name="addField"/> adds, and returns the node of the field.</summary>
+    private static JObject WrittenOnlyNode(Func<ConfigBuilder, ConfigBuilder> addField) =>
+        Node(Written(addField(ConfigBuilder.Create("anna", "all")).Build()), 0);
+
     [Test]
     public void Write_SmallConfig_IsCompactWithTheMetadataFirst()
     {
@@ -89,81 +93,125 @@ public class SchemaWriterTests
     }
 
     [Test]
-    public void Write_AllFieldTypes_WritesTheirProperties()
+    public void Write_Text_WritesItsProperties()
     {
-        ConfigDefinition definition = ConfigBuilder
-            .Create("anna", "all")
-            .Text("t", f => f.Label("T").Optional().Default("x").Multiline(3))
-            .Integer("i", f => f.Label("I").Min(-5).Max(5).Step(1).Default(2).NoSlider())
-            .Bool("b", f => f.Label("B").Default(true).AsCheckbox())
-            .Choice("c", f => f.Label("C").Option("a", "A").Option("b", "B").Default("b"))
-            .MultiChoice("m", f =>
-                f.Label("M").Optional().Option("a", "A").Option("b", "B").Default("a").MaxSelected(2).AsList()
-            )
-            .Time("ti", f =>
-                f.Label("Ti").Min(new TimeSpan(8, 0, 0)).Max(new TimeSpan(22, 30, 0)).Default(new TimeSpan(9, 5, 0))
-            )
-            .Date("da", f => f.Label("Da").Default(new DateTime(2026, 12, 24)).Min(new DateTime(2026, 1, 1)))
-            .DateTime("dt", f => f.Label("Dt").Optional().Default(new DateTime(2026, 12, 24, 18, 30, 0)))
-            .Duration("du", f => f.Label("Du").Default(new TimeSpan(1, 2, 0, 0)).Max(TimeSpan.FromDays(7)).AllowDays())
-            .Build();
+        JObject node = WrittenOnlyNode(builder =>
+            builder.Text("t", f => f.Label("T").Optional().Default("x").Multiline(3))
+        );
 
-        JObject schema = Written(definition);
+        Assert.That((string?)node["type"], Is.EqualTo("text"));
+        Assert.That((bool)node["required"]!, Is.False);
+        Assert.That((string?)node["default"], Is.EqualTo("x"));
+        Assert.That((int)node["lines"]!, Is.EqualTo(3));
+    }
 
-        JObject text = Node(schema, 0);
-        Assert.That((string?)text["type"], Is.EqualTo("text"));
-        Assert.That((bool)text["required"]!, Is.False);
-        Assert.That((string?)text["default"], Is.EqualTo("x"));
-        Assert.That((int)text["lines"]!, Is.EqualTo(3));
+    [Test]
+    public void Write_Integer_WritesItsProperties()
+    {
+        JObject node = WrittenOnlyNode(builder =>
+            builder.Integer("i", f => f.Label("I").Min(-5).Max(5).Step(1).Default(2).NoSlider())
+        );
 
-        JObject integer = Node(schema, 1);
-        Assert.That((string?)integer["type"], Is.EqualTo("integer"));
+        Assert.That((string?)node["type"], Is.EqualTo("integer"));
         Assert.That(
-            new[] { (long)integer["default"]!, (long)integer["min"]!, (long)integer["max"]!, (long)integer["step"]! },
+            new[] { (long)node["default"]!, (long)node["min"]!, (long)node["max"]!, (long)node["step"]! },
             Is.EqualTo(new long[] { 2, -5, 5, 1 })
         );
-        Assert.That((bool)integer["noSlider"]!, Is.True);
+        Assert.That((bool)node["noSlider"]!, Is.True);
+    }
 
-        JObject flag = Node(schema, 2);
-        Assert.That((string?)flag["type"], Is.EqualTo("bool"));
-        Assert.That(flag.ContainsKey("required"), Is.False, "a bool is always required");
-        Assert.That((bool)flag["default"]!, Is.True);
-        Assert.That((bool)flag["asCheckbox"]!, Is.True);
+    [Test]
+    public void Write_Bool_WritesItsProperties()
+    {
+        JObject node = WrittenOnlyNode(builder => builder.Bool("b", f => f.Label("B").Default(true).AsCheckbox()));
 
-        JObject choice = Node(schema, 3);
-        Assert.That((string?)choice["type"], Is.EqualTo("choice"));
-        Assert.That(choice["options"]!.Select(option => (string?)option["value"]), Is.EqualTo(Strs("a", "b")));
-        Assert.That((string?)choice["options"]![1]!["label"]!["en"], Is.EqualTo("B"));
-        Assert.That((string?)choice["default"], Is.EqualTo("b"));
+        Assert.That((string?)node["type"], Is.EqualTo("bool"));
+        Assert.That(node.ContainsKey("required"), Is.False, "a bool is always required");
+        Assert.That((bool)node["default"]!, Is.True);
+        Assert.That((bool)node["asCheckbox"]!, Is.True);
+    }
 
-        JObject multi = Node(schema, 4);
-        Assert.That((string?)multi["type"], Is.EqualTo("multichoice"));
-        Assert.That(multi["default"]!.Select(token => (string?)token), Is.EqualTo(Strs("a")));
-        Assert.That((int)multi["maxSelected"]!, Is.EqualTo(2));
-        Assert.That(multi.ContainsKey("minSelected"), Is.False);
-        Assert.That((bool)multi["asList"]!, Is.True);
+    [Test]
+    public void Write_Choice_WritesItsProperties()
+    {
+        JObject node = WrittenOnlyNode(builder =>
+            builder.Choice("c", f => f.Label("C").Option("a", "A").Option("b", "B").Default("b"))
+        );
 
-        JObject time = Node(schema, 5);
-        Assert.That((string?)time["type"], Is.EqualTo("time"));
-        Assert.That((string?)time["default"], Is.EqualTo("09:05:00"));
-        Assert.That((string?)time["min"], Is.EqualTo("08:00:00"));
-        Assert.That((string?)time["max"], Is.EqualTo("22:30:00"));
+        Assert.That((string?)node["type"], Is.EqualTo("choice"));
+        Assert.That(node["options"]!.Select(option => (string?)option["value"]), Is.EqualTo(Strs("a", "b")));
+        Assert.That((string?)node["options"]![1]!["label"]!["en"], Is.EqualTo("B"));
+        Assert.That((string?)node["default"], Is.EqualTo("b"));
+    }
 
-        JObject date = Node(schema, 6);
-        Assert.That((string?)date["type"], Is.EqualTo("date"));
-        Assert.That((string?)date["default"], Is.EqualTo("2026-12-24"));
-        Assert.That((string?)date["min"], Is.EqualTo("2026-01-01"));
-        Assert.That(date.ContainsKey("max"), Is.False);
+    [Test]
+    public void Write_MultiChoice_WritesItsProperties()
+    {
+        JObject node = WrittenOnlyNode(builder =>
+            builder.MultiChoice("m", f =>
+                f.Label("M").Optional().Option("a", "A").Option("b", "B").Default("a").MaxSelected(2).AsList()
+            )
+        );
 
-        JObject dateTime = Node(schema, 7);
-        Assert.That((string?)dateTime["type"], Is.EqualTo("datetime"));
-        Assert.That((string?)dateTime["default"], Is.EqualTo("2026-12-24T18:30:00"));
+        Assert.That((string?)node["type"], Is.EqualTo("multichoice"));
+        Assert.That(node["default"]!.Select(token => (string?)token), Is.EqualTo(Strs("a")));
+        Assert.That((int)node["maxSelected"]!, Is.EqualTo(2));
+        Assert.That(node.ContainsKey("minSelected"), Is.False);
+        Assert.That((bool)node["asList"]!, Is.True);
+    }
 
-        JObject duration = Node(schema, 8);
-        Assert.That((string?)duration["type"], Is.EqualTo("duration"));
-        Assert.That((string?)duration["default"], Is.EqualTo("1.02:00:00"));
-        Assert.That((string?)duration["max"], Is.EqualTo("7.00:00:00"));
-        Assert.That((bool)duration["allowDays"]!, Is.True);
+    [Test]
+    public void Write_Time_WritesItsProperties()
+    {
+        JObject node = WrittenOnlyNode(builder =>
+            builder.Time("ti", f =>
+                f.Label("Ti").Min(new TimeSpan(8, 0, 0)).Max(new TimeSpan(22, 30, 0)).Default(new TimeSpan(9, 5, 0))
+            )
+        );
+
+        Assert.That((string?)node["type"], Is.EqualTo("time"));
+        Assert.That((string?)node["default"], Is.EqualTo("09:05:00"));
+        Assert.That((string?)node["min"], Is.EqualTo("08:00:00"));
+        Assert.That((string?)node["max"], Is.EqualTo("22:30:00"));
+    }
+
+    [Test]
+    public void Write_Date_WritesItsProperties()
+    {
+        JObject node = WrittenOnlyNode(builder =>
+            builder.Date("da", f => f.Label("Da").Default(new DateTime(2026, 12, 24)).Min(new DateTime(2026, 1, 1)))
+        );
+
+        Assert.That((string?)node["type"], Is.EqualTo("date"));
+        Assert.That((string?)node["default"], Is.EqualTo("2026-12-24"));
+        Assert.That((string?)node["min"], Is.EqualTo("2026-01-01"));
+        Assert.That(node.ContainsKey("max"), Is.False);
+    }
+
+    [Test]
+    public void Write_DateTime_WritesItsProperties()
+    {
+        JObject node = WrittenOnlyNode(builder =>
+            builder.DateTime("dt", f => f.Label("Dt").Optional().Default(new DateTime(2026, 12, 24, 18, 30, 0)))
+        );
+
+        Assert.That((string?)node["type"], Is.EqualTo("datetime"));
+        Assert.That((string?)node["default"], Is.EqualTo("2026-12-24T18:30:00"));
+    }
+
+    [Test]
+    public void Write_Duration_WritesItsProperties()
+    {
+        JObject node = WrittenOnlyNode(builder =>
+            builder.Duration("du", f =>
+                f.Label("Du").Default(new TimeSpan(1, 2, 0, 0)).Max(TimeSpan.FromDays(7)).AllowDays()
+            )
+        );
+
+        Assert.That((string?)node["type"], Is.EqualTo("duration"));
+        Assert.That((string?)node["default"], Is.EqualTo("1.02:00:00"));
+        Assert.That((string?)node["max"], Is.EqualTo("7.00:00:00"));
+        Assert.That((bool)node["allowDays"]!, Is.True);
     }
 
     [Test]

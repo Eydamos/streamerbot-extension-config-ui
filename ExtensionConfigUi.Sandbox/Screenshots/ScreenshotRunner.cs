@@ -18,11 +18,14 @@ using ExtensionConfigUi.Model.Containers;
 using ExtensionConfigUi.Sandbox.Hosting;
 using ExtensionConfigUi.Storage;
 using ExtensionConfigUi.Storage.Writing;
+using ExtensionConfigUi.Text;
 using ExtensionConfigUi.Text.Ui;
+using ExtensionConfigUi.Text.Ui.Keys;
 using ExtensionConfigUi.Ui.Controls.Inputs;
 using ExtensionConfigUi.Ui.Support;
 using ExtensionConfigUi.Ui.Windows;
 using ExtensionConfigUi.ViewModels.Form;
+using ExtensionConfigUi.ViewModels.Library;
 using Wpf.Ui.Controls;
 
 namespace ExtensionConfigUi.Sandbox.Screenshots;
@@ -36,6 +39,12 @@ internal sealed class ScreenshotRunner
 {
     /// <summary>The culture of the screenshots in the wiki, so the texts in the images match the texts of the pages.</summary>
     public static readonly CultureInfo English = CultureInfo.GetCultureInfo("en-US");
+
+    // The image of the message that a library is too old.
+    private const string _libraryTooOldImage = "Showing-the-Config-Window/library-too-old.png";
+
+    // The image of the message that the config could not be opened.
+    private const string _configErrorImage = "Showing-the-Config-Window/config-error.png";
 
     // The time that the window and a pop-up need to show completely, including their animations.
     private static readonly TimeSpan _settleTime = TimeSpan.FromMilliseconds(500);
@@ -83,6 +92,47 @@ internal sealed class ScreenshotRunner
         {
             await TakeWindowAsync(imagePath, show);
             log.WriteLine(imagePath);
+        }
+
+        await TakeMessageWindowAsync(
+            new MessageWindow(
+                MessageViewModel.LibraryTooOld(new UiLocalizer(_culture), "0.5.0", "1.2.0"),
+                _dark ?? true
+            ),
+            _libraryTooOldImage
+        );
+        log.WriteLine(_libraryTooOldImage);
+        await TakeMessageWindowAsync(
+            new MessageWindow(
+                MessageViewModel.Failed(
+                    new UiLocalizer(_culture),
+                    new LocalizableText(FailureKeys.Reading, "The variable could not be read.").In(
+                        new UiLocalizer(_culture)
+                    )
+                ),
+                _dark ?? true
+            ),
+            _configErrorImage
+        );
+        log.WriteLine(_configErrorImage);
+    }
+
+    // A message that ConfigUi.Show shows instead of the config window, for the page "Showing the Config Window".
+    private async Task TakeMessageWindowAsync(Window window, string imagePath)
+    {
+        window.ShowActivated = false;
+        window.Show();
+        try
+        {
+            await SettleAsync();
+            Save(
+                WindowImages.RenderWindow(window, (Brush)window.FindResource("ApplicationBackgroundBrush")),
+                imagePath
+            );
+        }
+        finally
+        {
+            window.Close();
         }
     }
 
