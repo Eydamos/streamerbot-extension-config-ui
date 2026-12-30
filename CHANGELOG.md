@@ -1,5 +1,22 @@
 # Changelog
 
+## [0.5.0](https://github.com/Eydamos/streamerbot-extension-config-ui/compare/v0.4.0...v0.5.0) (2026-12-30)
+
+
+### Features
+
+* **api:** show the config window from an action with ConfigUi.Show ([#47](https://github.com/Eydamos/streamerbot-extension-config-ui/issues/47)) ([8f7fc9a](https://github.com/Eydamos/streamerbot-extension-config-ui/commit/8f7fc9a66501f2aaafc6210cbd02db707f57df0b))
+* **flow:** add the runner that shows a config ([#46](https://github.com/Eydamos/streamerbot-extension-config-ui/issues/46)) ([058d0c4](https://github.com/Eydamos/streamerbot-extension-config-ui/commit/058d0c4352352dfbc9566d96a9a9dce5c7070d68))
+* **flow:** add the session that reads, asks, saves and closes a config ([#44](https://github.com/Eydamos/streamerbot-extension-config-ui/issues/44)) ([9e03c76](https://github.com/Eydamos/streamerbot-extension-config-ui/commit/9e03c7630c94ff09c934b92adb135937d6a2c976))
+* **text:** add the texts of the library with one file per language ([#35](https://github.com/Eydamos/streamerbot-extension-config-ui/issues/35)) ([230b61a](https://github.com/Eydamos/streamerbot-extension-config-ui/commit/230b61ae90a17611adb1fa46bfc96cf035e0076d))
+* **ui:** show the dialogs of a session in the config window ([#45](https://github.com/Eydamos/streamerbot-extension-config-ui/issues/45)) ([916af12](https://github.com/Eydamos/streamerbot-extension-config-ui/commit/916af12c425250b851db7a0c0c97f0d75578b634))
+* **validation:** add the rules for the input of a field ([#36](https://github.com/Eydamos/streamerbot-extension-config-ui/issues/36)) ([ea66ee2](https://github.com/Eydamos/streamerbot-extension-config-ui/commit/ea66ee20e4123cec77ac1eeac24a3d5c1cf720c2))
+* **viewmodels:** add the form, the loader and the messages for the window ([#39](https://github.com/Eydamos/streamerbot-extension-config-ui/issues/39)) ([6548cac](https://github.com/Eydamos/streamerbot-extension-config-ui/commit/6548cac6200866548780a7f7327c35282d9960a8))
+* **viewmodels:** add the view models of the fields and the structure ([#38](https://github.com/Eydamos/streamerbot-extension-config-ui/issues/38)) ([0f9d1d3](https://github.com/Eydamos/streamerbot-extension-config-ui/commit/0f9d1d31ee7a743930f277f41a81aba5ad52fbc0))
+* **window:** add the controls of the fields ([#41](https://github.com/Eydamos/streamerbot-extension-config-ui/issues/41)) ([d8b5b10](https://github.com/Eydamos/streamerbot-extension-config-ui/commit/d8b5b1003dd3126668da042289ed346185157767))
+* **window:** add the pages, the groups and the marks of the window ([#42](https://github.com/Eydamos/streamerbot-extension-config-ui/issues/42)) ([1186957](https://github.com/Eydamos/streamerbot-extension-config-ui/commit/11869571a3ef2b6d010dfe6e68d5e9e0a5e07a64))
+* **window:** add the shell of the config window and the sandbox ([#40](https://github.com/Eydamos/streamerbot-extension-config-ui/issues/40)) ([99a538f](https://github.com/Eydamos/streamerbot-extension-config-ui/commit/99a538fc5685ca0e77bd7a8dbc7565842989e388))
+
 ## [0.4.0](https://github.com/Eydamos/streamerbot-extension-config-ui/compare/v0.3.0...v0.4.0) (2026-12-01)
 
 
