@@ -1,0 +1,372 @@
+<ResourceDictionary
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+    xmlns:behaviors="clr-namespace:ExtensionConfigUi.Ui.Behaviors"
+    xmlns:converters="clr-namespace:ExtensionConfigUi.Ui.Converters"
+    xmlns:structure="clr-namespace:ExtensionConfigUi.ViewModels.Structure"
+>
+    <!--
+        The templates of the structure: the navigation, a page, the overview of a folder and a group. Like FieldTemplates.xaml, this
+        file has no BasedOn and uses DynamicResource for the resources of Wpf.Ui, because they are in the window.
+    -->
+
+    <ResourceDictionary.MergedDictionaries>
+        <ResourceDictionary Source="/ExtensionConfigUi;component/Ui/Templates/SharedStyles.xaml" />
+    </ResourceDictionary.MergedDictionaries>
+
+    <converters:SymbolNameConverter x:Key="SymbolOfName" />
+
+    <!-- The symbol of a page. It is hidden if the page has no symbol. -->
+    <Style x:Key="PageSymbol" TargetType="ui:SymbolIcon">
+        <Setter Property="FontSize" Value="18" />
+        <Setter
+            Property="Symbol"
+            Value="{Binding IconName, Converter={StaticResource SymbolOfName}}"
+        />
+        <Setter
+            Property="Visibility"
+            Value="{Binding IconName, Converter={StaticResource HiddenIfEmpty}}"
+        />
+    </Style>
+
+    <!--
+        The marks of a page or a group: something new, an error and a change from the stored values inside it. A closed group or a page
+        that is not shown tells this way where something needs attention. The badge "New" is in SharedStyles.xaml, the texts come
+        from the node itself (Marks).
+    -->
+    <DataTemplate x:Key="Marks" DataType="{x:Type structure:NodeViewModel}">
+        <StackPanel VerticalAlignment="Center" Orientation="Horizontal">
+            <ContentPresenter Content="{Binding}" ContentTemplate="{StaticResource NewBadge}" />
+            <ui:SymbolIcon
+                Margin="8,0,0,0"
+                AutomationProperties.Name="{Binding Marks.Error}"
+                FontSize="16"
+                Foreground="{DynamicResource SystemFillColorCriticalBrush}"
+                Symbol="ErrorCircle16"
+                ToolTip="{Binding Marks.Error}"
+                Visibility="{Binding HasError, Converter={StaticResource BoolToVisibility}}"
+            />
+            <Ellipse
+                Width="8"
+                Height="8"
+                Margin="8,0,0,0"
+                AutomationProperties.Name="{Binding Marks.Changed}"
+                Fill="{DynamicResource AccentFillColorDefaultBrush}"
+                ToolTip="{Binding Marks.Changed}"
+                Visibility="{Binding HasChanged, Converter={StaticResource BoolToVisibility}}"
+            />
+        </StackPanel>
+    </DataTemplate>
+
+    <!-- The arrow of a folder in the navigation. It points down, and up while the folder is open. -->
+    <Style x:Key="FolderArrow" TargetType="ToggleButton">
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ToggleButton">
+                    <Border Width="32" Height="32" Background="Transparent">
+                        <ui:SymbolIcon
+                            x:Name="Arrow"
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Center"
+                            FontSize="12"
+                            Symbol="ChevronDown16"
+                        />
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsChecked" Value="True">
+                            <Setter TargetName="Arrow" Property="Symbol" Value="ChevronUp16" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!--
+        A page in the navigation, in the look of the navigation of Streamer.bot: the symbol, the title, the marks and the arrow of a
+        folder. The selected page has a background and a line in the accent color at the left edge.
+    -->
+    <Style x:Key="NavigationItem" TargetType="TreeViewItem">
+        <Setter Property="IsSelected" Value="{Binding IsSelected, Mode=TwoWay}" />
+        <Setter Property="IsExpanded" Value="{Binding IsExpanded, Mode=TwoWay}" />
+        <Setter Property="AutomationProperties.Name" Value="{Binding Title}" />
+        <Setter Property="Foreground" Value="{DynamicResource TextFillColorPrimaryBrush}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="TreeViewItem">
+                    <StackPanel>
+                        <Border
+                            x:Name="Row"
+                            MinHeight="40"
+                            Margin="0,2,0,2"
+                            Background="Transparent"
+                            CornerRadius="4"
+                        >
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <Border
+                                    x:Name="Line"
+                                    Grid.Column="0"
+                                    Width="3"
+                                    Height="16"
+                                    VerticalAlignment="Center"
+                                    Background="{DynamicResource AccentFillColorDefaultBrush}"
+                                    CornerRadius="1.5"
+                                    Visibility="Hidden"
+                                />
+                                <ui:SymbolIcon
+                                    Grid.Column="1"
+                                    Margin="9,0,0,0"
+                                    VerticalAlignment="Center"
+                                    Style="{StaticResource PageSymbol}"
+                                />
+                                <TextBlock
+                                    Grid.Column="2"
+                                    Margin="12,0,0,0"
+                                    VerticalAlignment="Center"
+                                    Text="{Binding Title}"
+                                    TextTrimming="CharacterEllipsis"
+                                />
+                                <ContentPresenter
+                                    Grid.Column="3"
+                                    Content="{Binding}"
+                                    ContentTemplate="{StaticResource Marks}"
+                                />
+                                <ToggleButton
+                                    x:Name="Arrow"
+                                    Grid.Column="4"
+                                    Margin="4,0,4,0"
+                                    IsChecked="{Binding IsExpanded, RelativeSource={RelativeSource TemplatedParent}}"
+                                    Style="{StaticResource FolderArrow}"
+                                    Visibility="Hidden"
+                                />
+                            </Grid>
+                        </Border>
+                        <!-- The pages of a folder are indented. -->
+                        <ItemsPresenter x:Name="Pages" Margin="24,0,0,0" Visibility="Collapsed" />
+                    </StackPanel>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="HasItems" Value="True">
+                            <Setter TargetName="Arrow" Property="Visibility" Value="Visible" />
+                        </Trigger>
+                        <Trigger Property="IsExpanded" Value="True">
+                            <Setter TargetName="Pages" Property="Visibility" Value="Visible" />
+                        </Trigger>
+                        <Trigger SourceName="Row" Property="IsMouseOver" Value="True">
+                            <Setter
+                                TargetName="Row"
+                                Property="Background"
+                                Value="{DynamicResource SubtleFillColorSecondaryBrush}"
+                            />
+                        </Trigger>
+                        <Trigger Property="IsSelected" Value="True">
+                            <Setter
+                                TargetName="Row"
+                                Property="Background"
+                                Value="{DynamicResource SubtleFillColorSecondaryBrush}"
+                            />
+                            <Setter TargetName="Line" Property="Visibility" Value="Visible" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- The navigation at the left. It shows the pages in two levels. -->
+    <Style x:Key="Navigation" TargetType="TreeView">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="ItemContainerStyle" Value="{StaticResource NavigationItem}" />
+        <Setter Property="ItemTemplate">
+            <Setter.Value>
+                <HierarchicalDataTemplate
+                    DataType="{x:Type structure:PageViewModel}"
+                    ItemsSource="{Binding Pages}"
+                />
+            </Setter.Value>
+        </Setter>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="TreeView">
+                    <ScrollViewer
+                        Padding="8,0,8,8"
+                        Focusable="False"
+                        HorizontalScrollBarVisibility="Disabled"
+                        VerticalScrollBarVisibility="Auto"
+                    >
+                        <ItemsPresenter />
+                    </ScrollViewer>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- The fields and groups of a page, or of the whole form if it has no pages. -->
+    <DataTemplate x:Key="Nodes">
+        <ItemsControl ItemsSource="{Binding}" />
+    </DataTemplate>
+
+    <!-- The overview of a folder: a card for each of its pages. A click on a card opens the page. -->
+    <DataTemplate x:Key="FolderOverview" DataType="{x:Type structure:PageViewModel}">
+        <ItemsControl ItemsSource="{Binding Pages}">
+            <ItemsControl.ItemTemplate>
+                <DataTemplate DataType="{x:Type structure:PageViewModel}">
+                    <ui:CardControl
+                        Margin="0,0,0,8"
+                        AutomationProperties.Name="{Binding Title}"
+                        Command="{Binding OpenCommand}"
+                    >
+                        <ui:CardControl.Icon>
+                            <ui:SymbolIcon FontSize="24" Style="{StaticResource PageSymbol}" />
+                        </ui:CardControl.Icon>
+                        <ui:CardControl.Header>
+                            <StackPanel VerticalAlignment="Center">
+                                <TextBlock FontWeight="SemiBold" Text="{Binding Title}" />
+                                <TextBlock
+                                    FontSize="12"
+                                    Foreground="{DynamicResource TextFillColorTertiaryBrush}"
+                                    Text="{Binding Subtitle}"
+                                    TextWrapping="Wrap"
+                                    Style="{StaticResource HiddenIfEmptyText}"
+                                />
+                            </StackPanel>
+                        </ui:CardControl.Header>
+                        <ContentPresenter
+                            Content="{Binding}"
+                            ContentTemplate="{StaticResource Marks}"
+                        />
+                    </ui:CardControl>
+                </DataTemplate>
+            </ItemsControl.ItemTemplate>
+        </ItemsControl>
+    </DataTemplate>
+
+    <!-- The page that is selected: its title, and below it the overview of the folder or the fields and groups. -->
+    <DataTemplate x:Key="PageContent" DataType="{x:Type structure:PageViewModel}">
+        <StackPanel>
+            <TextBlock
+                Margin="0,0,0,16"
+                FontSize="20"
+                FontWeight="SemiBold"
+                Text="{Binding Title}"
+            />
+            <ContentControl>
+                <ContentControl.Style>
+                    <Style TargetType="ContentControl">
+                        <Setter Property="Focusable" Value="False" />
+                        <Setter Property="Content" Value="{Binding Children}" />
+                        <Setter Property="ContentTemplate" Value="{StaticResource Nodes}" />
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding IsFolder}" Value="True">
+                                <Setter Property="Content" Value="{Binding}" />
+                                <Setter
+                                    Property="ContentTemplate"
+                                    Value="{StaticResource FolderOverview}"
+                                />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </ContentControl.Style>
+            </ContentControl>
+        </StackPanel>
+    </DataTemplate>
+
+    <!--
+        The content of the window. Without pages it is the fields and groups of the form. With pages it is only the selected page, so a
+        page is built when it is selected.
+    -->
+    <Style x:Key="FormContent" TargetType="ContentControl">
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="Content" Value="{Binding Roots}" />
+        <Setter Property="ContentTemplate" Value="{StaticResource Nodes}" />
+        <Style.Triggers>
+            <DataTrigger Binding="{Binding HasPages}" Value="True">
+                <Setter Property="Content" Value="{Binding SelectedPage}" />
+                <Setter Property="ContentTemplate" Value="{StaticResource PageContent}" />
+            </DataTrigger>
+        </Style.Triggers>
+    </Style>
+
+    <!-- The fields of a group. They are built only while the group is open. -->
+    <DataTemplate x:Key="GroupFields" DataType="{x:Type structure:GroupViewModel}">
+        <ItemsControl ItemsSource="{Binding Fields}" />
+    </DataTemplate>
+
+    <!--
+        A group that can be opened and closed. The head shows the title, the help text, the marks and the switch of the group. While
+        the switch is off, the fields are grayed out (the fields bind to their own IsActive).
+    -->
+    <DataTemplate DataType="{x:Type structure:GroupViewModel}">
+        <ui:CardExpander
+            Margin="0,0,0,16"
+            HorizontalContentAlignment="Stretch"
+            behaviors:NameTheHeader.Enabled="True"
+            AutomationProperties.Name="{Binding Title}"
+            IsExpanded="{Binding IsExpanded, Mode=TwoWay}"
+        >
+            <ui:CardExpander.Header>
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Grid.Column="0" VerticalAlignment="Center">
+                        <TextBlock FontWeight="SemiBold" Text="{Binding Title}" />
+                        <TextBlock Text="{Binding Help}" Style="{StaticResource HelpText}" />
+                    </StackPanel>
+                    <ContentPresenter
+                        Grid.Column="1"
+                        Content="{Binding}"
+                        ContentTemplate="{StaticResource Marks}"
+                    />
+                    <ContentControl
+                        Grid.Column="2"
+                        Margin="16,0,8,0"
+                        VerticalAlignment="Center"
+                        Content="{Binding Switch}"
+                        Visibility="{Binding Switch, Converter={StaticResource HiddenIfEmpty}}"
+                    >
+                        <ContentControl.ContentTemplate>
+                            <DataTemplate>
+                                <ui:ToggleSwitch
+                                    AutomationProperties.Name="{Binding Label}"
+                                    IsChecked="{Binding Value}"
+                                />
+                            </DataTemplate>
+                        </ContentControl.ContentTemplate>
+                    </ContentControl>
+                </Grid>
+            </ui:CardExpander.Header>
+            <!--
+                The content is set only while the group is open. Content="{Binding}" without the template would show the group again
+                with this template, without an end.
+            -->
+            <ContentControl>
+                <ContentControl.Style>
+                    <Style TargetType="ContentControl">
+                        <Setter Property="Focusable" Value="False" />
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding IsExpanded}" Value="True">
+                                <Setter Property="Content" Value="{Binding}" />
+                                <Setter
+                                    Property="ContentTemplate"
+                                    Value="{StaticResource GroupFields}"
+                                />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </ContentControl.Style>
+            </ContentControl>
+        </ui:CardExpander>
+    </DataTemplate>
+</ResourceDictionary>
