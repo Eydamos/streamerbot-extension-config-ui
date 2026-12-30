@@ -143,9 +143,13 @@ if [[ ! -d node_modules/prettier ]]; then
 fi
 targets=(.)
 if [[ -n "$since" ]]; then
-    targets=("${changed[@]}")
+    # Only the files that Prettier formats. With all changed files (images too), the command line becomes too long
+    # for npx on Windows.
+    read_lines targets < <(changed_with_extension md json yml yaml js mjs)
 fi
-if $check; then
+if [[ -n "$since" && ${#targets[@]} -eq 0 ]]; then
+    echo "No changed Markdown, JSON, YAML or JavaScript files."
+elif $check; then
     npx --no-install prettier --check --ignore-unknown "${targets[@]}" || failed=true
 else
     npx --no-install prettier --write --ignore-unknown "${targets[@]}" >/dev/null
