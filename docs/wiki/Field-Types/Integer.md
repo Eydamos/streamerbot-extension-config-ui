@@ -15,6 +15,124 @@ With a minimum and a maximum the field is shown as a slider unless you call `NoS
 
 The common methods (`Label`, `Help`, `Optional`) are described in [Field Types](Field-Types#what-all-fields-share).
 
+## Numbers and the language
+
+The field reads the number in the language of the user. Separators for thousands are allowed: `1.000` in German and
+`1,000` in English both mean 1000. The groups must be correct. See [Validation](Validation#numbers).
+
+## Examples
+
+The screenshots show the field right after the window opens.
+
+### Minimal
+
+Only a label. Without limits, the field is a number box.
+
 ```csharp
-<!-- include: FieldTypes/Integer.cs#basic -->
+<!-- include: FieldTypes/Integer.cs#plain -->
 ```
+
+![Minimal](images/Field-Types/Integer/plain.png)
+
+### Only a minimum
+
+`Min` alone shows a number box. The minimum is checked when the user leaves the field.
+
+```csharp
+<!-- include: FieldTypes/Integer.cs#min-only -->
+```
+
+![Only a minimum](images/Field-Types/Integer/min-only.png)
+
+### Only a maximum
+
+`Max` alone shows a number box.
+
+```csharp
+<!-- include: FieldTypes/Integer.cs#max-only -->
+```
+
+![Only a maximum](images/Field-Types/Integer/max-only.png)
+
+### Only a step
+
+`Step` alone shows a number box. The step is counted from 0.
+
+```csharp
+<!-- include: FieldTypes/Integer.cs#step-only -->
+```
+
+![Only a step](images/Field-Types/Integer/step-only.png)
+
+### Minimum and step
+
+The step is counted from the minimum.
+
+```csharp
+<!-- include: FieldTypes/Integer.cs#min-and-step -->
+```
+
+![Minimum and step](images/Field-Types/Integer/min-and-step.png)
+
+### Minimum and maximum
+
+With both limits, a slider shows next to the number box.
+
+```csharp
+<!-- include: FieldTypes/Integer.cs#min-and-max -->
+```
+
+![Minimum and maximum](images/Field-Types/Integer/min-and-max.png)
+
+### Minimum, maximum and step
+
+The slider moves in steps.
+
+```csharp
+<!-- include: FieldTypes/Integer.cs#min-max-and-step -->
+```
+
+![Minimum, maximum and step](images/Field-Types/Integer/min-max-and-step.png)
+
+### Minimum and maximum without a slider
+
+`NoSlider()` shows only the number box, for example for a large range.
+
+```csharp
+<!-- include: FieldTypes/Integer.cs#min-max-no-slider -->
+```
+
+![Minimum and maximum without a slider](images/Field-Types/Integer/min-max-no-slider.png)
+
+### All options
+
+A help text, a default, a step and `Optional()`. The button next to the number box empties the field.
+
+```csharp
+<!-- include: FieldTypes/Integer.cs#all-options -->
+```
+
+![All options](images/Field-Types/Integer/all-options.png)
+
+### All options without a slider
+
+The same with `NoSlider()`.
+
+```csharp
+<!-- include: FieldTypes/Integer.cs#all-options-no-slider -->
+```
+
+![All options without a slider](images/Field-Types/Integer/all-options-no-slider.png)
+
+## Error messages
+
+The window shows these messages below the field. `{0}` and `{1}` stand for the values of the field.
+
+| Message                                  | When it shows                                                                                   |
+| ---------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| This field is required.                  | The field is required and empty.                                                                |
+| Enter a whole number.                    | The input is not a whole number, for example `1.5` or `abc`.                                    |
+| Must be at least {0}.                    | The value is below `Min`, and the field has no `Max`.                                           |
+| Must be at most {0}.                     | The value is above `Max`, and the field has no `Min`.                                           |
+| Must be between {0} and {1}.             | The value is outside `Min` and `Max`, and the field has both.                                   |
+| Must fit the step {0}, counted from {1}. | The value is not `Min` (or 0 without a minimum) plus a whole number of steps. Only with `Step`. |

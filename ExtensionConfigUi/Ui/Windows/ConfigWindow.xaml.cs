@@ -18,6 +18,7 @@ internal sealed partial class ConfigWindow : FluentWindow
     {
         ThemeSetup.Apply(this, dark);
         AddTemplates("FieldTemplates.xaml");
+        AddTemplates("StructureTemplates.xaml");
         InitializeComponent();
     }
 

@@ -4,8 +4,8 @@ You describe a config in C# with a builder. The builder collects your fields, pa
 returns a `ConfigDefinition`: a finished, unchangeable description of the config. Nothing is stored or shown yet, the
 description is what the other parts of the library work with.
 
-This page explains the builder. The field types are in [Field Types](Field-Types), pages and groups in
-[Pages and Groups](Pages-and-Groups), texts in several languages in [Localization](Localization), and the errors that
+This page explains the builder. The field types are in [Field Types](Field-Types), groups and pages in
+[Groups and Pages](Groups-and-Pages), texts in several languages in [Localization](Localization), and the errors that
 `Build()` reports in [Config Errors](Config-Errors).
 
 ## Use it in an inline action

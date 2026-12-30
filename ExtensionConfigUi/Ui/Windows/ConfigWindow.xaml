@@ -4,6 +4,7 @@
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+    xmlns:behaviors="clr-namespace:ExtensionConfigUi.Ui.Behaviors"
     xmlns:notices="clr-namespace:ExtensionConfigUi.ViewModels.Notices"
     Width="760"
     Height="640"
@@ -81,8 +82,22 @@
                     <ColumnDefinition Width="Auto" />
                     <ColumnDefinition Width="*" />
                 </Grid.ColumnDefinitions>
-                <ScrollViewer Grid.Column="1" VerticalScrollBarVisibility="Auto">
-                    <ItemsControl Margin="16" ItemsSource="{Binding Roots}" />
+                <!-- The navigation is as wide as its longest title, within limits. It is there only if the config has pages. -->
+                <TreeView
+                    Grid.Column="0"
+                    MinWidth="180"
+                    MaxWidth="260"
+                    AutomationProperties.Name="{Binding Title}"
+                    ItemsSource="{Binding Pages}"
+                    Style="{StaticResource Navigation}"
+                    Visibility="{Binding HasPages, Converter={StaticResource BoolToVisibility}}"
+                />
+                <ScrollViewer
+                    Grid.Column="1"
+                    behaviors:FollowTheForm.Enabled="True"
+                    VerticalScrollBarVisibility="Auto"
+                >
+                    <ContentControl Margin="16" Style="{StaticResource FormContent}" />
                 </ScrollViewer>
             </Grid>
 
