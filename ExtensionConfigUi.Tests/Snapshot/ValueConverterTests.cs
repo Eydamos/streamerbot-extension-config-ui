@@ -24,32 +24,41 @@ public class ValueConverterTests
         foreach (string key in new[] { "count", "volume" })
         {
             FieldNode field = Field(key);
-            ValueConverter.EnsureReadableAs<long>(field);
-            ValueConverter.EnsureReadableAs<int>(field);
-            ValueConverter.EnsureReadableAs<short>(field);
-            ValueConverter.EnsureReadableAs<byte>(field);
-            ValueConverter.EnsureReadableAs<sbyte>(field);
-            ValueConverter.EnsureReadableAs<ulong>(field);
-            ValueConverter.EnsureReadableAs<uint>(field);
-            ValueConverter.EnsureReadableAs<ushort>(field);
-            ValueConverter.EnsureReadableAs<decimal>(field);
-            ValueConverter.EnsureReadableAs<double>(field);
-            ValueConverter.EnsureReadableAs<float>(field);
+            Assert.DoesNotThrow(
+                () =>
+                {
+                    ValueConverter.EnsureReadableAs<long>(field);
+                    ValueConverter.EnsureReadableAs<int>(field);
+                    ValueConverter.EnsureReadableAs<short>(field);
+                    ValueConverter.EnsureReadableAs<byte>(field);
+                    ValueConverter.EnsureReadableAs<sbyte>(field);
+                    ValueConverter.EnsureReadableAs<ulong>(field);
+                    ValueConverter.EnsureReadableAs<uint>(field);
+                    ValueConverter.EnsureReadableAs<ushort>(field);
+                    ValueConverter.EnsureReadableAs<decimal>(field);
+                    ValueConverter.EnsureReadableAs<double>(field);
+                    ValueConverter.EnsureReadableAs<float>(field);
+                },
+                "field " + key
+            );
         }
     }
 
     [Test]
     public void EnsureReadableAs_TheOneTypeOfEveryOtherField_Passes()
     {
-        ValueConverter.EnsureReadableAs<bool>(Field("enabled"));
-        ValueConverter.EnsureReadableAs<bool>(Field("g_on"));
-        ValueConverter.EnsureReadableAs<string>(Field("greeting"));
-        ValueConverter.EnsureReadableAs<string>(Field("mode"));
-        ValueConverter.EnsureReadableAs<string[]>(Field("tags"));
-        ValueConverter.EnsureReadableAs<TimeSpan>(Field("start"));
-        ValueConverter.EnsureReadableAs<TimeSpan>(Field("cooldown"));
-        ValueConverter.EnsureReadableAs<DateTime>(Field("day"));
-        ValueConverter.EnsureReadableAs<DateTime>(Field("when"));
+        Assert.DoesNotThrow(() =>
+        {
+            ValueConverter.EnsureReadableAs<bool>(Field("enabled"));
+            ValueConverter.EnsureReadableAs<bool>(Field("g_on"));
+            ValueConverter.EnsureReadableAs<string>(Field("greeting"));
+            ValueConverter.EnsureReadableAs<string>(Field("mode"));
+            ValueConverter.EnsureReadableAs<string[]>(Field("tags"));
+            ValueConverter.EnsureReadableAs<TimeSpan>(Field("start"));
+            ValueConverter.EnsureReadableAs<TimeSpan>(Field("cooldown"));
+            ValueConverter.EnsureReadableAs<DateTime>(Field("day"));
+            ValueConverter.EnsureReadableAs<DateTime>(Field("when"));
+        });
     }
 
     [Test]

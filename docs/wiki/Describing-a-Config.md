@@ -69,7 +69,8 @@ reports it.
 `Version("1.2.0")` sets the version of your config as a [semantic version](https://semver.org). Raise it when you change
 the config. Without the call the version is `1.0.0`.
 
-`RequireLibrary("1.0.0")` says that the config needs at least this version of the library.
+`RequireLibrary("1.0.0")` says that the config needs at least this version of the library. With an older library, the
+config window does not open (see [Showing the Config Window](Showing-the-Config-Window#library-too-old)).
 
 ```csharp
 <!-- include: DescribingAConfig.cs#version-and-library -->
