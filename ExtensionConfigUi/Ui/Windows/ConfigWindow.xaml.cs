@@ -1,3 +1,5 @@
+using System;
+using System.Windows;
 using ExtensionConfigUi.Internal;
 using ExtensionConfigUi.Ui.Theme;
 using ExtensionConfigUi.ViewModels.Form;
@@ -15,6 +17,7 @@ internal sealed partial class ConfigWindow : FluentWindow
     public ConfigWindow(bool? dark)
     {
         ThemeSetup.Apply(this, dark);
+        AddTemplates("FieldTemplates.xaml");
         InitializeComponent();
     }
 
@@ -24,4 +27,12 @@ internal sealed partial class ConfigWindow : FluentWindow
         Title = Guard.NotNull(form, nameof(form)).Title;
         DataContext = form;
     }
+
+    private void AddTemplates(string fileName) =>
+        Resources.MergedDictionaries.Add(
+            new ResourceDictionary
+            {
+                Source = new Uri("/ExtensionConfigUi;component/Ui/Templates/" + fileName, UriKind.Relative),
+            }
+        );
 }
