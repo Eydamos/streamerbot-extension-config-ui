@@ -105,7 +105,7 @@ internal static class SchemaReader
                 "The stored schema breaks "
                     + problems.Count
                     + " rule(s):\n"
-                    + string.Join("\n", problems.Select(Describe)),
+                    + string.Join("\n", problems.Select(problem => "- " + problem)),
                 problems
             );
     }
@@ -114,7 +114,4 @@ internal static class SchemaReader
         SemanticVersion.TryParse(text, out SemanticVersion version)
             ? version
             : throw SchemaProps.Unreadable(props.Path + "." + name, "must be a semantic version such as 1.2.0.");
-
-    private static string Describe(ConfigProblem problem) =>
-        "- " + (problem.Key is null ? "" : "[" + problem.Key + "] ") + problem.Message;
 }

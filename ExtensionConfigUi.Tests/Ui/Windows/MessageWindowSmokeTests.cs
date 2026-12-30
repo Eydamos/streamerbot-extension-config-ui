@@ -38,6 +38,33 @@ public class MessageWindowSmokeTests
         });
     }
 
+    [Test]
+    public void Failed_ShowsTheReasonWithoutALink_AndTheButtonClosesIt()
+    {
+        OnWindowThread(() =>
+        {
+            List<string> errors = ListenForBindingErrors();
+            var window = new MessageWindow(
+                MessageViewModel.Failed(English, "Reading the stored config failed: No."),
+                dark: null
+            );
+            window.Show();
+            window.UpdateLayout();
+
+            Assert.That(window.Title, Is.EqualTo("The configuration could not be opened"));
+            Assert.That(VisibleTexts(window), Does.Contain("Details: Reading the stored config failed: No."));
+            Assert.That(
+                Descendants<HyperlinkButton>(window).Single().Visibility,
+                Is.EqualTo(Visibility.Collapsed),
+                "an error has no link"
+            );
+            Assert.That(Descendants<SymbolIcon>(window).Single().Symbol, Is.EqualTo(SymbolRegular.ErrorCircle24));
+            Assert.That(errors, Is.Empty, "binding errors: " + string.Join("\n", errors));
+
+            CloseWithTheButton(window);
+        });
+    }
+
     private static string[] VisibleTexts(MessageWindow window) =>
         Descendants<TextBlock>(window)
             .Where(block => block.Visibility == Visibility.Visible)

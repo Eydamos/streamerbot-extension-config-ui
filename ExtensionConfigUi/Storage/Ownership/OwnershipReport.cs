@@ -1,6 +1,8 @@
 using System.Collections.Generic;
 using System.Linq;
+using ExtensionConfigUi.Api.Results;
 using ExtensionConfigUi.Json.Values;
+using ExtensionConfigUi.Text;
 
 namespace ExtensionConfigUi.Storage.Ownership;
 
@@ -32,6 +34,10 @@ internal sealed class OwnershipReport
     /// <summary>The variables that are foreign or not recognizable, the values variable first.</summary>
     public IEnumerable<VariableOwner> Conflicting => new[] { Values, Schema }.Where(owner => owner.IsConflict);
 
+    /// <summary>The variables that belong to someone else, in the order values, schema.</summary>
+    public IReadOnlyList<ConfigConflict> ToConflicts() =>
+        Conflicting.Select(owner => new ConfigConflict(owner.VariableName, owner.Author, OwnerId)).ToList();
+
     /// <summary>True if one of the variables is foreign or not recognizable.</summary>
     public bool HasConflict => Conflicting.Any();
 
@@ -42,4 +48,8 @@ internal sealed class OwnershipReport
 
     /// <summary>True if one of the variables was written by a newer library with an incompatible format.</summary>
     public bool FormatTooNew => Values.HasNewerFormat || Schema.HasNewerFormat;
+
+    /// <summary>The newest format of the variables that are too new, or <c>null</c> if <see cref="FormatTooNew"/> is false.</summary>
+    public SemanticVersion? NewestFormat =>
+        new[] { Values, Schema }.Where(owner => owner.HasNewerFormat).Select(owner => owner.Meta!.Format).Max();
 }

@@ -3,6 +3,9 @@ using System.Collections.Generic;
 using ExtensionConfigUi.Api;
 using ExtensionConfigUi.Internal;
 using ExtensionConfigUi.Storage.Ownership;
+using ExtensionConfigUi.Text;
+using ExtensionConfigUi.Text.Ui;
+using ExtensionConfigUi.Text.Ui.Keys;
 
 namespace ExtensionConfigUi.Storage.Reading;
 
@@ -24,18 +27,26 @@ internal enum ReadStatus
 /// </summary>
 internal sealed class ReadResult
 {
-    private ReadResult(ReadStatus status, string? message, OwnershipReport? owners, IEnumerable<ConfigWarning> warnings)
+    private ReadResult(
+        ReadStatus status,
+        LocalizableText? reason,
+        OwnershipReport? owners,
+        IEnumerable<ConfigWarning> warnings
+    )
     {
         Status = status;
-        Message = message;
+        Reason = reason;
         Owners = owners;
         Warnings = ReadOnlyLists.Copy(warnings);
     }
 
     public ReadStatus Status { get; }
 
-    /// <summary>The reason for <see cref="ReadStatus.LibraryTooOld"/> and <see cref="ReadStatus.Failed"/>, in English.</summary>
-    public string? Message { get; }
+    /// <summary>Why there is no form, for <see cref="ReadStatus.LibraryTooOld"/> and <see cref="ReadStatus.Failed"/>.</summary>
+    public LocalizableText? Reason { get; }
+
+    /// <summary>The <see cref="Reason"/> in English, for the log and the result.</summary>
+    public string? Message => Reason?.In(UiLocalizer.English);
 
     /// <summary>
     /// Who owns the two variables, and the stored values. <c>null</c> if the host failed. It decides which values the
@@ -58,9 +69,14 @@ internal sealed class ReadResult
     public static ReadResult Ready(OwnershipReport owners, IEnumerable<ConfigWarning> warnings) =>
         new(ReadStatus.Ready, null, owners, warnings);
 
-    public static ReadResult TooOld(OwnershipReport owners, string message) =>
-        new(ReadStatus.LibraryTooOld, message, owners, new List<ConfigWarning>());
+    public static ReadResult TooOld(OwnershipReport owners) =>
+        new(
+            ReadStatus.LibraryTooOld,
+            new LocalizableText(FailureKeys.LibraryTooOld),
+            owners,
+            new List<ConfigWarning>()
+        );
 
-    public static ReadResult Failure(string message) =>
-        new(ReadStatus.Failed, message, null, new List<ConfigWarning>());
+    public static ReadResult Failure(LocalizableText reason) =>
+        new(ReadStatus.Failed, reason, null, new List<ConfigWarning>());
 }

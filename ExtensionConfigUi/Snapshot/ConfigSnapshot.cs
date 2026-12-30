@@ -10,6 +10,9 @@ using ExtensionConfigUi.Model.Fields;
 using ExtensionConfigUi.Storage;
 using ExtensionConfigUi.Storage.Host;
 using ExtensionConfigUi.Storage.Ownership;
+using ExtensionConfigUi.Text;
+using ExtensionConfigUi.Text.Ui;
+using ExtensionConfigUi.Text.Ui.Keys;
 using ExtensionConfigUi.Validation;
 
 namespace ExtensionConfigUi.Snapshot;
@@ -60,7 +63,7 @@ internal sealed class ConfigSnapshot
             )
         )
         {
-            throw new ConfigUnreadableException(StorageMessages.ReadingFailed(error));
+            throw new ConfigUnreadableException(StorageMessages.ReadingFailed(error).In(UiLocalizer.English));
         }
 
         ConfigDescription description = ReadSchema(name, schemaText);

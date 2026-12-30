@@ -78,4 +78,19 @@ internal sealed class MessageViewModel
             localizer.Get(ButtonKeys.Close)
         );
     }
+
+    /// <summary>The config could not be opened. <paramref name="details"/> is the reason.</summary>
+    public static MessageViewModel Failed(UiLocalizer localizer, string details)
+    {
+        Guard.NotNull(localizer, nameof(localizer));
+        return new MessageViewModel(
+            localizer.Get(WindowKeys.ErrorTitle),
+            localizer.Get(WindowKeys.ErrorMessage),
+            new List<string>(),
+            localizer.Get(WindowKeys.ErrorDetails, Guard.NotNull(details, nameof(details))),
+            true,
+            null,
+            localizer.Get(ButtonKeys.Close)
+        );
+    }
 }
