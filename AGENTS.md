@@ -83,7 +83,10 @@ Markdown/JSON/YAML formatting via Prettier (120-column wrap, see `.editorconfig`
 - The build treats code analysis warnings as errors. Fix all compiler and analyzer warnings before finishing.
 - If you change public APIs or documented behavior, update `docs/wiki` and `ExtensionConfigUi.Examples` in the same
   change and run `node scripts/wiki/check.mjs` and `node --test scripts/wiki`.
-- After you edit code, run `get_file_problems`, `scripts/format.sh`, `dotnet build`, and `dotnet test`.
+- After you edit code, run `get_file_problems`, `scripts/format.sh`, `dotnet build`, and the affected tests
+  (`dotnet test --filter "FullyQualifiedName~<class or namespace>"`). Affected tests are the tests of the changed types
+  and of their users (`find_usages`).
+- Run all tests (`dotnet test`) once before you commit or push.
 - Do not mark a task as done until the build succeeds and all NUnit tests pass.
 
 ## Refactoring
