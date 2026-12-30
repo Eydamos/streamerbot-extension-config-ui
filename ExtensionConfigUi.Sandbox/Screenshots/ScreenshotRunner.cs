@@ -10,14 +10,20 @@ using System.Windows.Controls.Primitives;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Threading;
+using ExtensionConfigUi.Api;
+using ExtensionConfigUi.Api.Results;
+using ExtensionConfigUi.Flow.Dialogs;
+using ExtensionConfigUi.Internal;
 using ExtensionConfigUi.Model.Containers;
 using ExtensionConfigUi.Sandbox.Hosting;
 using ExtensionConfigUi.Storage;
+using ExtensionConfigUi.Storage.Writing;
 using ExtensionConfigUi.Text.Ui;
 using ExtensionConfigUi.Ui.Controls.Inputs;
 using ExtensionConfigUi.Ui.Support;
 using ExtensionConfigUi.Ui.Windows;
 using ExtensionConfigUi.ViewModels.Form;
+using Wpf.Ui.Controls;
 
 namespace ExtensionConfigUi.Sandbox.Screenshots;
 
@@ -37,6 +43,18 @@ internal sealed class ScreenshotRunner
     // The height of a screenshot of the whole window. It is lower than the height of the window in Streamer.bot, because the
     // examples are small.
     private const double _windowHeight = 560;
+
+    // The height of the window behind a dialog. The dialogs need more room than the small config.
+    private const double _dialogWindowHeight = 520;
+
+    // The small config behind the dialogs on the page "Saving and Conflicts".
+    private static readonly ConfigDescription _subathonTimer = ConfigBuilder
+        .Create("sandbox", "subathon_timer")
+        .Title("Subathon Timer")
+        .Integer("minutes", f => f.Label("Minutes per sub").Min(1).Max(60).Default(5))
+        .Bool("paused", f => f.Label("Start paused").Default(false))
+        .Build()
+        .Description;
 
     private readonly string _folder;
     private readonly CultureInfo _culture;
@@ -59,6 +77,12 @@ internal sealed class ScreenshotRunner
         {
             await TakeAsync(example);
             log.WriteLine(example.ImagePath);
+        }
+
+        foreach ((string imagePath, Action<IConfigDialogs, ConfigFormViewModel> show) in SavingAndConflicts())
+        {
+            await TakeWindowAsync(imagePath, show);
+            log.WriteLine(imagePath);
         }
     }
 
@@ -127,6 +151,75 @@ internal sealed class ScreenshotRunner
         window.ShowForm(form);
         window.Show();
         return window;
+    }
+
+    // The dialogs and the message of a failed save, for the page "Saving and Conflicts". Each one shows in the window of a
+    // small config.
+    private static IEnumerable<(
+        string ImagePath,
+        Action<IConfigDialogs, ConfigFormViewModel> Show
+    )> SavingAndConflicts()
+    {
+        const string folder = "Saving-and-Conflicts/";
+        yield return (folder + "conflict-keep.png", (dialogs, _) =>
+            dialogs.ConfirmConflict(Conflict("bob.other_extension", true))
+        );
+        yield return (folder + "conflict-overwrite.png", (dialogs, _) =>
+            dialogs.ConfirmConflict(Conflict(null, false))
+        );
+        yield return (folder + "discard.png", (dialogs, _) => dialogs.ConfirmDiscard());
+        yield return (folder + "backup.png", (dialogs, _) =>
+            dialogs.ShowBackupInfo(_subathonTimer.Name, VariableNames.Backup(_subathonTimer.Name))
+        );
+        yield return (folder + "save-failed.png", (_, form) =>
+            form.ShowSaveFailure("The host refused the variable.", Array.Empty<ConfigWarning>())
+        );
+    }
+
+    private static ConflictView Conflict(string? storedAuthor, bool canKeep) =>
+        new(
+            TitleCase.Of(_subathonTimer, English),
+            new[] { new ConfigConflict(_subathonTimer.Name, storedAuthor, _subathonTimer.OwnerId) },
+            canKeep
+        );
+
+    // A dialog waits for an answer in a loop of its own, so the picture is taken from that loop, and then the dialog is
+    // closed. It closes also when the picture fails, else the run would wait for it for good. The error is thrown after.
+    private async Task TakeWindowAsync(string imagePath, Action<IConfigDialogs, ConfigFormViewModel> show)
+    {
+        ConfigFormViewModel form = NewForm(_subathonTimer);
+        ConfigWindow window = ShowWindow(form, _dark ?? true, _dialogWindowHeight);
+        try
+        {
+            await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
+            var background = (Brush)window.FindResource("ApplicationBackgroundBrush");
+            var taken = new TaskCompletionSource<bool>();
+            _ = window.Dispatcher.BeginInvoke(
+                new Func<Task>(async () =>
+                {
+                    try
+                    {
+                        await SettleAsync();
+                        Save(WindowImages.RenderWindow(window, background), imagePath);
+                        taken.SetResult(true);
+                    }
+                    catch (Exception exception)
+                    {
+                        taken.SetException(exception);
+                    }
+                    finally
+                    {
+                        VisualTree.Descendants(window).OfType<ContentDialog>().FirstOrDefault()?.Hide();
+                    }
+                })
+            );
+            show(window.CreateDialogs(new UiLocalizer(_culture)), form);
+            await taken.Task;
+        }
+        finally
+        {
+            window.Close();
+        }
     }
 
     private static async Task SettleAsync()
