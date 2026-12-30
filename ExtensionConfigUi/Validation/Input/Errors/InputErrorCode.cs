@@ -6,6 +6,9 @@ internal enum InputErrorCode
     /// <summary>A required field is empty.</summary>
     Required,
 
+    /// <summary>A time was typed, but no day was chosen.</summary>
+    MissingDate,
+
     /// <summary>The text is not a number.</summary>
     NotANumber,
 

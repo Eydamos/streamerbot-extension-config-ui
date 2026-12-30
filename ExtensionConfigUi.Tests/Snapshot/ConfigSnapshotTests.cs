@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Linq;
 using ExtensionConfigUi.Api;
 using ExtensionConfigUi.Api.Exceptions;
@@ -131,6 +132,7 @@ public class ConfigSnapshotTests
         ConfigWarning warning = snapshot.Warnings.Single();
         Assert.That(warning.Code, Is.EqualTo(ConfigWarningCode.MissingValues));
         Assert.That(warning.Key, Is.Null);
+        Assert.That(warning.Args, Is.EqualTo(new List<string> { "demo" }));
         Assert.That(snapshot.Values.TryRead("greeting", out string greeting), Is.True);
         Assert.That(greeting, Is.EqualTo("Hello"));
         Assert.That(store.Warnings, Has.Count.EqualTo(1));

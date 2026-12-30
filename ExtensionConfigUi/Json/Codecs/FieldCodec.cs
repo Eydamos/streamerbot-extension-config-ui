@@ -32,7 +32,7 @@ internal abstract class FieldCodec
     public abstract JToken ToToken(FieldNode field, object value);
 
     /// <summary>Reads a token that is not <c>null</c>. Every deviation is a warning.</summary>
-    public abstract FieldRead Read(FieldNode field, JToken token, Action<ConfigWarningCode, string> warn);
+    public abstract FieldRead Read(FieldNode field, JToken token, WarnAction warn);
 
     protected static ArgumentException WrongType(FieldNode field, Type expected, object value) =>
         new(
@@ -79,7 +79,7 @@ internal class FieldCodec<TField, T> : FieldCodec
 
     public override JToken ToToken(FieldNode field, object value) => _toToken((T)value);
 
-    public override FieldRead Read(FieldNode field, JToken token, Action<ConfigWarningCode, string> warn)
+    public override FieldRead Read(FieldNode field, JToken token, WarnAction warn)
     {
         Parsed<T> parsed = _fromToken((TField)field, token);
         if (parsed.Problem is not null)

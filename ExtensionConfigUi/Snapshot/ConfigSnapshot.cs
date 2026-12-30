@@ -125,7 +125,7 @@ internal sealed class ConfigSnapshot
 
         if (values.Status == ValuesReadStatus.Missing)
         {
-            yield return new ConfigWarning(ConfigWarningCode.MissingValues, ReaderMessages.NoValues(name));
+            yield return new ConfigWarning(ConfigWarningCode.MissingValues, ReaderMessages.NoValues(name), null, name);
         }
 
         if (VersionCheck.VersionMismatch(values.Meta?.Version, description.Version) is { } mismatch)

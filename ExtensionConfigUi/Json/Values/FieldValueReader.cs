@@ -32,7 +32,7 @@ internal sealed class FieldValueReader
             return ReadEmpty(field, fallback);
         }
 
-        FieldRead read = codec.Read(field, token, (code, message) => Warn(code, field.Key, message));
+        FieldRead read = codec.Read(field, token, (code, message, args) => Warn(code, field.Key, message, args));
         return read.Kind switch
         {
             FieldReadKind.Value => read.Value,
@@ -58,6 +58,6 @@ internal sealed class FieldValueReader
         return fallback;
     }
 
-    private void Warn(ConfigWarningCode code, string key, string message) =>
-        _warnings.Add(new ConfigWarning(code, message, key));
+    private void Warn(ConfigWarningCode code, string key, string message, params string[] args) =>
+        _warnings.Add(new ConfigWarning(code, message, key, args));
 }
