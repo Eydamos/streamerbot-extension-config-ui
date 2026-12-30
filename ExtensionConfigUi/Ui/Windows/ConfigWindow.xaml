@@ -28,7 +28,11 @@
             Title="{Binding Title, RelativeSource={RelativeSource AncestorType=Window}}"
         />
 
-        <Grid Grid.Row="1">
+        <!-- The form shows only once it is there. Before it, the conflict dialog can show over the empty window. -->
+        <Grid
+            Grid.Row="1"
+            Visibility="{Binding Converter={StaticResource HiddenIfEmpty}, FallbackValue=Collapsed}"
+        >
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto" />
                 <RowDefinition Height="*" />
@@ -121,5 +125,15 @@
                 />
             </StackPanel>
         </Grid>
+
+        <!-- The dialogs of the session (conflict, discard, backup) show here, over the whole window. The host is only a
+             frame: the dialog in it takes the focus, the host does not. -->
+        <ui:ContentDialogHost
+            x:Name="DialogHost"
+            Grid.Row="0"
+            Grid.RowSpan="2"
+            Focusable="False"
+            IsTabStop="False"
+        />
     </Grid>
 </ui:FluentWindow>

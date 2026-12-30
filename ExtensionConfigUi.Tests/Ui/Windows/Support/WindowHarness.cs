@@ -5,6 +5,7 @@ using System.Linq;
 using System.Threading;
 using System.Windows;
 using System.Windows.Automation.Peers;
+using System.Windows.Automation.Provider;
 using System.Windows.Controls;
 using System.Windows.Data;
 using System.Windows.Threading;
@@ -16,7 +17,9 @@ using ExtensionConfigUi.Ui.Support;
 using ExtensionConfigUi.Ui.Windows;
 using ExtensionConfigUi.ViewModels.Form;
 using NUnit.Framework;
+using Wpf.Ui.Controls;
 using static ExtensionConfigUi.Tests.ViewModels.ViewModelTestData;
+using Button = System.Windows.Controls.Button;
 
 namespace ExtensionConfigUi.Tests.Ui.Windows.Support;
 
@@ -97,6 +100,37 @@ internal static class WindowHarness
         timer.Start();
         Dispatcher.PushFrame(frame);
         window.UpdateLayout();
+    }
+
+    /// <summary>
+    /// Waits until a dialog of the window shows the button with the text, and presses it through the automation of WPF, as a
+    /// screen reader does. The list gets the texts of the buttons that the dialog showed.
+    /// </summary>
+    public static List<string> Press(Window window, string text)
+    {
+        var shown = new List<string>();
+        var timer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(50) };
+        int tries = 0;
+        timer.Tick += (_, _) =>
+        {
+            Button[] visible = Descendants<ContentDialog>(window)
+                .SelectMany(Descendants<Button>)
+                .Where(button => button.IsVisible)
+                .ToArray();
+            Button? target = visible.FirstOrDefault(button => Equals(button.Content, text));
+            if (target is null && ++tries < 100)
+            {
+                return;
+            }
+
+            timer.Stop();
+            shown.AddRange(visible.Select(button => button.Content as string ?? string.Empty));
+            Assert.That(target, Is.Not.Null, "the dialog shows the button " + text);
+            var invoke = (IInvokeProvider)new ButtonAutomationPeer(target!).GetPattern(PatternInterface.Invoke);
+            invoke.Invoke();
+        };
+        timer.Start();
+        return shown;
     }
 
     /// <summary>All elements of the type below the root in the visual tree, in the order of the tree.</summary>

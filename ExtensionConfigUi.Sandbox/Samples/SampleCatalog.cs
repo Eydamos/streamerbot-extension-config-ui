@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using ExtensionConfigUi.Api;
+using ExtensionConfigUi.Storage.Host;
 
 namespace ExtensionConfigUi.Sandbox.Samples;
 
@@ -16,7 +17,33 @@ internal static class SampleCatalog
             new("All field types (optional, with help)", AllOptionalWithHelp),
             new("Pages and groups", PagesAndGroups),
             new("Many fields (200)", ManyFields),
+            new("Conflict: values of another extension", () => Shared("conflict_foreign"), StoreForeignValues),
+            new("Conflict: values that cannot be read", () => Shared("conflict_unreadable"), StoreUnreadableValues),
+            new("Conflict: JSON without an author", () => Shared("conflict_no_author"), StoreValuesWithoutAuthor),
         };
+
+    // The conflict samples share their fields, so the values of the other extension fit the form.
+    private static ConfigDefinition Shared(string name) =>
+        ConfigBuilder
+            .Create("sandbox", name)
+            .Title("Shared config")
+            .Text("name", f => f.Label("Name").Default("Anna"))
+            .Integer("count", f => f.Label("Count").Min(1).Max(100).Default(10))
+            .Bool("enabled", f => f.Label("Enabled").Default(true))
+            .Build();
+
+    private static void StoreForeignValues(IVariableStore store) =>
+        store.Set(
+            "conflict_foreign",
+            "{\"$format\":\"1.0.0\",\"$version\":\"1.0.0\",\"$author\":\"bob.other_extension\","
+                + "\"name\":\"Bob\",\"count\":42,\"enabled\":false}"
+        );
+
+    private static void StoreUnreadableValues(IVariableStore store) =>
+        store.Set("conflict_unreadable", "just some text");
+
+    private static void StoreValuesWithoutAuthor(IVariableStore store) =>
+        store.Set("conflict_no_author", "{\"volume\":3}");
 
     private static ConfigDefinition Simple() =>
         ConfigBuilder

@@ -1,8 +1,11 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 using System.Windows;
 using System.Windows.Media;
+using ExtensionConfigUi.Api.Results;
+using ExtensionConfigUi.Flow.Session;
 using ExtensionConfigUi.Storage;
 using ExtensionConfigUi.Tests.Json;
 using ExtensionConfigUi.Tests.Storage;
@@ -10,6 +13,7 @@ using ExtensionConfigUi.Ui.Windows;
 using ExtensionConfigUi.ViewModels.Form;
 using ExtensionConfigUi.ViewModels.Notices;
 using NUnit.Framework;
+using static ExtensionConfigUi.Tests.Flow.Session.SessionTestData;
 using static ExtensionConfigUi.Tests.Ui.Windows.Support.WindowHarness;
 using static ExtensionConfigUi.Tests.ViewModels.ViewModelTestData;
 using Button = Wpf.Ui.Controls.Button;
@@ -83,6 +87,66 @@ public class ConfigWindowSmokeTests
 
             Assert.That(saved, Is.EqualTo(1));
             window.Close();
+        });
+    }
+
+    [Test]
+    public void Open_RunsTheSession_FromTheConflictDialogToClosing()
+    {
+        OnWindowThread(() =>
+        {
+            FakeVariableStore store = ForeignStore();
+            var window = new ConfigWindow(dark: null);
+            ConfigSession session = NewSession(store);
+            window.Open(session, English);
+            Press(window, "Keep values");
+
+            // The form shows after the answer. Closing the window then asks the session, which ends without a dialog.
+            window.DataContextChanged += (_, _) => window.Dispatcher.BeginInvoke(new Action(window.Close));
+            window.ShowDialog();
+
+            Assert.That(window.DataContext, Is.InstanceOf<ConfigFormViewModel>());
+            Assert.That(session.Outcome!.Status, Is.EqualTo(ConfigUiStatus.Cancelled));
+        });
+    }
+
+    // WindowScreen unlocks the main window when a Closing handler sees that the close is not cancelled.
+    [Test]
+    public void Open_AClosingHandlerSeesTheCancel_WhileTheSessionRuns()
+    {
+        OnWindowThread(() =>
+        {
+            var window = new ConfigWindow(dark: null);
+            window.Open(NewSession(ForeignStore()), English);
+            var cancelled = new List<bool>();
+            window.Closing += (_, e) => cancelled.Add(e.Cancel);
+            Press(window, "Keep values");
+            window.DataContextChanged += (_, _) => window.Dispatcher.BeginInvoke(new Action(window.Close));
+            window.ShowDialog();
+
+            // The first close is the one of the user, the second one comes from the finished session.
+            Assert.That(cancelled, Has.Count.EqualTo(2));
+            Assert.That(cancelled[0], Is.True, "the main window stays locked");
+            Assert.That(cancelled[1], Is.False);
+        });
+    }
+
+    [Test]
+    public void Open_ShowsTheTitleWhileTheConflictDialogWaits()
+    {
+        OnWindowThread(() =>
+        {
+            var window = new ConfigWindow(dark: null);
+            string? title = null;
+            ConfigSession session = NewSession(ForeignStore());
+            // Cancelling ends the session before a form exists, so this is the title that stood over the dialog.
+            session.Finished += (_, _) => title = window.Title;
+            window.Open(session, English);
+            Press(window, "Cancel");
+
+            window.ShowDialog();
+
+            Assert.That(title, Is.Not.Empty.And.EqualTo(session.Title));
         });
     }
 
