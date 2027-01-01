@@ -24,7 +24,7 @@ public sealed class TextFieldBuilder : ValueFieldBuilder<TextFieldBuilder>
         return this;
     }
 
-    /// <summary>Shows a text box with this many lines. With 1, the box has a single line and no line breaks.</summary>
+    /// <summary>Shows a text box with this many lines. At least 2, leave it out for a single line.</summary>
     public TextFieldBuilder Multiline(int lines)
     {
         _multiline.Set(lines);

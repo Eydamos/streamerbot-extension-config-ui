@@ -53,9 +53,9 @@ internal static class FieldRules
             context.Add(ProblemCode.TextDefaultEmpty, field.Key, "The default text must not be empty or only spaces.");
         }
 
-        if (field.MultilineLines < 1)
+        if (field.MultilineLines < 2)
         {
-            context.Add(ProblemCode.MultilineInvalid, field.Key, "A multiline text needs at least 1 line.");
+            context.Add(ProblemCode.MultilineInvalid, field.Key, "A multiline text needs at least 2 lines.");
         }
     }
 

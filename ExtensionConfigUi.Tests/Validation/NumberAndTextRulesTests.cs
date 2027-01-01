@@ -34,16 +34,17 @@ public class NumberAndTextRulesTests
     }
 
     [Test]
-    public void MultilineInvalid_NullAndOneOrMoreLines_AreFine()
+    public void MultilineInvalid_NullAndTwoOrMoreLines_AreFine()
     {
         AssertNone(Validate(TextWith(null, null)));
-        AssertNone(Validate(TextWith(null, 1)));
+        AssertNone(Validate(TextWith(null, 2)));
         AssertNone(Validate(TextWith(null, 4)));
     }
 
+    [TestCase(1)]
     [TestCase(0)]
     [TestCase(-1)]
-    public void MultilineInvalid_LessThanOneLine_IsReported(int lines)
+    public void MultilineInvalid_LessThanTwoLines_IsReported(int lines)
     {
         AssertOnly(Validate(TextWith(null, lines)), ProblemCode.MultilineInvalid, "a");
     }
