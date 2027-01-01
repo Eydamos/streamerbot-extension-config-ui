@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.5.1](https://github.com/Eydamos/streamerbot-extension-config-ui/compare/v0.5.0...v0.5.1) (2027-01-01)
+
+
+### Bug Fixes
+
+* **api:** require at least 2 lines for Multiline ([#50](https://github.com/Eydamos/streamerbot-extension-config-ui/issues/50)) ([44ef2f9](https://github.com/Eydamos/streamerbot-extension-config-ui/commit/44ef2f985ea78c028ff151e33554728b76d53a6d))
+
 ## [0.5.0](https://github.com/Eydamos/streamerbot-extension-config-ui/compare/v0.4.0...v0.5.0) (2026-12-30)
 
 
