@@ -66,7 +66,7 @@ A `null` argument throws an `ArgumentNullException`.
 | Pages        | Only a page inside another page has a subtitle.                                                                                                |
 | Pages        | The top level holds either pages or fields and groups.                                                                                         |
 | Groups       | A group has at least one field.                                                                                                                |
-| Text         | The default is not empty and not only spaces. `Multiline` has at least 1 line.                                                                 |
+| Text         | The default is not empty and not only spaces. `Multiline` has at least 2 lines.                                                                |
 | Numbers      | `Step` is greater than 0, `Min` is not greater than `Max`.                                                                                     |
 | Numbers      | The default is inside `Min` and `Max` and fits the step grid (`Min`, or 0 without a minimum, plus whole steps).                                |
 | Choices      | A choice has at least one option. Option values are not empty, have no space at the start or end, and are unique.                              |
