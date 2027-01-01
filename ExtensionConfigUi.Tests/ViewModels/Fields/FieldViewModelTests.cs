@@ -217,9 +217,28 @@ public class FieldViewModelTests
         Assert.That(field.MaxLines, Is.EqualTo(1));
     }
 
+    [Test]
+    public void AMultilineTextWithOneLine_IsATextOfOneLine()
+    {
+        var node = new TextFieldNode(
+            "t",
+            ExtensionConfigUi.Tests.Model.ModelTestData.Localized("t"),
+            null,
+            true,
+            null,
+            1
+        );
+
+        var field = new TextFieldViewModel(node, English);
+
+        Assert.That(field.IsMultiline, Is.False);
+        Assert.That(field.MinLines, Is.EqualTo(1));
+        Assert.That(field.MaxLines, Is.EqualTo(1));
+    }
+
+    [TestCase(2, 10)]
     [TestCase(4, 10)]
     [TestCase(8, 16)]
-    [TestCase(1, 10)]
     public void AMultilineText_StartsWithItsLinesAndGrowsToTwiceThatButAtLeastTen(int lines, int expectedMax)
     {
         var node = new TextFieldNode(
